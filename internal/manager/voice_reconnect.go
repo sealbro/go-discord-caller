@@ -29,7 +29,7 @@ func (m *Service) OnBotVoiceMove(ctx context.Context, guildID, botUserID snowfla
 	if currentChannelID != nil && *currentChannelID == boundChID {
 		return // already in the right channel
 	}
-	go m.ReconnectBotChannel(ctx, guildID, botUserID)
+	go m.ReconnectBotChannel(ctx, guildID, botUserID, RejoinMoved)
 }
 
 // OnEncryptStall rejoins a bot whose DAVE session has stopped encrypting its
@@ -82,7 +82,7 @@ func encryptStallTarget(selfUserID godave.UserID, conn godave.Callbacks) (guildI
 // no-ops inside ReconnectBotChannel.
 func (m *Service) OnSpeakerFreshGateway(botUserID snowflake.ID) {
 	for _, guildID := range m.activeSessionGuilds() {
-		go m.ReconnectBotChannel(context.Background(), guildID, botUserID)
+		go m.ReconnectBotChannel(context.Background(), guildID, botUserID, RejoinFreshGateway)
 	}
 }
 
@@ -98,11 +98,21 @@ func (m *Service) activeSessionGuilds() []snowflake.ID {
 	return ids
 }
 
+// RejoinReason names what made a bot rejoin its bound channel during a raid.
+type RejoinReason string
+
+const (
+	RejoinLeftVoice    RejoinReason = "left_voice"
+	RejoinMoved        RejoinReason = "moved"
+	RejoinEncryptStall RejoinReason = "encrypt_stall"
+	RejoinFreshGateway RejoinReason = "fresh_gateway"
+)
+
 // ReconnectBotChannel reconnects a bot to its bound voice channel in the given guild.
 // Called when a bot's voice connection drops or is moved away during an active session.
 // No-op if there is no active session, the bot has no bound channel, or a reconnect
 // for this bot is already in flight (prevents the leave→reconnect→leave→... loop).
-func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID snowflake.ID) {
+func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID snowflake.ID, reason RejoinReason) {
 	// Guard: one reconnect attempt per (guild, bot) at a time.
 	// Calling Leave below fires another GuildVoiceLeave which would re-enter here;
 	// tryLock makes that second call a no-op.
@@ -118,6 +128,12 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 	if !ok {
 		return
 	}
+	started := time.Now()
+	slog.InfoContext(ctx, "reconnect: rejoining bound channel",
+		slog.String("guildID", guildID.String()),
+		slog.String("botUserID", botUserID.String()),
+		slog.String("reason", string(reason)),
+	)
 	var gv pool.GuildVoice
 	if botUserID == m.ownerBotID {
 		gv = m.ownerVoice(guildID)
@@ -175,6 +191,8 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 				slog.String("guildID", guildID.String()),
 				slog.String("botUserID", botUserID.String()),
 				slog.String("channelID", channelID.String()),
+				slog.String("reason", string(reason)),
+				slog.Duration("took", time.Since(started)),
 				slog.Any("err", err),
 			)
 			return
@@ -197,6 +215,8 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 		slog.String("guildID", guildID.String()),
 		slog.String("botUserID", botUserID.String()),
 		slog.String("channelID", channelID.String()),
+		slog.String("reason", string(reason)),
+		slog.Duration("took", time.Since(started)),
 	)
 }
 

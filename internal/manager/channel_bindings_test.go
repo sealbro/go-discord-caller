@@ -167,7 +167,7 @@ func TestReconnectBotChannel_GivesUpWhenOwnerChannelIsGone(t *testing.T) {
 			t.Fatalf("reconnect to a deleted owner channel panicked: %v", r)
 		}
 	}()
-	m.ReconnectBotChannel(context.Background(), testGuildID, testBotID)
+	m.ReconnectBotChannel(context.Background(), testGuildID, testBotID, RejoinLeftVoice)
 }
 
 func TestBindChannel_RefusesChannelTakenByAnotherBot(t *testing.T) {

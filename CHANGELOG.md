@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Logs say why a speaker bot rejoined its channel during a raid, and how long it took**: the bot left voice, was moved, its encryption stalled, or its gateway started a new session.
+
 ## [0.18.2] - 2026-11-26
 
 ### Added

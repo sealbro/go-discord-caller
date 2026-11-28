@@ -45,7 +45,7 @@ type SessionManager interface {
 	CheckGuildChannelAccess(guildID snowflake.ID) []manager.ChannelAccessWarning
 	SpeakersWithMissingChannel(guildID snowflake.ID) []manager.ChannelAccessWarning
 	EnsureGuildReady(guildID snowflake.ID)
-	ReconnectBotChannel(ctx context.Context, guildID, botUserID snowflake.ID)
+	ReconnectBotChannel(ctx context.Context, guildID, botUserID snowflake.ID, reason manager.RejoinReason)
 	OnBotVoiceMove(ctx context.Context, guildID, botUserID snowflake.ID, currentChannelID *snowflake.ID)
 	NotifyMemberUpdate(guildID snowflake.ID, member discord.Member)
 }

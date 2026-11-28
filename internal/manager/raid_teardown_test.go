@@ -191,7 +191,7 @@ func TestReconnectBotChannel_LeavesWhenSessionEndedDuringJoin(t *testing.T) {
 		f.m.mu.Unlock()
 	}
 
-	f.m.ReconnectBotChannel(context.Background(), testGuildID, roleTestSpeakerID)
+	f.m.ReconnectBotChannel(context.Background(), testGuildID, roleTestSpeakerID, RejoinLeftVoice)
 
 	if n := f.speakerConn.closeCount(); n < 2 {
 		t.Errorf("speaker closed %d time(s): after the rejoin the session was gone, so the bot must leave again instead of sitting in the channel", n)

@@ -41,6 +41,7 @@ import (
 type VoiceRegionMetrics struct {
 	gauge   metric.Int64ObservableGauge
 	latency metric.Float64ObservableGauge
+	closes  metric.Int64Counter
 	mu      sync.RWMutex
 	regions map[voiceRegionKey]string
 	sources map[voiceRegionKey]*latencySource
@@ -74,8 +75,34 @@ func (v *VoiceRegionMetrics) init(meter metric.Meter) error {
 	}
 	v.latency = latency
 
+	closes, err := meter.Int64Counter("gdc.voice.gateway.close.total",
+		metric.WithDescription("Voice websocket closes a bot's connection did not ask for, by Discord close code (4014 disconnected, 4006 session no longer valid, 4009 session timeout, 4015 voice server crashed; read_error when the socket failed without one). reconnect is whether disgo reconnects by itself; when false the bot leaves voice. Labels: guild_id, bot_id, region, code, reconnect."),
+	)
+	if err != nil {
+		return err
+	}
+	v.closes = closes
+
 	_, err = meter.RegisterCallback(v.observe, gauge, latency)
 	return err
+}
+
+// GatewayClosed counts one voice websocket close for botID in guildID. code is
+// Discord's close code, or a word when the socket failed without one.
+func (v *VoiceRegionMetrics) GatewayClosed(guildID, botID snowflake.ID, code string, reconnect bool) {
+	v.mu.RLock()
+	region := v.regions[voiceRegionKey{guildID: guildID, botID: botID}]
+	v.mu.RUnlock()
+	if region == "" {
+		region = "unknown"
+	}
+	v.closes.Add(context.Background(), 1, metric.WithAttributes(
+		attribute.String("guild_id", guildID.String()),
+		attribute.String("bot_id", botID.String()),
+		attribute.String("region", region),
+		attribute.String("code", code),
+		attribute.Bool("reconnect", reconnect),
+	))
 }
 
 func (v *VoiceRegionMetrics) observe(_ context.Context, o metric.Observer) error {

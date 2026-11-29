@@ -59,12 +59,17 @@ type fakeManager struct {
 	removeSpeakerCalls  []snowflakePair
 	notifyMemberCalls   []snowflakePair
 	autoRouteCalls      []autoRouteCall
-	reconnectCalls      []snowflakePair
+	reconnectCalls      []reconnectCall
 	onBotVoiceMoveCalls []botMoveCall
 	refreshViewCalls    []snowflake.ID
 }
 
 type snowflakePair struct{ guild, user snowflake.ID }
+
+type reconnectCall struct {
+	guild, bot snowflake.ID
+	reason     manager.RejoinReason
+}
 
 // bindCall records one Bind*/Unbind* call; target is the role type, speaker
 // ID or locale it concerns, and value is empty for an unbind.
@@ -135,10 +140,10 @@ func (f *fakeManager) AutoRoute(g, ch snowflake.ID) {
 	defer f.mu.Unlock()
 	f.autoRouteCalls = append(f.autoRouteCalls, autoRouteCall{g, ch})
 }
-func (f *fakeManager) ReconnectBotChannel(_ context.Context, g, b snowflake.ID) {
+func (f *fakeManager) ReconnectBotChannel(_ context.Context, g, b snowflake.ID, reason manager.RejoinReason) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	f.reconnectCalls = append(f.reconnectCalls, snowflakePair{g, b})
+	f.reconnectCalls = append(f.reconnectCalls, reconnectCall{g, b, reason})
 }
 func (f *fakeManager) OnBotVoiceMove(_ context.Context, g, b snowflake.ID, ch *snowflake.ID) {
 	f.mu.Lock()
@@ -278,7 +283,7 @@ func (f *fakeManager) snapshotCalls() fakeManagerSnapshot {
 		removeSpeakerCalls:  append([]snowflakePair(nil), f.removeSpeakerCalls...),
 		notifyMemberCalls:   append([]snowflakePair(nil), f.notifyMemberCalls...),
 		autoRouteCalls:      append([]autoRouteCall(nil), f.autoRouteCalls...),
-		reconnectCalls:      append([]snowflakePair(nil), f.reconnectCalls...),
+		reconnectCalls:      append([]reconnectCall(nil), f.reconnectCalls...),
 		onBotVoiceMoveCalls: append([]botMoveCall(nil), f.onBotVoiceMoveCalls...),
 		refreshViewCalls:    append([]snowflake.ID(nil), f.refreshViewCalls...),
 	}
@@ -292,7 +297,7 @@ type fakeManagerSnapshot struct {
 	removeSpeakerCalls  []snowflakePair
 	notifyMemberCalls   []snowflakePair
 	autoRouteCalls      []autoRouteCall
-	reconnectCalls      []snowflakePair
+	reconnectCalls      []reconnectCall
 	onBotVoiceMoveCalls []botMoveCall
 	refreshViewCalls    []snowflake.ID
 }
@@ -494,9 +499,9 @@ func TestOnVoiceLeave_Bot(t *testing.T) {
 				synctest.Wait()
 
 				snap := f.snapshotCalls()
-				var want []snowflakePair
+				var want []reconnectCall
 				if active {
-					want = []snowflakePair{{guildID, botID}}
+					want = []reconnectCall{{guildID, botID, manager.RejoinLeftVoice}}
 				}
 				if !slices.Equal(snap.reconnectCalls, want) {
 					t.Errorf("ReconnectBotChannel calls = %v, want %v", snap.reconnectCalls, want)

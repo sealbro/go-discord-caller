@@ -1,6 +1,10 @@
 package pool
 
 import (
+	"errors"
+	"log/slog"
+	"net"
+	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -9,6 +13,7 @@ import (
 	"github.com/disgoorg/disgo/events"
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
+	"github.com/gorilla/websocket"
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
@@ -56,6 +61,32 @@ func ForgetVoiceRegion(botID, guildID snowflake.ID) {
 	}
 	if m, ok := regionMetrics.Load(botID); ok {
 		m.(*telemetry.VoiceRegionMetrics).ForgetRegion(guildID, botID)
+	}
+}
+
+// observeGatewayClose records why a bot's voice websocket closed. disgo calls it
+// only for closes it did not initiate itself, so a Leave never reaches it. Its
+// own log line for the close is silent unless VOICE_LOG_LEVEL is set, and the
+// code is what tells a member disconnecting the bot (4014) from Discord dropping
+// the session.
+func observeGatewayClose(guildID, botID snowflake.ID, err error) {
+	code, reconnect := "read_error", true
+	var closeErr *websocket.CloseError
+	switch {
+	case errors.As(err, &closeErr):
+		code = strconv.Itoa(closeErr.Code)
+		reconnect = voice.GatewayCloseEventCodeByCode(closeErr.Code).Reconnect
+	case errors.Is(err, net.ErrClosed):
+		code, reconnect = "closed", false
+	}
+	slog.Info("voice: gateway closed",
+		slog.String("guildID", guildID.String()),
+		slog.String("botUserID", botID.String()),
+		slog.String("code", code),
+		slog.Bool("reconnect", reconnect),
+	)
+	if m, ok := regionMetrics.Load(botID); ok {
+		m.(*telemetry.VoiceRegionMetrics).GatewayClosed(guildID, botID, code, reconnect)
 	}
 }
 

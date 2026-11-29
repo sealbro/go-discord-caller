@@ -83,7 +83,7 @@ func NewService(st store.Store, poolSvc pool.PoolService, ownerClient *bot.Clien
 		reconnect:   newReconnectState(),
 	}
 	s.rejoinStalled = func(guildID, botUserID snowflake.ID) {
-		go s.ReconnectBotChannel(context.Background(), guildID, botUserID)
+		go s.ReconnectBotChannel(context.Background(), guildID, botUserID, RejoinEncryptStall)
 	}
 	empty := map[snowflake.ID]guild.AutoRouter{}
 	s.activeRouters.Store(&empty)

@@ -7,6 +7,7 @@ import (
 	"github.com/disgoorg/disgo/bot"
 	"github.com/disgoorg/disgo/events"
 	"github.com/disgoorg/snowflake/v2"
+	"github.com/sealbro/go-discord-caller/internal/manager"
 )
 
 // GuildCommandSyncer empties one guild's own slash-command set, leaving the
@@ -171,7 +172,7 @@ func onVoiceLeave(m ManagerService) func(*events.GuildVoiceLeave) {
 		if e.Member.User.Bot {
 			// Reconnect the bot to its bound channel if a session is active.
 			if m.HasActiveSession(guildID) {
-				go m.ReconnectBotChannel(context.Background(), guildID, e.Member.User.ID)
+				go m.ReconnectBotChannel(context.Background(), guildID, e.Member.User.ID, manager.RejoinLeftVoice)
 			}
 			return
 		}

@@ -70,6 +70,9 @@ func newConn(guildID, userID snowflake.ID, stateUpdate voice.StateUpdateFunc, re
 			latency.observe(op, data)
 		}),
 		voice.WithConnAudioReceiverCreateFunc(newOwnedAudioReceiver),
+		voice.WithConnGatewayConfigOpts(voice.WithGatewayCloseObserver(func(err error) {
+			observeGatewayClose(guildID, userID, err)
+		})),
 	)...)
 	stopLatency = watchVoiceLatency(guildID, userID, latency)
 	return conn

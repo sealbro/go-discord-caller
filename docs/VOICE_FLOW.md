@@ -342,7 +342,7 @@ flowchart TD
 
 ## RaidModeOneManyGuildCaller — star topology (host)
 
-Star topology: the owner is the central hub. Only **one** channel `Mixer` is created — for the owner's channel (the hub). The owner's `FanoutHandle` keeps a fixed shape across modes: **OpusTargets** that receive raw Opus bytes (one per-target pooled copy) and go directly to each speaker `chOut`, plus — in mix mode — per-user `SourceBuffer`s registered with the relay mixer so guests hear the owner's voice. In copy mode the relay mixer is paused and the ally broadcast goes through `OpusCallback` instead.
+Star topology: the owner is the central hub. Only **one** channel `Mixer` is created — for the owner's channel (the hub). There are no per-speaker mixers, so the relay mixer doubles as the mix every speaker plays. In copy mode (one caller in the owner channel) the owner's `FanoutHandle` sends raw Opus (one per-target pooled copy) straight to each speaker `chOut`, and the ally broadcast goes through `OpusCallback`; the relay mixer is paused. In mix mode (two or more callers) the owner installs only per-user `SourceBuffer`s on the relay mixer, whose sink hands a copy of each mixed frame to every speaker `chOut` and broadcasts it to guests. Raw Opus never reaches a speaker in mix mode: two callers' streams would interleave on one speaker at 100 packets a second into a queue drained at 50.
 Speaker sources decode + `Feed` into the hub mixer when in mix mode (and write raw to the hub `chOwnerOut` in copy mode). Speakers cannot hear each other — they only hear the owner.
 
 ```mermaid
@@ -373,10 +373,10 @@ flowchart TD
         chOutB["chOut (spk1)"]
         chOutC["chOut (spk2)"]
 
-        %% Owner: raw Opus to speaker chOuts (no re-encode) + decoded Feed to relay
-        OwnerVR -- "raw Opus" --> chOutB
-        OwnerVR -- "raw Opus" --> chOutC
-        OwnerVR -- "Feed (Frame)" --> RelayMix
+        %% Owner: raw Opus to speaker chOuts in copy mode; decoded Feed to relay in mix mode
+        OwnerVR -- "raw Opus (copy)" --> chOutB
+        OwnerVR -- "raw Opus (copy)" --> chOutC
+        OwnerVR -- "Feed (mix)" --> RelayMix
 
         %% Speaker B: hub mixer ONLY + relay
         Spk1VR -- "Feed" --> MixA
@@ -440,6 +440,12 @@ flowchart TD
     linkStyle 13 stroke:#ba68c8,stroke-width:2px
     linkStyle 14 stroke:#b71c1c,stroke-width:2px
     linkStyle 15 stroke:#e57373,stroke-width:2px
+
+    %% Relay mix → speakers in mix mode
+    RelayMix -- "mix" --> chOutB
+    RelayMix -- "mix" --> chOutC
+    linkStyle 16 stroke:#4a148c,stroke-width:2px,stroke-dasharray:4
+    linkStyle 17 stroke:#4a148c,stroke-width:2px,stroke-dasharray:4
 ```
 
 ---
@@ -448,7 +454,7 @@ flowchart TD
 
 Both guilds use the star topology. The host owner is the central hub across guilds.
 
-- **Host**: as in the previous diagram — speakers hear only the owner (via owner's `OpusTargets`); owner hears all local speakers (hub mixer) plus host-side bridge-decoded guest relay packets.
+- **Host**: as in the previous diagram — speakers hear only the owner (raw via the owner's `OpusTargets` with one caller, the relay mix with more); owner hears all local speakers (hub mixer) plus host-side bridge-decoded guest relay packets.
 - **Guest**: all captures `Feed` only the relay mixer (no local cross-channel mixing). **Channel mixers are not created.** Host relay packets arrive on `relayOpusIn` and are written directly to speaker `chOut`s as raw Opus via `ally.Session.AddListener` (no bridge, no mixer), which delivers the host's stream only.
 
 ```mermaid
@@ -570,7 +576,7 @@ This prevents echo: users in channel X would otherwise hear their own audio play
 ### Star topology exception (OneManyGuildCaller / OneManyAllyCaller)
 
 In star mode the rule tightens further:
-- Host: speakers do not get their own per-channel mixer; the owner's `FanoutHandle` writes raw Opus directly to each speaker `chOut` via `OpusTargets`. Speakers `Feed` only the hub mixer (and the relay mixer in mix mode).
+- Host: speakers do not get their own per-channel mixer; with one caller the owner's `FanoutHandle` writes raw Opus directly to each speaker `chOut` via `OpusTargets`, and with two or more the relay mixer's sink hands them its mix. Speakers `Feed` only the hub mixer (and the relay mixer in mix mode).
 - Guest star: sources `Feed` the relay mixer only, and channel mixers are not created at all — host relay arrives as raw Opus bytes delivered directly to speaker `chOut`s via `ally.Session.AddListener` (host's stream only).
 
 ---

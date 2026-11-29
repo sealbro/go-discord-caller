@@ -16,9 +16,10 @@ import (
 // StarCallerPipeline handles RaidModeOneManyGuildCaller. Star topology with
 // the owner channel as the hub:
 //
-//   - Owner source → raw Opus directly to every speaker chOut (no per-speaker
-//     mixer needed) AND, when running, a decoded frame to the relay mixer for
-//     ally broadcast.
+//   - Owner source → in copy mode raw Opus directly to every speaker chOut
+//     and the ally broadcast; in mix mode a decoded frame per caller to the
+//     relay mixer, whose output goes to every speaker chOut and to the ally
+//     broadcast.
 //   - Speaker source → decoded frame into the hub mixer (whose sink writes the
 //     mix into ChOwnerOut for owner playback). Speakers are NOT broadcast to
 //     ally guests — only owner/caller audio crosses the relay.
@@ -28,8 +29,8 @@ import (
 // per-source mode based on caller counts.
 //
 // Mode semantics for star differ from OneCaller / GuildCaller in two ways:
-//   - Owner ALWAYS emits raw Opus to speaker ChOuts (in both copy and mix
-//     modes) since there are no per-speaker mixers to drive.
+//   - There are no per-speaker mixers: the relay mixer doubles as the mix
+//     every speaker plays.
 //   - Speakers do not include an OpusCallback for ally in copy mode — ally
 //     receives only what crosses the relay mixer, which only the owner feeds.
 type StarCallerPipeline struct{}
@@ -88,9 +89,9 @@ func (StarCallerPipeline) Build(ctx context.Context, p Params) (*guild.Session, 
 	relaySlot := &router.DestSlot{ChannelID: RelayDestID, Mixer: relayMixer}
 	dests := []*router.DestSlot{hubSlot, relaySlot}
 
-	// Per-source slots. Owner feeds relay only (speakers receive raw via
-	// OpusTargets, handled inside the install closure). Speakers feed hub
-	// only (no ally relay).
+	// Per-source slots. Owner feeds relay only (speakers receive raw copy-mode
+	// Opus via OpusTargets, or the relay mix). Speakers feed hub only (no ally
+	// relay).
 	sourceSlots := make([]*router.SourceSlot, 0, len(srcEntries))
 	for _, e := range srcEntries {
 		slot := &router.SourceSlot{
@@ -107,8 +108,6 @@ func (StarCallerPipeline) Build(ctx context.Context, p Params) (*guild.Session, 
 				src:        slot,
 				dropDirect: bots.Dropper(p.GM, telemetry.DropPathDirect),
 				dropMixer:  p.GM.Drop(telemetry.DropPathMixer),
-				// Raw Opus stays on the speaker ChOuts in both copy and mix
-				// modes — star has no per-speaker mixer to feed.
 				rawTargets: speakerOuts,
 				allyBroadcast: func(pkt []byte) {
 					allySession.BroadcastFromGuild(guildID, pkt)
@@ -168,7 +167,7 @@ func (StarCallerPipeline) Build(ctx context.Context, p Params) (*guild.Session, 
 		WatchRelayMembership(p.AllySession, p.GuildID, r, true)
 		channelMixers := map[snowflake.ID]*opus.Mixer{p.OV.ChannelID(): hubMixer}
 		StartChannelMixers(ctx, p.GM, ownerDests, channelMixers, relayFeed, bots)
-		StartRelayBroadcast(ctx, p.GM, relayMixer, p.AllySession, p.OwnerCleanup, string(p.Mode))
+		StartRelayBroadcast(ctx, p.GM, relayMixer, p.AllySession, speakerOuts, bots, p.OwnerCleanup, string(p.Mode))
 		r.Recompute()
 		r.ScheduleRecompute(500 * time.Millisecond)
 	}

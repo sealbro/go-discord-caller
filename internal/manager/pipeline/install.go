@@ -15,9 +15,8 @@ import (
 //
 //   - star owner (OneManyGuildCaller / OneManyAllyCaller host owner):
 //     allyBroadcast set AND rawTargets non-nil → copy uses fixed speaker
-//     chOuts + OpusCallback; mix keeps the same fixed OpusTargets *and*
-//     adds per-user relay SourceBuffers (since speakers receive raw Opus
-//     in both modes).
+//     chOuts + OpusCallback; mix uses per-user relay SourceBuffers only, and
+//     the speakers play the relay mixer's output.
 //
 //   - star speaker (OneManyGuildCaller / OneManyAllyCaller speaker source):
 //     allyBroadcast nil → copy uses union of feeds.ChOuts (no OpusCallback,
@@ -33,9 +32,7 @@ type installBuildOpts struct {
 	// there.
 	allyBroadcast func([]byte)
 	// rawTargets, when non-nil, override the union-of-feeds.ChOuts in copy
-	// mode AND stay installed in mix mode alongside SourceTargets. Used by
-	// the star-owner closure to keep raw Opus flowing to speaker chOuts
-	// regardless of mode (since star has no per-speaker mixer).
+	// mode. Mix mode ignores them: two raw streams cannot share one speaker.
 	rawTargets []chan<- []byte
 }
 
@@ -62,12 +59,7 @@ func routerInstallBuilder(opts installBuildOpts) router.BuildInstallFunc {
 			}
 			return spec, func() {}
 		case router.RouteMix:
-			spec, teardown := buildPerUserMixSpec(opts.src, users, opts.dropMixer)
-			if opts.rawTargets != nil {
-				spec.OpusTargets = opts.rawTargets
-				spec.DropOpus = opts.dropDirect
-			}
-			return spec, teardown
+			return buildPerUserMixSpec(opts.src, users, opts.dropMixer)
 		}
 		return opus.FanoutInstall{}, func() {}
 	}

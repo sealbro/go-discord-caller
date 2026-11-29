@@ -83,12 +83,23 @@ func StartChannelMixers(ctx context.Context, gm telemetry.GuildMetrics, dests []
 }
 
 // StartRelayBroadcast runs the relay mixer with a sink that broadcasts each
-// produced frame directly to all guest guilds. EndSession runs after Run
-// returns, by which time tick (and therefore the sink) is no longer invoked,
-// so cleanup is ordered after the last broadcast.
-func StartRelayBroadcast(ctx context.Context, gm telemetry.GuildMetrics, relayMixer *opus.Mixer, relaySession *ally.Session, ownerCleanup func(), mode string) {
+// produced frame directly to all guest guilds, and hands a copy to each of
+// localOuts. EndSession runs after Run returns, by which time tick (and
+// therefore the sink) is no longer invoked, so cleanup is ordered after the
+// last broadcast.
+func StartRelayBroadcast(ctx context.Context, gm telemetry.GuildMetrics, relayMixer *opus.Mixer, relaySession *ally.Session, localOuts []chan<- []byte, bots OutputBots, ownerCleanup func(), mode string) {
 	guildID := gm.GuildID()
+	drop := bots.Dropper(gm, telemetry.DropPathChannelMixer)
 	relayMixer.SetSink(func(pkt []byte) {
+		for _, out := range localOuts {
+			buf := opus.CopyOpusFrame(pkt)
+			select {
+			case out <- buf:
+			default:
+				opus.PutEncodedFrame(buf)
+				drop(out)
+			}
+		}
 		relaySession.BroadcastFromGuild(guildID, pkt)
 	})
 	go func() {

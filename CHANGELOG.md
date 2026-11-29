@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Choppy audio in speaker channels when two callers talk at once in "one to many" mode**: speakers now play one mix of the callers instead of their interleaved streams, half of which were dropped.
+
 ## [0.18.3] - 2026-11-29
 
 ### Added

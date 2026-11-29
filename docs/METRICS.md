@@ -69,6 +69,7 @@ at startup and then hourly; a failed fetch keeps the last known value.
 | `gdc.bot.gateway.latency`        | ObservableGauge (`ms`) | `gdc_bot_gateway_latency_milliseconds` | `bot_id` | Gateway WebSocket heartbeat RTT per bot. `0` until first ACK. See `docs/LATENCY.md` — this is the **control channel**, not audio latency. |
 | `gdc.voice.server.region`        | ObservableGauge | `gdc_voice_server_region`        | `guild_id`, `bot_id`, `region` | Info gauge (always `1`) for the Discord voice region a bot's connection landed on. Present only while the bot is in voice. |
 | `gdc.voice.server.latency`       | ObservableGauge (`ms`) | `gdc_voice_server_latency_milliseconds` | `guild_id`, `bot_id`, `region` | Voice websocket heartbeat RTT to that voice server — the network leg audio takes, unlike `gdc.bot.gateway.latency`. Absent until the first heartbeat ACK. |
+| `gdc.voice.gateway.close.total` | Counter | `gdc_voice_gateway_close_total` | `guild_id`, `bot_id`, `region`, `code`, `reconnect` | Voice websocket closes a bot did not ask for, by Discord close code: `4014` disconnected (a member clicked Disconnect, or the channel went away), `4006` session no longer valid, `4009` session timeout, `4015` voice server crashed; `read_error` when the socket failed without one. `reconnect` is whether disgo reconnects by itself; when `false` the bot leaves voice and a raid rejoins it. `region` is `unknown` if the close came before the voice server was known. |
 | `gdc.pool.reconnect.attempts.total` | Counter | `gdc_pool_reconnect_attempts_total` | `bot_id` | Watchdog gateway reconnect attempts. |
 | `gdc.pool.reconnect.failures.total` | Counter | `gdc_pool_reconnect_failures_total` | `bot_id` | Watchdog gateway reconnect failures. |
 | `gdc.gateway.ready.total` | Counter | `gdc_gateway_ready_total` | `bot_id` | Gateway READY events of the owner bot. Each follows an IDENTIFY, and Discord resets a bot's token after 1000 in a day: alert on `increase(gdc_gateway_ready_total[10m]) > 10`. |
@@ -85,6 +86,7 @@ the opus pipeline via `FrameDropper`.
 |-----------------|------|-------------------|------------|-------------|
 | `gdc.voice.session.start.total`     | Counter       | `gdc_voice_session_start_total`     | `guild_id` | Voice raid starts. |
 | `gdc.voice.bot.join.duration` | Histogram (`s`) | `gdc_voice_bot_join_duration_seconds` (`_bucket`/`_sum`/`_count`) | `guild_id`, `bot_kind`, `outcome` | Time from the start of a raid (`/start`, or joining one by code) until each bot is in its voice channel — `outcome="joined"` — or until its join gave up (`"failed"`). `bot_kind` is `owner` or `speaker`. The owner joins after the speakers, so its time includes theirs. Buckets (s): 1, 3, 5, 10, 15. |
+| `gdc.voice.rejoin.duration` | Histogram (`s`) | `gdc_voice_rejoin_duration_seconds` (`_bucket`/`_sum`/`_count`) | `guild_id`, `bot_id`, `reason`, `outcome` | One sample per rejoin of a bot to its bound channel during a raid; `_count` is the number of rejoins. `reason`: `left_voice` (Discord reported the bot left; see `gdc.voice.gateway.close.total` for why), `moved`, `encrypt_stall`, `fresh_gateway`. `outcome`: `rejoined`, `failed`, or `abandoned` when the raid ended or the bot or channel went away first. Measured from the start of the rejoin, so the bot was already silent for a while before it. Buckets (s): 1, 3, 5, 10, 15, 30. |
 | `gdc.voice.session.stop.total`      | Counter       | `gdc_voice_session_stop_total`      | `guild_id` | Voice raid stops. |
 | `gdc.session.speakers`              | Gauge         | `gdc_session_speakers`              | `guild_id` | Speakers (pool speaker bots plus the owner bot, if it joined) in the active raid; reset to `0` on stop. |
 | `gdc.session.mode`                  | Gauge         | `gdc_session_mode`                  | `guild_id`, `mode` | `1` while the guild's active raid runs in the labelled mode, `0` once it ends. `mode`: `one_caller` / `guild_caller` / `ally_listener` / `ally_caller` / `one_many_guild_caller` / `one_many_ally_caller`. Summed over `mode` it is the guild's number of active raids. |
@@ -179,6 +181,12 @@ sum by (bot_user_id) (rate(gdc_dave_encrypt_total{outcome="failure"}[5m])) > 0
 
 # active voice raids
 sum(gdc_session_mode)
+
+# why bots rejoined their channel, and how many failed
+sum by (reason, outcome) (increase(gdc_voice_rejoin_duration_seconds_count[24h]))
+
+# why voice connections closed (4014 = disconnected by a member or Discord)
+sum by (code, reconnect) (increase(gdc_voice_gateway_close_total[24h]))
 ```
 
 ---

@@ -19,6 +19,7 @@ type SessionMetrics struct {
 	dropped          metric.Int64Counter
 	routeTransitions metric.Int64Counter
 	botJoin          metric.Float64Histogram
+	botRejoin        metric.Float64Histogram
 
 	primed sync.Map // guild ID -> struct{}
 }
@@ -61,7 +62,24 @@ func (s *SessionMetrics) init(meter metric.Meter) (err error) {
 	); err != nil {
 		return
 	}
+	if s.botRejoin, err = meter.Float64Histogram("gdc.voice.rejoin.duration",
+		metric.WithDescription("Time a bot took to rejoin its bound channel during a raid, from the moment the rejoin started; the sample count is the number of rejoins. Labels: guild_id, bot_id, reason (left_voice, moved, encrypt_stall, fresh_gateway), outcome (rejoined, failed, abandoned when the raid ended or the bot or channel went away first)."),
+		metric.WithUnit("s"),
+		metric.WithExplicitBucketBoundaries(1, 3, 5, 10, 15, 30),
+	); err != nil {
+		return
+	}
 	return nil
+}
+
+// BotRejoined records one rejoin of botID to its bound channel in guildID.
+func (s *SessionMetrics) BotRejoined(guildID, botID snowflake.ID, reason, outcome string, took time.Duration) {
+	s.botRejoin.Record(context.Background(), took.Seconds(), metric.WithAttributes(
+		attribute.String("guild_id", guildID.String()),
+		attribute.String("bot_id", botID.String()),
+		attribute.String("reason", reason),
+		attribute.String("outcome", outcome),
+	))
 }
 
 // PrimeGuild exports guildID's start and stop counters at zero. A counter

@@ -200,7 +200,7 @@ func TestAudioSenderStoppedWhenDisgoClosesTheConn(t *testing.T) {
 	)
 
 	closeNow := make(chan struct{})
-	srv := closingVoiceServer(t, voice.GatewayCloseEventCodeDisconnected.Code, closeNow)
+	srv, _ := closingVoiceServer(t, voice.GatewayCloseEventCodeDisconnected.Code, closeNow)
 	vm := newVoiceManager(userID, sessionOf(readySession{}), withDialer(trustingDialer(srv)))
 	conn := openVoiceConn(t, vm, srv, guildID, userID, channelID)
 	p := newBlockedProvider()

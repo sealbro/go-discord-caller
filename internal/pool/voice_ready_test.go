@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -49,11 +50,13 @@ func TestVoiceReadyRoutesByGateway(t *testing.T) {
 	}
 }
 
-// closingVoiceServer readies the gateway, then closes it with code once
-// closeNow is closed.
-func closingVoiceServer(t *testing.T, code int, closeNow <-chan struct{}) *httptest.Server {
+// closingVoiceServer readies every connection, and closes the first one with
+// code once closeNow is closed; a reconnect after that stays open. The counter
+// it returns is the number of connections accepted.
+func closingVoiceServer(t *testing.T, code int, closeNow <-chan struct{}) (*httptest.Server, *atomic.Int32) {
 	t.Helper()
 
+	var connections atomic.Int32
 	upgrader := websocket.Upgrader{}
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		conn, err := upgrader.Upgrade(w, r, nil)
@@ -61,16 +64,19 @@ func closingVoiceServer(t *testing.T, code int, closeNow <-chan struct{}) *httpt
 			return
 		}
 		defer func() { _ = conn.Close() }()
+		first := connections.Add(1) == 1
 
 		if err := conn.WriteJSON(map[string]any{"op": voice.OpcodeResumed}); err != nil {
 			return
 		}
-		select {
-		case <-closeNow:
-		case <-r.Context().Done():
-			return
+		if first {
+			select {
+			case <-closeNow:
+			case <-r.Context().Done():
+				return
+			}
+			_ = conn.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(code, "disconnected"))
 		}
-		_ = conn.WriteMessage(websocket.CloseMessage, websocket.FormatCloseMessage(code, "disconnected"))
 		for {
 			if _, _, err := conn.ReadMessage(); err != nil {
 				return
@@ -78,7 +84,7 @@ func closingVoiceServer(t *testing.T, code int, closeNow <-chan struct{}) *httpt
 		}
 	}))
 	t.Cleanup(srv.Close)
-	return srv
+	return srv, &connections
 }
 
 func isWatched(gw voice.Gateway) bool {
@@ -101,7 +107,7 @@ func TestReadyWatchForgottenWhenDisgoClosesTheConn(t *testing.T) {
 	)
 
 	closeNow := make(chan struct{})
-	srv := closingVoiceServer(t, voice.GatewayCloseEventCodeDisconnected.Code, closeNow)
+	srv, _ := closingVoiceServer(t, voice.GatewayCloseEventCodeDisconnected.Code, closeNow)
 	vm := newVoiceManager(userID, sessionOf(&epochSession{preparing: make(chan struct{})}), withDialer(trustingDialer(srv)))
 	conn := openVoiceConn(t, vm, srv, guildID, userID, channelID)
 	gw := conn.Gateway()

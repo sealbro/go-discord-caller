@@ -134,6 +134,10 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 		slog.String("botUserID", botUserID.String()),
 		slog.String("reason", string(reason)),
 	)
+	outcome := "abandoned"
+	defer func() {
+		m.metrics.Session.BotRejoined(guildID, botUserID, string(reason), outcome, time.Since(started))
+	}()
 	var gv pool.GuildVoice
 	if botUserID == m.ownerBotID {
 		gv = m.ownerVoice(guildID)
@@ -179,6 +183,7 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 		select {
 		case <-reconnCtx.Done():
 			t.Stop()
+			outcome = "failed"
 			return
 		case <-t.C:
 		}
@@ -195,6 +200,7 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 				slog.Duration("took", time.Since(started)),
 				slog.Any("err", err),
 			)
+			outcome = "failed"
 			return
 		}
 	}
@@ -211,6 +217,7 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 	if applier, ok := m.reconnect.loadApplier(guildID, botUserID); ok {
 		applier(ctx, conn)
 	}
+	outcome = "rejoined"
 	slog.InfoContext(ctx, "reconnect: bot rejoined bound channel",
 		slog.String("guildID", guildID.String()),
 		slog.String("botUserID", botUserID.String()),

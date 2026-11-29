@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Logs say why a speaker bot rejoined its channel during a raid, and how long it took**: the bot left voice, was moved, its encryption stalled, or its gateway started a new session.
+- **Metrics for bot rejoins and voice disconnects**: `gdc_voice_rejoin_duration_seconds` counts each rejoin by reason and outcome, and `gdc_voice_gateway_close_total` counts voice connection closes by Discord close code, which tells a member disconnecting a bot apart from Discord dropping it.
 
 ## [0.18.2] - 2026-11-26
 

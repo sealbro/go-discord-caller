@@ -26,7 +26,7 @@ Large Throne and Liberty fights are decided by who hears the call first. Guild w
 - Several leaders: conference mode lets party leaders talk to each other without echo.
 - **No client software:** members use Discord only. No overlay and no extra app.
 - **Encrypted audio:** DAVE end-to-end encrypted voice.
-- **8 languages:** slash commands and setup UI.
+- **15 languages:** slash commands and setup UI.
 
 ## Set it up in a few minutes
 

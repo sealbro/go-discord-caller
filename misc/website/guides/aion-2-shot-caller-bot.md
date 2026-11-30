@@ -26,7 +26,7 @@ Aion 2 groups and legions that coordinate across several voice channels need one
 - Conference mode for group leaders.
 - **No client software:** members use Discord only. No overlay and no extra app.
 - **Encrypted audio:** DAVE end-to-end encrypted voice.
-- **8 languages:** slash commands and setup UI.
+- **15 languages:** slash commands and setup UI.
 
 ## Set it up in a few minutes
 

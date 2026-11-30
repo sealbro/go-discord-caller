@@ -291,7 +291,7 @@ func TestRouter_UserSetChangeReinstallsEvenInSameMode(t *testing.T) {
 
 	var calls int
 	var lastUsers []UserBinding
-	src.BuildInstall = func(_ RouteMode, users []UserBinding) (opus.FanoutInstall, func()) {
+	src.BuildInstall = func(_ RouteMode, users []UserBinding, _ []*DestSlot) (opus.FanoutInstall, func()) {
 		calls++
 		lastUsers = users
 		return opus.FanoutInstall{}, func() {}
@@ -329,7 +329,7 @@ func TestRouter_TransitionRecorderFiresOnlyOnModeChange(t *testing.T) {
 	src := &SourceSlot{ID: chID(1), ChannelID: chID(1), Handle: opus.NewFanoutHandle()}
 	dst := &DestSlot{ChannelID: chID(2), Sources: []*SourceSlot{src}}
 	src.Feeds = []*DestSlot{dst}
-	src.BuildInstall = func(_ RouteMode, _ []UserBinding) (opus.FanoutInstall, func()) {
+	src.BuildInstall = func(_ RouteMode, _ []UserBinding, _ []*DestSlot) (opus.FanoutInstall, func()) {
 		return opus.FanoutInstall{}, func() {}
 	}
 

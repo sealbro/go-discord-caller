@@ -10,7 +10,7 @@ import (
 // boolean-like fields cover the three topology shapes that exist today:
 //
 //   - mix-minus / unicast (OneCaller, GuildCaller, AllyCaller, guest star):
-//     allyBroadcast set, rawTargets nil → copy uses union of feeds.ChOuts +
+//     allyBroadcast set, rawTargets nil → copy uses union of heard feeds' ChOuts +
 //     OpusCallback; mix uses per-user SourceBuffers.
 //
 //   - star owner (OneManyGuildCaller / OneManyAllyCaller host owner):
@@ -19,7 +19,7 @@ import (
 //     the speakers play the relay mixer's output.
 //
 //   - star speaker (OneManyGuildCaller / OneManyAllyCaller speaker source):
-//     allyBroadcast nil → copy uses union of feeds.ChOuts (no OpusCallback,
+//     allyBroadcast nil → copy uses union of heard feeds' ChOuts (no OpusCallback,
 //     no DropOpus); mix uses per-user SourceBuffers. Star speakers never
 //     relay to ally guests.
 type installBuildOpts struct {
@@ -31,7 +31,7 @@ type installBuildOpts struct {
 	// SourceBuffer handles the broadcast instead, so this field is unused
 	// there.
 	allyBroadcast func([]byte)
-	// rawTargets, when non-nil, override the union-of-feeds.ChOuts in copy
+	// rawTargets, when non-nil, override the union of heard feeds' ChOuts in copy
 	// mode. Mix mode ignores them: two raw streams cannot share one speaker.
 	rawTargets []chan<- []byte
 }
@@ -41,14 +41,14 @@ type installBuildOpts struct {
 // rather than each pipeline having its own near-duplicate closure. See
 // installBuildOpts for the per-shape parameters.
 func routerInstallBuilder(opts installBuildOpts) router.BuildInstallFunc {
-	return func(mode router.RouteMode, users []router.UserBinding) (opus.FanoutInstall, func()) {
+	return func(mode router.RouteMode, users []router.UserBinding, heard []*router.DestSlot) (opus.FanoutInstall, func()) {
 		switch mode {
 		case router.RouteOff:
 			return opus.FanoutInstall{}, func() {}
 		case router.RouteCopy:
 			outs := opts.rawTargets
 			if outs == nil {
-				for _, d := range opts.src.Feeds {
+				for _, d := range heard {
 					outs = append(outs, d.ChOuts...)
 				}
 			}

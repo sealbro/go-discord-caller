@@ -112,7 +112,7 @@ func TestRecomputeInFlightDuringCloseInstallsNothing(t *testing.T) {
 		ID:        botID,
 		ChannelID: chanID,
 		Handle:    opus.NewFanoutHandle(),
-		BuildInstall: func(RouteMode, []UserBinding) (opus.FanoutInstall, func()) {
+		BuildInstall: func(RouteMode, []UserBinding, []*DestSlot) (opus.FanoutInstall, func()) {
 			installsMu.Lock()
 			installs++
 			installsMu.Unlock()

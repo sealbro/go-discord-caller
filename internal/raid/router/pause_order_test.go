@@ -39,7 +39,7 @@ func TestMixerIsPausedBeforeCopyInstall(t *testing.T) {
 		ID:        sourceCh,
 		ChannelID: sourceCh,
 		Handle:    opus.NewFanoutHandle(),
-		BuildInstall: func(mode RouteMode, _ []UserBinding) (opus.FanoutInstall, func()) {
+		BuildInstall: func(mode RouteMode, _ []UserBinding, _ []*DestSlot) (opus.FanoutInstall, func()) {
 			if mode == RouteCopy {
 				p := mixer.Paused()
 				pausedAtCopyInstall = &p

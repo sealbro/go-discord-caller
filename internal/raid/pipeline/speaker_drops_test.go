@@ -80,7 +80,7 @@ func TestDirectDropsAreAttributedToTheSpeakerBot(t *testing.T) {
 		src:           slot,
 		dropDirect:    bots.Dropper(gm, telemetry.DropPathDirect),
 		allyBroadcast: opus.PutEncodedFrame,
-	})(router.RouteCopy, nil)
+	})(router.RouteCopy, nil, slot.Feeds)
 
 	handle := opus.NewFanoutHandle()
 	handle.Install(install)

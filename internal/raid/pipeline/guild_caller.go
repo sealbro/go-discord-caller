@@ -148,7 +148,7 @@ func (GuildCallerPipeline) Build(ctx context.Context, p Params) (*guild.Session,
 		// attaches or leaves.
 		WatchRelayMembership(p.AllySession, p.GuildID, r, true)
 		StartChannelMixers(ctx, p.GM, destinations, channelMixers, relayFeed, bots)
-		StartRelayBroadcast(ctx, p.GM, relayMixer, p.AllySession, p.OwnerCleanup, string(p.Mode))
+		StartRelayBroadcast(ctx, p.GM, relayMixer, p.AllySession, nil, bots, p.OwnerCleanup, string(p.Mode))
 		r.Recompute()
 		r.ScheduleRecompute(500 * time.Millisecond)
 	}

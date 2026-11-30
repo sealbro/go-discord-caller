@@ -1,12 +1,16 @@
 package manager
 
 import (
+	"context"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/rest"
 	"github.com/disgoorg/snowflake/v2"
+
+	"github.com/sealbro/go-discord-caller/internal/guild"
 )
 
 // memberUpdateRecorder accepts every member update and records the deaf
@@ -55,5 +59,32 @@ func TestTeardownUndeafensASpeakerOnce(t *testing.T) {
 	}
 	if !undeafenedBeforeLeave {
 		t.Error("speaker left voice before it was undeafened; the flag would stay set on the member")
+	}
+}
+
+// Deleting a voice channel disconnects the speaker bound to it, and Discord
+// rejects a member voice-state update for a member out of voice (40032). The
+// raid must stop owning that bot's deaf flag, or teardown spends a request,
+// and a slot of the undeafen budget, on an update that cannot succeed.
+func TestTeardownSkipsSpeakerWhoseChannelWasDeleted(t *testing.T) {
+	const (
+		speakerID = snowflake.ID(530)
+		channelID = snowflake.ID(531)
+	)
+	rec := &memberUpdateRecorder{undeafens: map[snowflake.ID]int{}}
+	m := oneSpeakerService(t, speakerID, channelID, &fakeVoiceManager{conn: &fakeVoiceConn{channelID: channelID}}, rec, channelID)
+
+	ctx := context.Background()
+	setup, err := m.setupSpeakers(ctx, testGuildID, guild.RaidModeOneCaller, nil, m.metrics.ForGuild(ctx, testGuildID), time.Now())
+	if err != nil {
+		t.Fatalf("setupSpeakers: %v", err)
+	}
+	m.ChannelDeleted(testGuildID, channelID)
+	setup.SpeakerCleanup()
+
+	rec.mu.Lock()
+	defer rec.mu.Unlock()
+	if got := rec.undeafens[speakerID]; got != 0 {
+		t.Errorf("teardown sent %d undeafen request(s) for a speaker whose channel was deleted, want 0", got)
 	}
 }

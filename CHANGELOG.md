@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.18.4] - 2026-11-30
+
+### Fixed
+- **Choppy audio in speaker channels when two callers talk at once in "one to many" mode**: speakers now play one mix of the callers instead of their interleaved streams, half of which were dropped.
+- **Warning at the end of a raid when a speaker's channel was deleted during it**: the raid stops managing that bot's server-deafen once its channel is gone, instead of trying to undeafen a bot Discord has already disconnected. The flag clears on the bot's next join.
+- **Dropped-frame counts inflated by speaker channels nobody is in**: with a single caller, in any mode, audio is no longer sent to a speaker whose channel is empty or was deleted during the raid, so `gdc_fanout_frames_dropped_total` stops counting frames no one could hear. A speaker starts receiving audio again as soon as someone joins its channel.
+
+## [0.18.3] - 2026-11-29
+
 ### Added
 - **Logs say why a speaker bot rejoined its channel during a raid, and how long it took**: the bot left voice, was moved, its encryption stalled, or its gateway started a new session.
 - **Metrics for bot rejoins and voice disconnects**: `gdc_voice_rejoin_duration_seconds` counts each rejoin by reason and outcome, and `gdc_voice_gateway_close_total` counts voice connection closes by Discord close code, which tells a member disconnecting a bot apart from Discord dropping it.

@@ -69,7 +69,7 @@ at startup and then hourly; a failed fetch keeps the last known value.
 | `gdc.bot.gateway.latency`        | ObservableGauge (`ms`) | `gdc_bot_gateway_latency_milliseconds` | `bot_id` | Gateway WebSocket heartbeat RTT per bot. `0` until first ACK. See `docs/LATENCY.md` — this is the **control channel**, not audio latency. |
 | `gdc.voice.server.region`        | ObservableGauge | `gdc_voice_server_region`        | `guild_id`, `bot_id`, `region` | Info gauge (always `1`) for the Discord voice region a bot's connection landed on. Present only while the bot is in voice. |
 | `gdc.voice.server.latency`       | ObservableGauge (`ms`) | `gdc_voice_server_latency_milliseconds` | `guild_id`, `bot_id`, `region` | Voice websocket heartbeat RTT to that voice server — the network leg audio takes, unlike `gdc.bot.gateway.latency`. Absent until the first heartbeat ACK. |
-| `gdc.voice.gateway.close.total` | Counter | `gdc_voice_gateway_close_total` | `guild_id`, `bot_id`, `region`, `code`, `reconnect` | Voice websocket closes a bot did not ask for, by Discord close code: `4014` disconnected (a member clicked Disconnect, or the channel went away), `4006` session no longer valid, `4009` session timeout, `4015` voice server crashed; `read_error` when the socket failed without one. `reconnect` is whether disgo reconnects by itself; when `false` the bot leaves voice and a raid rejoins it. `region` is `unknown` if the close came before the voice server was known. |
+| `gdc.voice.gateway.close.total` | Counter | `gdc_voice_gateway_close_total` | `guild_id`, `bot_id`, `region`, `code`, `reconnect` | Voice websocket closes a bot did not ask for, by Discord close code: `4014` disconnected (a member clicked Disconnect, or the channel went away), `4006` session no longer valid, `4009` session timeout, `4015` voice server crashed; `read_error` when the socket failed without one. `reconnect` is whether disgo reconnects by itself; when `false` the bot leaves voice and a raid rejoins it. `region` is `unknown` if the close came before the voice server was known. A leave that Discord reports as a voice-state update before the socket closes is not counted, because disgo then closes the connection itself; that is the usual order for a member disconnect or a deleted channel, which then shows only as a `left_voice` rejoin. |
 | `gdc.pool.reconnect.attempts.total` | Counter | `gdc_pool_reconnect_attempts_total` | `bot_id` | Watchdog gateway reconnect attempts. |
 | `gdc.pool.reconnect.failures.total` | Counter | `gdc_pool_reconnect_failures_total` | `bot_id` | Watchdog gateway reconnect failures. |
 | `gdc.gateway.ready.total` | Counter | `gdc_gateway_ready_total` | `bot_id` | Gateway READY events of the owner bot. Each follows an IDENTIFY, and Discord resets a bot's token after 1000 in a day: alert on `increase(gdc_gateway_ready_total[10m]) > 10`. |
@@ -185,7 +185,8 @@ sum(gdc_session_mode)
 # why bots rejoined their channel, and how many failed
 sum by (reason, outcome) (increase(gdc_voice_rejoin_duration_seconds_count[24h]))
 
-# why voice connections closed (4014 = disconnected by a member or Discord)
+# why voice connections dropped (4014 = disconnected); most leaves arrive as a
+# voice-state update first and appear only as left_voice rejoins above
 sum by (code, reconnect) (increase(gdc_voice_gateway_close_total[24h]))
 ```
 

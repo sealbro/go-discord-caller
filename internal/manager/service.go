@@ -53,6 +53,7 @@ type Service struct {
 	reconnect          reconnectState // typed reconnect subsystem (applier registry + in-flight guard)
 	rejoinStalled      func(guildID, botUserID snowflake.ID)
 	starting           startGuard    // one raid start per guild at a time
+	raidDeaf           sync.Map      // guild ID → *deafController of the running raid
 	sessionIdleTimeout time.Duration // 0 disables; set via SetSessionIdleTimeout
 	reportedCallers    reportedCallers
 	seeding            seedGroup

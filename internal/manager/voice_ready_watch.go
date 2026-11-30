@@ -46,6 +46,11 @@ func (m *Service) watchVoiceReady(guildID, botUserID snowflake.ID, conn voice.Co
 	pool.OnVoiceReady(conn, func() {
 		go m.reapplyAfterVoiceReady(guildID, botUserID, conn)
 	})
+	// Every capturing conn passes through here, rejoins included, so the
+	// priority key is watched on each of them too.
+	pool.OnVoiceSpeaking(conn, func(userID snowflake.ID, flags voice.SpeakingFlags) {
+		m.handleSpeaking(guildID, userID, flags)
+	})
 }
 
 // reapplyAfterVoiceReady rebuilds the provider/receiver pair for a conn whose
@@ -83,4 +88,13 @@ func (m *Service) reapplyAfterVoiceReady(guildID, botUserID snowflake.ID, conn v
 		slog.String("guildID", guildID.String()),
 		slog.String("botUserID", botUserID.String()),
 	)
+}
+
+// handleSpeaking hands a speaking message to guildID's running raid, which
+// tracks who holds the priority key. Before the raid is committed there is no
+// filter yet and the message is dropped; the caller's next press counts.
+func (m *Service) handleSpeaking(guildID, userID snowflake.ID, flags voice.SpeakingFlags) {
+	if f := m.sessionFilter(guildID); f != nil {
+		f.HandleSpeaking(userID, flags)
+	}
 }

@@ -243,3 +243,22 @@ func TestRenderKeepsConfigFieldsOnConsecutiveLinesAndListsOwner(t *testing.T) {
 		t.Errorf("config fields should sit on consecutive lines:\n%s", got)
 	}
 }
+
+func TestRenderShowsPriorityModeOnlyDuringASession(t *testing.T) {
+	s := *NewStatus(1, 2)
+	s.PriorityMode = true
+
+	if got := s.Render(nil); strings.Contains(got, "Priority mode") {
+		t.Fatalf("priority mode shown without a session:\n%s", got)
+	}
+
+	s.Session = &Session{}
+	if got := s.Render(nil); !strings.Contains(got, "Priority mode") {
+		t.Fatalf("priority mode missing during a session:\n%s", got)
+	}
+
+	s.PriorityMode = false
+	if got := s.Render(nil); strings.Contains(got, "Priority mode") {
+		t.Fatalf("priority mode shown while off:\n%s", got)
+	}
+}

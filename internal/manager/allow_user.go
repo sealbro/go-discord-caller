@@ -3,14 +3,17 @@ package manager
 import (
 	"context"
 	"log/slog"
+	"sync"
 	"sync/atomic"
 	"time"
 
+	"github.com/disgoorg/disgo/cache"
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
 	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/store"
+	"github.com/sealbro/go-discord-caller/internal/telemetry"
 	"go.opentelemetry.io/otel/attribute"
 )
 
@@ -25,15 +28,26 @@ type AllowFilter struct {
 	roleID snowflake.ID
 	// lastAdmitted is the unix-nano time of the last frame Admit let through.
 	lastAdmitted atomic.Int64
+	// priorityMode relays a caller only while priorityHeld has them.
+	priorityMode atomic.Bool
+	priorityHeld sync.Map // user ID → struct{}: holding the priority key
 }
 
 // RoleID returns the caller role ID this filter was built for. Returns 0 when
 // no caller role is configured.
 func (f *AllowFilter) RoleID() snowflake.ID { return f.roleID }
 
-// Check returns true if userID is allowed to send audio.
+// Check returns true if userID is allowed to send audio: in voice holding the
+// caller role and, while priority mode is on, holding the priority key.
 func (f *AllowFilter) Check(userID snowflake.ID) bool {
-	return f.view.holdsRole(userID, f.roleID)
+	if !f.view.holdsRole(userID, f.roleID) {
+		return false
+	}
+	if !f.priorityMode.Load() {
+		return true
+	}
+	_, held := f.priorityHeld.Load(userID)
+	return held
 }
 
 // Admit is Check for a frame that has arrived: it also records the arrival.
@@ -58,11 +72,24 @@ func (f *AllowFilter) LastAdmitted() time.Time {
 // from view. Call prefetchChannelMembers for each connection so members whose
 // roles the caches lack are fetched before their first frame.
 func (m *Service) buildAllowUserFilter(guildID snowflake.ID, view *viewProbe) *AllowFilter {
+	priorityMode := m.store.PriorityModeDefault(guildID)
+	if requested, ok := m.pendingPriorityMode.LoadAndDelete(guildID); ok {
+		priorityMode = requested.(bool)
+	}
 	roleID, hasRole := m.store.GetBoundRole(guildID, store.RoleTypeCaller)
 	if hasRole {
-		slog.Info("role filter active", slog.String("guildID", guildID.String()), slog.String("roleID", roleID.String()))
+		rolePriority := capturePriorityState(m.ownerClient.Caches, guildID, roleID)
+		m.metrics.Session.CapturePriorityChecked(context.Background(), guildID, rolePriority, priorityMode)
+		slog.Info("role filter active",
+			slog.String("guildID", guildID.String()),
+			slog.String("roleID", roleID.String()),
+			slog.String("rolePrioritySpeaker", rolePriority),
+			slog.Bool("priorityMode", priorityMode),
+		)
 	}
-	return &AllowFilter{view: view, roleID: roleID}
+	f := &AllowFilter{view: view, roleID: roleID}
+	f.SetPriorityMode(priorityMode)
+	return f
 }
 
 // NotifyMemberUpdate brings the raid's view of voice, and with it the capture
@@ -135,4 +162,89 @@ func (m *Service) prefetchChannelMembers(ctx context.Context, conn voice.Conn, b
 		return
 	}
 	m.membersFetched(guildID, members)
+}
+
+// SetPriorityMode turns priority mode on or off. Off is the default.
+func (f *AllowFilter) SetPriorityMode(on bool) { f.priorityMode.Store(on) }
+
+// PriorityMode reports whether priority mode is on.
+func (f *AllowFilter) PriorityMode() bool { return f.priorityMode.Load() }
+
+// HandleSpeaking records whether userID holds the priority key, from the
+// flags of a voice gateway speaking message. It runs on the gateway's listen
+// goroutine, so it must not block.
+func (f *AllowFilter) HandleSpeaking(userID snowflake.ID, flags voice.SpeakingFlags) {
+	if flags&voice.SpeakingFlagPriority != 0 {
+		f.priorityHeld.Store(userID, struct{}{})
+		return
+	}
+	f.priorityHeld.Delete(userID)
+}
+
+// ClearPriority forgets that userID holds the priority key: a caller who
+// leaves or moves channel sends no key-up the owner bot can hear.
+func (f *AllowFilter) ClearPriority(userID snowflake.ID) { f.priorityHeld.Delete(userID) }
+
+// sessionFilter returns the capture filter of guildID's running raid, or nil.
+func (m *Service) sessionFilter(guildID snowflake.ID) *AllowFilter {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if st := m.statuses[guildID]; st != nil && st.Session != nil {
+		f, _ := st.Session.AllowFilter.(*AllowFilter)
+		return f
+	}
+	return nil
+}
+
+// SetPriorityMode turns priority mode on or off for guildID's running raid,
+// for that raid only; the /setup default is not changed. Without a raid it
+// does what PriorityModeForNextRaid does.
+func (m *Service) SetPriorityMode(guildID snowflake.ID, on bool) {
+	if f := m.sessionFilter(guildID); f != nil {
+		f.SetPriorityMode(on)
+		return
+	}
+	m.PriorityModeForNextRaid(guildID, on)
+}
+
+// PriorityMode reports whether priority mode is on for guildID's raid.
+func (m *Service) PriorityMode(guildID snowflake.ID) bool {
+	f := m.sessionFilter(guildID)
+	return f != nil && f.PriorityMode()
+}
+
+// ClearPriority forgets that userID holds the priority key in guildID's raid.
+func (m *Service) ClearPriority(guildID, userID snowflake.ID) {
+	if f := m.sessionFilter(guildID); f != nil {
+		f.ClearPriority(userID)
+	}
+}
+
+// capturePriorityState reports whether the capture role has the Priority
+// Speaker permission in its own role permissions; channel overwrites are not
+// read.
+func capturePriorityState(caches cache.Caches, guildID, roleID snowflake.ID) string {
+	role, ok := caches.Role(guildID, roleID)
+	switch {
+	case !ok:
+		return telemetry.RolePriorityUnknown
+	case role.Permissions.Has(discord.PermissionPrioritySpeaker):
+		return telemetry.RolePriorityYes
+	default:
+		return telemetry.RolePriorityNo
+	}
+}
+
+// PriorityModeForNextRaid records the priority mode /start asked for, for the
+// next raid's filter to pick up instead of the guild's /setup default. It
+// never touches a running raid: a /start refused because one is running must
+// leave its mode as it is.
+func (m *Service) PriorityModeForNextRaid(guildID snowflake.ID, on bool) {
+	m.pendingPriorityMode.Store(guildID, on)
+}
+
+// ForgetPriorityModeRequest drops a /start request that no raid will use, so
+// the next raid falls back to the /setup default.
+func (m *Service) ForgetPriorityModeRequest(guildID snowflake.ID) {
+	m.pendingPriorityMode.Delete(guildID)
 }

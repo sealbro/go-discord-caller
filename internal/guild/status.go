@@ -22,6 +22,7 @@ type Status struct {
 	Session         *Session                      // nil when no active session; in snapshots Cancel and Cleanup are always nil
 	HostGuildName   string                        // set when this guild is a guest in another guild's relay session
 	GuestGuildNames []string                      // set when this guild is the host: names of connected guest guilds
+	PriorityMode    bool                          // callers are relayed only while holding the priority key
 }
 
 func NewStatus(guildID snowflake.ID, ownerUserID snowflake.ID) *Status {
@@ -175,6 +176,9 @@ func (s Status) Render(loc Translator) string {
 			fmt.Fprintf(&sb, "\n**%s:** %s\n", raidLabel,
 				t("status.raid_active", "Count", len(s.Session.Speakers)))
 		}
+		if s.PriorityMode {
+			fmt.Fprintf(&sb, "\n**%s:** %s\n", t("status.priority_mode"), t("status.priority_mode_on"))
+		}
 	} else {
 		fmt.Fprintf(&sb, "\n**%s:** %s\n", raidLabel, t("status.raid_inactive"))
 	}
@@ -224,6 +228,10 @@ func englishStatusFallback(key string, args ...any) string {
 		return "Ally Code"
 	case "status.raid":
 		return "Voice Raid"
+	case "status.priority_mode":
+		return "Priority mode"
+	case "status.priority_mode_on":
+		return "on: callers are heard only while holding Push to Talk (Priority)"
 	case "status.raid_inactive":
 		return "⚫ inactive"
 	case "status.bots_header":

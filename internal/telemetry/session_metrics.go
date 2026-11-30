@@ -18,6 +18,7 @@ type SessionMetrics struct {
 	mode             metric.Int64Gauge
 	dropped          metric.Int64Counter
 	routeTransitions metric.Int64Counter
+	priorityCheck    metric.Int64Counter
 	botJoin          metric.Float64Histogram
 	botRejoin        metric.Float64Histogram
 
@@ -52,6 +53,11 @@ func (s *SessionMetrics) init(meter metric.Meter) (err error) {
 	}
 	if s.routeTransitions, err = meter.Int64Counter("gdc.session.route_transitions.total",
 		metric.WithDescription("Auto-router source-mode transitions (off/copy/mix). Labels include the from/to mode names."),
+	); err != nil {
+		return
+	}
+	if s.priorityCheck, err = meter.Int64Counter("gdc.session.priority_check.total",
+		metric.WithDescription("Raid setups, labelled by whether the capture role has the Priority Speaker permission and whether priority mode is on."),
 	); err != nil {
 		return
 	}
@@ -145,6 +151,25 @@ func (s *SessionMetrics) RouteTransition(_ context.Context, guildID snowflake.ID
 		attribute.String("guild_id", guildID.String()),
 		attribute.String("from", from),
 		attribute.String("to", to),
+	))
+}
+
+// Whether the capture role holds the Priority Speaker permission, as seen when
+// a raid is set up.
+const (
+	RolePriorityYes     = "yes"
+	RolePriorityNo      = "no"
+	RolePriorityUnknown = "unknown" // the role is not in the cache
+)
+
+// CapturePriorityChecked records, once per raid setup, whether guildID's
+// capture role has the Priority Speaker permission (one of the RolePriority*
+// values) and whether priority mode is on.
+func (s *SessionMetrics) CapturePriorityChecked(ctx context.Context, guildID snowflake.ID, rolePriority string, priorityMode bool) {
+	s.priorityCheck.Add(ctx, 1, metric.WithAttributes(
+		attribute.String("guild_id", guildID.String()),
+		attribute.String("role_priority_speaker", rolePriority),
+		attribute.Bool("priority_mode", priorityMode),
 	))
 }
 

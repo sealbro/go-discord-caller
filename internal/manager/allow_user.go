@@ -164,7 +164,7 @@ func (m *Service) prefetchChannelMembers(ctx context.Context, conn voice.Conn, b
 	m.membersFetched(guildID, members)
 }
 
-// SetPriorityMode turns priority mode on or off. Off is the default.
+// SetPriorityMode turns priority mode on or off for this raid.
 func (f *AllowFilter) SetPriorityMode(on bool) { f.priorityMode.Store(on) }
 
 // PriorityMode reports whether priority mode is on.

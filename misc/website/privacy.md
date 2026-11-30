@@ -85,7 +85,7 @@ To do its job the bot reads, in memory only:
 - the roles of those users, to check them against the capture role
 - the user ID of whoever runs a slash command, to check permissions
 - whether a user in voice is holding Discord's Push to Talk (Priority) key,
-  while a raid runs in priority mode
+  while a raid runs
 
 None of this is written to disk or exported.
 

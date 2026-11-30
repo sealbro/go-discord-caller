@@ -323,7 +323,9 @@ func (m *Service) GetStatus(guildID snowflake.ID) guild.Status {
 	m.enrichBindings(&snap, guildID)
 	m.enrichRelayInfo(&snap, guildID)
 	snap.PriorityMode = snap.Session != nil && m.PriorityMode(guildID)
-	_, snap.CaptureRoleLacksPriority = m.CaptureRoleWithoutPriority(guildID)
+	if snap.PriorityMode {
+		_, snap.CaptureRoleLacksPriority = m.CaptureRoleWithoutPriority(guildID)
+	}
 	return snap
 }
 

@@ -55,7 +55,7 @@ func testStarSpeakersGetOneStream(t *testing.T, callerCount int) {
 	for i, out := range speakerOuts {
 		played[i] = countPackets(ctx, out)
 	}
-	owner := opus.NewVoiceReceiver(0, nil, p.GM.Opus, p.OwnerHandle)
+	owner := opus.NewVoiceReceiver(0, nil, p.GM.OpusMetrics(), p.OwnerHandle)
 	callers := stubCallerCounter(callerCount).EnumerateCallers(fx.ownerChannelID, 0)
 
 	const frames = 50

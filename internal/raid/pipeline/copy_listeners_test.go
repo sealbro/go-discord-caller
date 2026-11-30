@@ -11,8 +11,8 @@ import (
 	"github.com/disgoorg/snowflake/v2"
 
 	"github.com/sealbro/go-discord-caller/internal/guild"
-	"github.com/sealbro/go-discord-caller/internal/manager/router"
 	"github.com/sealbro/go-discord-caller/internal/opus"
+	"github.com/sealbro/go-discord-caller/internal/raid/router"
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
@@ -155,7 +155,7 @@ func testStarCopyModeSkipsChannelsWithoutListeners(t *testing.T) {
 	time.Sleep(time.Second)
 	synctest.Wait()
 
-	owner := opus.NewVoiceReceiver(0, nil, p.GM.Opus, p.OwnerHandle)
+	owner := opus.NewVoiceReceiver(0, nil, p.GM.OpusMetrics(), p.OwnerHandle)
 	speak := func(frames int) {
 		t.Helper()
 		for range frames {

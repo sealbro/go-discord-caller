@@ -13,6 +13,7 @@ package router
 
 import (
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -102,8 +103,10 @@ type UserBinding struct {
 // every mode transition (or mix-mode user-set change). Returns the
 // FanoutInstall to apply plus a teardown closure that releases any mixer
 // inputs or SourceBuffer allocations the install made. The users slice is
-// only populated for RouteMix; copy/off modes ignore it.
-type BuildInstallFunc func(mode RouteMode, users []UserBinding) (opus.FanoutInstall, func())
+// only populated for RouteMix; copy/off modes ignore it. heard holds the
+// source's feeds that someone can hear (see heardFeeds): copy mode writes raw
+// Opus only to their ChOuts.
+type BuildInstallFunc func(mode RouteMode, users []UserBinding, heard []*DestSlot) (opus.FanoutInstall, func())
 
 // SourceSlot is the per-source topology entry the router operates on.
 //
@@ -112,7 +115,7 @@ type BuildInstallFunc func(mode RouteMode, users []UserBinding) (opus.FanoutInst
 // reads them.
 //
 // Router-managed state (lowercase, accessed only inside this package):
-// activeMode, activeUsers, activeTeardown, synthIDs.
+// activeMode, activeUsers, activeHeard, activeTeardown, synthIDs.
 type SourceSlot struct {
 	ID           snowflake.ID
 	ChannelID    snowflake.ID
@@ -124,6 +127,7 @@ type SourceSlot struct {
 	activeMode     RouteMode
 	activeTeardown func()
 	activeUsers    []snowflake.ID
+	activeHeard    []*DestSlot
 	synthIDs       map[snowflake.ID]snowflake.ID
 }
 
@@ -474,8 +478,8 @@ func (r *Router) Recompute() {
 }
 
 // applyModes is the second half of Recompute. For each source it decides
-// whether a reinstall is needed — mode change OR (mix mode AND user set
-// changed) — runs the previous install's teardown, calls the pipeline-
+// whether a reinstall is needed — mode change, OR (mix mode AND user set
+// changed), OR (copy mode AND the set of heard feeds changed) — runs the previous install's teardown, calls the pipeline-
 // supplied BuildInstall closure, and atomically swaps the new spec in via
 // handle.Install. Destination mixer pause state is updated to match destMix.
 //
@@ -506,8 +510,15 @@ func (r *Router) applyModes(sourceModes map[snowflake.ID]RouteMode, destMix map[
 			continue
 		}
 		users := usersPerChannel[s.ChannelID]
+		var heard []*DestSlot
+		if newMode == RouteCopy {
+			heard = heardFeeds(s, listenersPerChannel)
+		}
 		needInstall := s.activeMode != newMode
 		if !needInstall && newMode == RouteMix && !sameUserSet(s.activeUsers, users) {
+			needInstall = true
+		}
+		if !needInstall && newMode == RouteCopy && !slices.Equal(s.activeHeard, heard) {
 			needInstall = true
 		}
 		if !needInstall {
@@ -529,9 +540,10 @@ func (r *Router) applyModes(sourceModes map[snowflake.ID]RouteMode, destMix map[
 			s.activeTeardown = nil
 		}
 		s.activeUsers = nil
+		s.activeHeard = heard
 		if s.Handle != nil && s.BuildInstall != nil {
 			bindings := r.bindUsersLocked(s, users, newMode)
-			spec, teardown := s.BuildInstall(newMode, bindings)
+			spec, teardown := s.BuildInstall(newMode, bindings, heard)
 			s.Handle.Install(spec)
 			s.activeTeardown = teardown
 			if newMode == RouteMix {
@@ -556,6 +568,20 @@ func (r *Router) applyModes(sourceModes map[snowflake.ID]RouteMode, destMix map[
 	}
 	r.setDestPaused(destMix, listenersPerChannel, false)
 	return true
+}
+
+// heardFeeds returns the feeds of s whose output reaches someone: a channel
+// with a listener, or a synthetic destination (no ChOuts), whose consumers are
+// ally guests. A speaker in an empty or deleted channel is left out, so a
+// copy-mode source does not fill a queue nobody drains.
+func heardFeeds(s *SourceSlot, listenersPerChannel map[snowflake.ID]bool) []*DestSlot {
+	heard := make([]*DestSlot, 0, len(s.Feeds))
+	for _, d := range s.Feeds {
+		if len(d.ChOuts) == 0 || listenersPerChannel[d.ChannelID] {
+			heard = append(heard, d)
+		}
+	}
+	return heard
 }
 
 // setDestPaused drives every destination mixer toward the state destMix and the

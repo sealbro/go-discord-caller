@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Choppy audio in speaker channels when two callers talk at once in "one to many" mode**: speakers now play one mix of the callers instead of their interleaved streams, half of which were dropped.
+- **Dropped-frame counts inflated by speaker channels nobody is in**: with a single caller, audio is no longer sent to a speaker whose channel is empty or was deleted during the raid, so `gdc_fanout_frames_dropped_total` stops counting frames no one could hear. A speaker starts receiving audio again as soon as someone joins its channel.
 
 ## [0.18.3] - 2026-11-29
 

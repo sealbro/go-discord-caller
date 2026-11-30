@@ -6,17 +6,14 @@ import (
 	"github.com/sealbro/go-discord-caller/internal/opus"
 )
 
-// installBuildOpts parameterises the unified routerInstallBuilder. The three
-// boolean-like fields cover the three topology shapes that exist today:
+// installBuildOpts parameterises the unified routerInstallBuilder. The
+// fields cover the topology shapes that exist today:
 //
-//   - mix-minus / unicast (OneCaller, GuildCaller, AllyCaller, guest star):
-//     allyBroadcast set, rawTargets nil → copy uses union of heard feeds' ChOuts +
-//     OpusCallback; mix uses per-user SourceBuffers.
-//
-//   - star owner (OneManyGuildCaller / OneManyAllyCaller host owner):
-//     allyBroadcast set AND rawTargets non-nil → copy uses fixed speaker
-//     chOuts + OpusCallback; mix uses per-user relay SourceBuffers only, and
-//     the speakers play the relay mixer's output.
+//   - mix-minus / unicast (OneCaller, GuildCaller, AllyCaller, guest star) and
+//     the star owner: allyBroadcast set → copy uses union of heard feeds'
+//     ChOuts + OpusCallback; mix uses per-user SourceBuffers on the feeds that
+//     have a mixer. The star owner's speaker channels have none, so in mix
+//     mode the speakers play the relay mixer's output.
 //
 //   - star speaker (OneManyGuildCaller / OneManyAllyCaller speaker source):
 //     allyBroadcast nil → copy uses union of heard feeds' ChOuts (no OpusCallback,
@@ -31,9 +28,6 @@ type installBuildOpts struct {
 	// SourceBuffer handles the broadcast instead, so this field is unused
 	// there.
 	allyBroadcast func([]byte)
-	// rawTargets, when non-nil, override the union of heard feeds' ChOuts in copy
-	// mode. Mix mode ignores them: two raw streams cannot share one speaker.
-	rawTargets []chan<- []byte
 }
 
 // routerInstallBuilder returns the BuildInstall closure for a source. One
@@ -46,11 +40,9 @@ func routerInstallBuilder(opts installBuildOpts) router.BuildInstallFunc {
 		case router.RouteOff:
 			return opus.FanoutInstall{}, func() {}
 		case router.RouteCopy:
-			outs := opts.rawTargets
-			if outs == nil {
-				for _, d := range heard {
-					outs = append(outs, d.ChOuts...)
-				}
+			var outs []chan<- []byte
+			for _, d := range heard {
+				outs = append(outs, d.ChOuts...)
 			}
 			spec := opus.FanoutInstall{OpusTargets: outs}
 			if opts.allyBroadcast != nil {

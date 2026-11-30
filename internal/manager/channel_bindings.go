@@ -63,5 +63,8 @@ func (m *Service) unbindChannels(guildID snowflake.ID, gone func(channelID snowf
 			slog.String("guildID", guildID.String()),
 			slog.String("channelID", channelID.String()),
 		)
+		if deaf, ok := m.raidDeaf.Load(guildID); ok {
+			deaf.(*deafController).Forget(botID)
+		}
 	}
 }

@@ -40,14 +40,18 @@ func (StarCallerPipeline) Build(ctx context.Context, p Params) (*guild.Session, 
 	srcEntries := BuildSources(p.OwnerBotID, p.OV.ChannelID(), p.OwnerHandle, p.Setup.Joined)
 	destinations := BuildDestinations(p.Setup.Joined)
 	// Partition destinations: owner hub is the only mixer-driven destination.
-	// All other dests' ChOuts become raw OpusTargets for the owner source.
+	// Every other channel is a mixer-less destination of the owner source: copy
+	// mode writes raw Opus into the ones with a listener, and in mix mode the
+	// relay mixer's output reaches all of them through speakerOuts.
 	var ownerDests []*DestChannel
 	var speakerOuts []chan<- []byte
+	var speakerSlots []*router.DestSlot
 	for _, dest := range destinations {
 		if dest.ChannelID == p.OV.ChannelID() {
 			ownerDests = append(ownerDests, dest)
 		} else {
 			speakerOuts = append(speakerOuts, dest.Outs...)
+			speakerSlots = append(speakerSlots, &router.DestSlot{ChannelID: dest.ChannelID, ChOuts: dest.Outs})
 		}
 	}
 	if p.ChOwnerOut != nil {
@@ -87,10 +91,10 @@ func (StarCallerPipeline) Build(ctx context.Context, p Params) (*guild.Session, 
 		RelayFeed: relayFeed,
 	}
 	relaySlot := &router.DestSlot{ChannelID: RelayDestID, Mixer: relayMixer}
-	dests := []*router.DestSlot{hubSlot, relaySlot}
+	dests := append([]*router.DestSlot{hubSlot, relaySlot}, speakerSlots...)
 
-	// Per-source slots. Owner feeds relay only (speakers receive raw copy-mode
-	// Opus via OpusTargets, or the relay mix). Speakers feed hub only (no ally
+	// Per-source slots. Owner feeds relay plus the speaker channels (raw
+	// copy-mode Opus, or the relay mix). Speakers feed hub only (no ally
 	// relay).
 	sourceSlots := make([]*router.SourceSlot, 0, len(srcEntries))
 	for _, e := range srcEntries {
@@ -100,15 +104,17 @@ func (StarCallerPipeline) Build(ctx context.Context, p Params) (*guild.Session, 
 			Handle:    e.Handle,
 		}
 		if e.ChannelID == p.OV.ChannelID() {
-			slot.Feeds = []*router.DestSlot{relaySlot}
+			slot.Feeds = append([]*router.DestSlot{relaySlot}, speakerSlots...)
 			relaySlot.Sources = append(relaySlot.Sources, slot)
+			for _, d := range speakerSlots {
+				d.Sources = append(d.Sources, slot)
+			}
 			guildID := p.GuildID
 			allySession := p.AllySession
 			slot.BuildInstall = routerInstallBuilder(installBuildOpts{
 				src:        slot,
 				dropDirect: bots.Dropper(p.GM, telemetry.DropPathDirect),
 				dropMixer:  p.GM.Drop(telemetry.DropPathMixer),
-				rawTargets: speakerOuts,
 				allyBroadcast: func(pkt []byte) {
 					allySession.BroadcastFromGuild(guildID, pkt)
 				},

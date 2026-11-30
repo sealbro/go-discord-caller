@@ -51,6 +51,7 @@ raid.joined: "🔴 **Dołączono do sesji relay** `{{.Code}}` jako {{.Mode}}. Sp
 raid.started: "🔴 **Voice raid rozpoczęty.** Speakerzy dołączyli do swoich kanałów."
 raid.started_with_code: "🔴 **Voice raid rozpoczęty.** Speakerzy dołączyli do swoich kanałów. Kod relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Tryb priorytetu jest włączony.** Callerzy są słyszalni tylko podczas trzymania Naciśnij i mów (priorytet), a ich tryb wejścia w Discordzie musi być ustawiony na Naciśnij i mów."
+raid.priority_permission_tip: "⚠️ Wskazówka: {{.Role}} nie ma uprawnienia **Priorytetowy rozmówca**. Nadaj je w Ustawieniach serwera → Role, inaczej callerzy mogą nie być słyszani w trybie priorytetu."
 raid.speakers_joined:
   one: "{{.Joined}} z {{.Count}} speakera dołączyło do kanału."
   few: "{{.Joined}} z {{.Count}} speakerów dołączyło do swoich kanałów."
@@ -125,6 +126,7 @@ status.raid: "Voice raid"
 status.raid_inactive: "⚫ nieaktywny"
 status.priority_mode: "Tryb priorytetu"
 status.priority_mode_on: "włączony: callerzy są słyszalni tylko podczas trzymania Naciśnij i mów (priorytet)"
+status.priority_no_permission: "⚠️ {{.Role}} nie ma uprawnienia **Priorytetowy rozmówca**: callerzy mogą nie być słyszani. Nadaj je w Ustawieniach serwera → Role."
 status.bots_header:
   one: "Boty ({{.Count}}):"
   few: "Boty ({{.Count}}):"

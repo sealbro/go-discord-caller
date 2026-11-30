@@ -51,6 +51,7 @@ raid.joined: "🔴 **Entrou na sessão de relay** `{{.Code}}` como {{.Mode}}. Os
 raid.started: "🔴 **Voice raid iniciado.** Os speakers entraram em seus canais."
 raid.started_with_code: "🔴 **Voice raid iniciado.** Os speakers entraram em seus canais. Código de relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **O modo prioridade está ativo.** Os callers só são ouvidos enquanto seguram Pressionar para falar (prioridade), e o modo de entrada do Discord deles deve ser Pressionar para falar."
+raid.priority_permission_tip: "⚠️ Dica: {{.Role}} não tem **Voz prioritária**. Conceda em Configurações do servidor → Cargos, ou os callers podem não ser ouvidos no modo prioridade."
 raid.speakers_joined:
   one: "{{.Joined}} de {{.Count}} speaker entrou em seu canal."
   other: "{{.Joined}} de {{.Count}} speakers entraram em seus canais."
@@ -115,6 +116,7 @@ status.raid: "Voice raid"
 status.raid_inactive: "⚫ inativo"
 status.priority_mode: "Modo prioridade"
 status.priority_mode_on: "ativo: os callers só são ouvidos enquanto seguram Pressionar para falar (prioridade)"
+status.priority_no_permission: "⚠️ {{.Role}} não tem **Voz prioritária**: os callers podem não ser ouvidos. Conceda em Configurações do servidor → Cargos."
 status.bots_header:
   one: "Bots ({{.Count}}):"
   other: "Bots ({{.Count}}):"

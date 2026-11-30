@@ -284,3 +284,33 @@ func TestPriorityMode_ForgottenRequestFallsBackToTheDefault(t *testing.T) {
 }
 
 func boolPtr(b bool) *bool { return &b }
+
+// The status names a capture role without Priority Speaker while a raid runs
+// in priority mode: callers without it may never send the key.
+func TestPriorityMode_StatusFlagsACaptureRoleWithoutPrioritySpeaker(t *testing.T) {
+	for _, tt := range []struct {
+		name     string
+		perms    discord.Permissions
+		priority bool
+		want     bool
+	}{
+		{"role lacks it", discord.PermissionSpeak, true, true},
+		{"role has it", discord.PermissionSpeak | discord.PermissionPrioritySpeaker, true, false},
+		{"priority mode off", discord.PermissionSpeak, false, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := withCallerRole(newCallerRoleFixture(t))
+			f.caches.AddRole(discord.Role{ID: roleTestCallerRoleID, GuildID: testGuildID, Permissions: tt.perms})
+			f.m.PriorityModeForNextRaid(testGuildID, tt.priority)
+			_, cancel, err := startHostRaid(t, f)
+			if err != nil {
+				t.Fatalf("start: %v", err)
+			}
+			defer cancel()
+			defer func() { _ = f.m.StopVoiceRaid(context.Background(), testGuildID) }()
+			if got := f.m.GetStatus(testGuildID).CaptureRoleLacksPriority; got != tt.want {
+				t.Fatalf("CaptureRoleLacksPriority = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}

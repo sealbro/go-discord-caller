@@ -51,6 +51,7 @@ raid.joined: "🔴 **Relay-Sitzung beigetreten** `{{.Code}}` als {{.Mode}}. Spea
 raid.started: "🔴 **Voice-Raid gestartet.** Die Speaker haben ihre Kanäle betreten."
 raid.started_with_code: "🔴 **Voice-Raid gestartet.** Die Speaker haben ihre Kanäle betreten. Relay-Code: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Prioritätsmodus ist aktiv.** Caller sind nur zu hören, solange sie Push-to-Talk (Priorität) halten; ihr Discord-Eingabemodus muss Push-to-Talk sein."
+raid.priority_permission_tip: "⚠️ Tipp: {{.Role}} fehlt **Priority Speaker**. Erteile die Berechtigung unter Servereinstellungen → Rollen, sonst sind Caller im Prioritätsmodus eventuell nicht zu hören."
 raid.speakers_joined:
   one: "{{.Joined}} von {{.Count}} Speaker hat seinen Kanal betreten."
   other: "{{.Joined}} von {{.Count}} Speakern sind ihren Kanälen beigetreten."
@@ -115,6 +116,7 @@ status.raid: "Voice-Raid"
 status.raid_inactive: "⚫ inaktiv"
 status.priority_mode: "Prioritätsmodus"
 status.priority_mode_on: "an: Caller sind nur zu hören, solange sie Push-to-Talk (Priorität) halten"
+status.priority_no_permission: "⚠️ {{.Role}} fehlt **Priority Speaker**: Caller sind eventuell nicht zu hören. Erteile die Berechtigung unter Servereinstellungen → Rollen."
 status.bots_header:
   one: "Bots ({{.Count}}):"
   other: "Bots ({{.Count}}):"

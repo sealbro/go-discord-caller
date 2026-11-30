@@ -51,6 +51,7 @@ raid.joined: "🔴 **已加入中繼工作階段** `{{.Code}}`（{{.Mode}}）。
 raid.started: "🔴 **語音團戰已開始。** 播報機器人已進入綁定的頻道。"
 raid.started_with_code: "🔴 **語音團戰已開始。** 播報機器人已進入綁定的頻道。中繼碼：`{{.Code}}`"
 raid.priority_mode_hint: "🎙 **優先模式已開啟。** 指揮只有按住「按鍵通話（優先）」時才會被聽到，且其 Discord 輸入模式必須設為「按鍵通話」。"
+raid.priority_permission_tip: "⚠️ 提示：{{.Role}} 沒有 **優先發言** 權限。請在伺服器設定 → 身分組中授予，否則優先模式下指揮的聲音可能無法傳達。"
 raid.speakers_joined:
   other: "{{.Count}} 個播報機器人中有 {{.Joined}} 個已進入頻道。"
 raid.deafen_unavailable: "⚠️ 提示：在 伺服器設定 → 身分組 中把主機器人的身分組移到播報機器人的身分組之上，可降低負載和音訊斷續的風險。"
@@ -110,6 +111,7 @@ status.raid: "語音團戰"
 status.raid_inactive: "⚫ 未進行"
 status.priority_mode: "優先模式"
 status.priority_mode_on: "開啟：指揮只有按住「按鍵通話（優先）」時才會被聽到"
+status.priority_no_permission: "⚠️ {{.Role}} 沒有 **優先發言** 權限：指揮的聲音可能無法傳達。請在伺服器設定 → 身分組中授予。"
 status.bots_header:
   other: "機器人（{{.Count}}）："
 status.raid_active:

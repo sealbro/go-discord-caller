@@ -51,6 +51,7 @@ raid.joined: "🔴 **リレーセッションに参加しました** `{{.Code}}`
 raid.started: "🔴 **ボイスレイドを開始しました。** スピーカーが割り当て済みのチャンネルに参加しました。"
 raid.started_with_code: "🔴 **ボイスレイドを開始しました。** スピーカーが割り当て済みのチャンネルに参加しました。リレーコード：`{{.Code}}`"
 raid.priority_mode_hint: "🎙 **優先モードがオンです。** コーラーの声はプッシュ・トゥ・トーク（優先）を押している間だけ届きます。Discord の入力モードはプッシュ・トゥ・トークにしてください。"
+raid.priority_permission_tip: "⚠️ ヒント：{{.Role}} に **優先スピーカー** 権限がありません。サーバー設定 → ロールで付与しないと、優先モードでコーラーの声が届かない場合があります。"
 raid.speakers_joined:
   other: "{{.Count}} 台中 {{.Joined}} 台のスピーカーがチャンネルに参加しました。"
 raid.deafen_unavailable: "⚠️ ヒント：サーバー設定 → ロールで、オーナーボットのロールをスピーカーボットのロールより上に移動すると、負荷が下がり音声の乱れが起きにくくなります。"
@@ -110,6 +111,7 @@ status.raid: "ボイスレイド"
 status.raid_inactive: "⚫ 停止中"
 status.priority_mode: "優先モード"
 status.priority_mode_on: "オン：プッシュ・トゥ・トーク（優先）を押している間だけコーラーの声が届きます"
+status.priority_no_permission: "⚠️ {{.Role}} に **優先スピーカー** 権限がありません：コーラーの声が届かない場合があります。サーバー設定 → ロールで付与してください。"
 status.bots_header:
   other: "ボット（{{.Count}}）："
 status.raid_active:

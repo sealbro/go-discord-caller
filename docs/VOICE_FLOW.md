@@ -588,6 +588,10 @@ may call; the key decides when.
 > Input Mode to **Push to Talk** and bind the Push to Talk (Priority) key in
 > Discord's Voice & Video settings. Mobile apps have no priority key, so callers
 > on a phone are never relayed while priority mode is on.
+>
+> Give the capture role Discord's **Priority Speaker** permission (Server
+> Settings → Roles). When it lacks it, the `/start` reply and `/status` name the
+> role and say so.
 
 ```mermaid
 sequenceDiagram

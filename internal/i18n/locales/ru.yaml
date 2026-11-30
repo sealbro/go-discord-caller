@@ -51,6 +51,7 @@ raid.joined: "🔴 **Подключено к relay-сессии** `{{.Code}}` к
 raid.started: "🔴 **Голосовой рейд запущен.** Speaker-боты подключились к своим каналам."
 raid.started_with_code: "🔴 **Голосовой рейд запущен.** Speaker-боты подключились к своим каналам. Relay-код: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Режим приоритета включён.** Callers слышны, только пока удерживают «Нажми и говори (приоритет)», а их режим ввода в Discord должен быть «Нажми и говори»."
+raid.priority_permission_tip: "⚠️ Совет: у {{.Role}} нет права **Приоритетный режим**. Выдайте его в Настройках сервера → Роли, иначе callers могут не услышать в режиме приоритета."
 raid.speakers_joined:
   one: "{{.Joined}} из {{.Count}} speaker-бота подключились к каналу."
   few: "{{.Joined}} из {{.Count}} speaker-ботов подключились к своим каналам."
@@ -125,6 +126,7 @@ status.raid: "Голосовой рейд"
 status.raid_inactive: "⚫ неактивен"
 status.priority_mode: "Режим приоритета"
 status.priority_mode_on: "включён: callers слышны, только пока удерживают «Нажми и говори (приоритет)»"
+status.priority_no_permission: "⚠️ У {{.Role}} нет права **Приоритетный режим**: callers могут не услышать. Выдайте его в Настройках сервера → Роли."
 status.bots_header:
   one: "Боты ({{.Count}}):"
   few: "Боты ({{.Count}}):"

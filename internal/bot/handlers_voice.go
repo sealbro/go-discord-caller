@@ -121,7 +121,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				h.followUp(e, loc.T("raid.join_failed", "Code", code)+skipped)
 				return
 			}
-			h.followUp(e, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+priorityHint(loc, h.manager.PriorityMode(guildID))+skipped)
+			h.followUp(e, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+h.priorityLines(guildID, loc)+skipped)
 		}()
 		return nil
 	}
@@ -198,7 +198,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 			msg += "\n\n" + loc.T("raid.deafen_unavailable")
 		}
 		msg += h.speakersJoinedLine(loc, guildID, len(missing))
-		msg += priorityHint(loc, h.manager.PriorityMode(guildID))
+		msg += h.priorityLines(guildID, loc)
 		msg += skipped
 		slog.InfoContext(cmdCtx, "voice raid started")
 		h.followUpWithStatusButton(e, loc, msg)
@@ -318,11 +318,18 @@ func (h *CommandHandlers) followUpWithStatusButton(e *handler.CommandEvent, loc 
 }
 
 // priorityHint tells the manager what callers must do while priority mode is on.
-func priorityHint(loc *i18n.Localizer, on bool) string {
-	if !on {
+// priorityLines explains priority mode in the reply to a raid start, and warns
+// when the capture role cannot send the priority key.
+func (h *CommandHandlers) priorityLines(guildID snowflake.ID, loc *i18n.Localizer) string {
+	status := h.manager.GetStatus(guildID)
+	if !status.PriorityMode {
 		return ""
 	}
-	return "\n\n" + loc.T("raid.priority_mode_hint")
+	lines := "\n\n" + loc.T("raid.priority_mode_hint")
+	if status.CaptureRoleLacksPriority && status.CallerRoleID != nil {
+		lines += "\n" + loc.T("raid.priority_permission_tip", "Role", "<@&"+status.CallerRoleID.String()+">")
+	}
+	return lines
 }
 
 // followUp sends an ephemeral follow-up message after a deferred response.

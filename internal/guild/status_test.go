@@ -262,3 +262,24 @@ func TestRenderShowsPriorityModeOnlyDuringASession(t *testing.T) {
 		t.Fatalf("priority mode shown while off:\n%s", got)
 	}
 }
+
+func TestRenderWarnsWhenCaptureRoleLacksPrioritySpeaker(t *testing.T) {
+	role := snowflake.ID(61)
+	s := *NewStatus(1, 2)
+	s.Session = &Session{}
+	s.CallerRoleID = &role
+	s.PriorityMode = true
+	warning := "<@&61> lacks **Priority Speaker**"
+
+	if got := s.Render(nil); strings.Contains(got, warning) {
+		t.Fatalf("warning shown although the role has the permission:\n%s", got)
+	}
+	s.CaptureRoleLacksPriority = true
+	if got := s.Render(nil); !strings.Contains(got, warning) {
+		t.Fatalf("no warning naming the role that lacks Priority Speaker:\n%s", got)
+	}
+	s.PriorityMode = false
+	if got := s.Render(nil); strings.Contains(got, warning) {
+		t.Fatalf("warning shown with priority mode off:\n%s", got)
+	}
+}

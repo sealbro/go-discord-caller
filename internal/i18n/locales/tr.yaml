@@ -51,6 +51,7 @@ raid.joined: "🔴 `{{.Code}}` **aktarma oturumuna katılındı** ({{.Mode}}). S
 raid.started: "🔴 **Sesli baskın başladı.** Speaker'lar bağlı kanallarına katıldı."
 raid.started_with_code: "🔴 **Sesli baskın başladı.** Speaker'lar bağlı kanallarına katıldı. Aktarma kodu: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Öncelik modu açık.** Callerlar yalnızca Bas-Konuş (Öncelik) tuşunu basılı tuttukları sürece duyulur ve Discord giriş modları Bas-Konuş olmalıdır."
+raid.priority_permission_tip: "⚠️ İpucu: {{.Role}} rolünde **Öncelikli Konuşmacı** izni yok. Sunucu Ayarları → Roller'den verin, yoksa öncelik modunda callerlar duyulmayabilir."
 raid.speakers_joined:
   one: "{{.Count}} speaker'dan {{.Joined}} tanesi kanalına katıldı."
   other: "{{.Count}} speaker'dan {{.Joined}} tanesi kanallarına katıldı."
@@ -115,6 +116,7 @@ status.raid: "Sesli Baskın"
 status.raid_inactive: "⚫ pasif"
 status.priority_mode: "Öncelik modu"
 status.priority_mode_on: "açık: callerlar yalnızca Bas-Konuş (Öncelik) tuşunu basılı tuttukları sürece duyulur"
+status.priority_no_permission: "⚠️ {{.Role}} rolünde **Öncelikli Konuşmacı** izni yok: callerlar duyulmayabilir. Sunucu Ayarları → Roller'den verin."
 status.bots_header:
   one: "Botlar ({{.Count}}):"
   other: "Botlar ({{.Count}}):"

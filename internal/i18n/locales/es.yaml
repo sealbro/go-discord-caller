@@ -51,6 +51,7 @@ raid.joined: "🔴 **Unido a la sesión de relay** `{{.Code}}` como {{.Mode}}. L
 raid.started: "🔴 **Voice raid iniciado.** Los speakers se han unido a sus canales."
 raid.started_with_code: "🔴 **Voice raid iniciado.** Los speakers se han unido a sus canales. Código de relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **El modo prioridad está activo.** Los callers se oyen solo mientras mantienen Pulsar para hablar (prioridad), y su modo de entrada de Discord debe ser Pulsar para hablar."
+raid.priority_permission_tip: "⚠️ Consejo: {{.Role}} no tiene **Prioridad de palabra**. Concédelo en Ajustes del servidor → Roles o puede que no se oiga a los callers en modo prioridad."
 raid.speakers_joined:
   one: "{{.Joined}} de {{.Count}} speaker se unió a su canal."
   other: "{{.Joined}} de {{.Count}} speakers se unieron a sus canales."
@@ -115,6 +116,7 @@ status.raid: "Voice raid"
 status.raid_inactive: "⚫ inactivo"
 status.priority_mode: "Modo prioridad"
 status.priority_mode_on: "activo: los callers se oyen solo mientras mantienen Pulsar para hablar (prioridad)"
+status.priority_no_permission: "⚠️ {{.Role}} no tiene **Prioridad de palabra**: puede que no se oiga a los callers. Concédelo en Ajustes del servidor → Roles."
 status.bots_header:
   one: "Bots ({{.Count}}):"
   other: "Bots ({{.Count}}):"

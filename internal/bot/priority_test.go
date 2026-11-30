@@ -4,6 +4,7 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/disgoorg/disgo/discord"
@@ -50,16 +51,45 @@ func TestStartPriorityOption(t *testing.T) {
 	}
 }
 
-func TestStartReplyHintFollowsTheRaidsMode(t *testing.T) {
+func TestStartReplyPriorityLines(t *testing.T) {
 	t.Parallel()
-	for _, live := range []bool{false, true} {
-		m := &fakeManager{statusFn: statusWithSpeakers(1, true), priorityLive: live}
-		h := newInteractionHarness(t, m)
-		h.dispatch(slashPayload(memberJSON(permManage), "start"))
-		got := h.followUp()
-		if hint := en.T("raid.priority_mode_hint"); strings.Contains(got, hint) != live {
-			t.Errorf("raid in priority mode %v: start reply %q, hint shown %v", live, got, !live)
-		}
+	role := snowflake.ID(62)
+	hint := en.T("raid.priority_mode_hint")
+	tip := en.T("raid.priority_permission_tip", "Role", "<@&62>")
+	for _, tt := range []struct {
+		name              string
+		on, lacks         bool
+		wantHint, wantTip bool
+	}{
+		{"priority mode off", false, false, false, false},
+		{"off, role lacks the permission: no tip", false, true, false, false},
+		{"on, role has the permission", true, false, true, false},
+		{"on, role lacks the permission", true, true, true, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			var started atomic.Bool
+			m := &fakeManager{
+				startFn: func(guild.RaidMode) (ally.Code, error) { started.Store(true); return "", nil },
+				statusFn: func(g snowflake.ID) guild.Status {
+					st := statusWithSpeakers(1, true)(g)
+					st.CallerRoleID = &role
+					if started.Load() {
+						st.Session = &guild.Session{}
+						st.PriorityMode = tt.on
+						st.CaptureRoleLacksPriority = tt.lacks
+					}
+					return st
+				},
+			}
+			h := newInteractionHarness(t, m)
+			h.dispatch(slashPayload(memberJSON(permManage), "start"))
+			got := h.followUp()
+			if strings.Contains(got, hint) != tt.wantHint || strings.Contains(got, tip) != tt.wantTip {
+				t.Errorf("start reply %q: hint %v (want %v), permission tip %v (want %v)",
+					got, strings.Contains(got, hint), tt.wantHint, strings.Contains(got, tip), tt.wantTip)
+			}
+		})
 	}
 }
 

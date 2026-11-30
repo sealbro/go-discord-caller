@@ -28,11 +28,13 @@ type yamlRoleEntry struct {
 }
 
 type yamlGuildEntry struct {
-	GuildID  uint64             `yaml:"guild_id"`
-	AllyCode string             `yaml:"ally_code,omitempty"`
-	Locale   string             `yaml:"locale,omitempty"`
-	Channels []yamlChannelEntry `yaml:"channels,omitempty"`
-	Roles    []yamlRoleEntry    `yaml:"roles,omitempty"`
+	GuildID  uint64 `yaml:"guild_id"`
+	AllyCode string `yaml:"ally_code,omitempty"`
+	Locale   string `yaml:"locale,omitempty"`
+	// PriorityMode is the guild's /setup default; absent means off.
+	PriorityMode bool               `yaml:"priority_mode,omitempty"`
+	Channels     []yamlChannelEntry `yaml:"channels,omitempty"`
+	Roles        []yamlRoleEntry    `yaml:"roles,omitempty"`
 }
 
 type yamlData struct {
@@ -53,6 +55,7 @@ type YAMLStore struct {
 	roles      map[roleKey]snowflake.ID
 	relayCodes map[snowflake.ID]string
 	locales    map[snowflake.ID]string
+	priority   map[snowflake.ID]struct{} // guilds whose raids start in priority mode
 	disabled   map[botKey]struct{}
 	closed     bool
 	closeOnce  sync.Once
@@ -79,6 +82,7 @@ func NewYAMLStore(path string) (*YAMLStore, error) {
 		roles:      make(map[roleKey]snowflake.ID),
 		relayCodes: make(map[snowflake.ID]string),
 		locales:    make(map[snowflake.ID]string),
+		priority:   make(map[snowflake.ID]struct{}),
 		disabled:   make(map[botKey]struct{}),
 		dirtyCh:    make(chan struct{}, 1),
 		done:       make(chan struct{}),
@@ -194,6 +198,9 @@ func (s *YAMLStore) load() error {
 		if g.Locale != "" {
 			s.locales[guildID] = g.Locale
 		}
+		if g.PriorityMode {
+			s.priority[guildID] = struct{}{}
+		}
 	}
 	return nil
 }
@@ -278,6 +285,9 @@ func (s *YAMLStore) snapshot() (storeSnapshot, error) {
 	for guildID, locale := range s.locales {
 		g := ensureGuild(guildID)
 		g.Locale = locale
+	}
+	for guildID := range s.priority {
+		ensureGuild(guildID).PriorityMode = true
 	}
 	for k := range s.disabled {
 		if _, bound := s.channels[k]; bound {
@@ -477,4 +487,22 @@ func (s *YAMLStore) IsSpeakerEnabled(guildID, userID snowflake.ID) bool {
 	defer s.mu.RUnlock()
 	_, disabled := s.disabled[botKey{userID, guildID}]
 	return !disabled
+}
+
+func (s *YAMLStore) SetPriorityModeDefault(guildID snowflake.ID, on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if on {
+		s.priority[guildID] = struct{}{}
+	} else {
+		delete(s.priority, guildID)
+	}
+	s.markDirty()
+}
+
+func (s *YAMLStore) PriorityModeDefault(guildID snowflake.ID) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	_, on := s.priority[guildID]
+	return on
 }

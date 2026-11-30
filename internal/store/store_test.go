@@ -94,3 +94,18 @@ func TestInMemoryStoreSpeakerEnabled(t *testing.T) {
 		t.Fatal("speaker still disabled after re-enabling")
 	}
 }
+
+func TestInMemoryStorePriorityModeDefault(t *testing.T) {
+	s := NewInMemoryStore()
+	if s.PriorityModeDefault(1) {
+		t.Fatal("priority mode default is on for a guild that never set it")
+	}
+	s.SetPriorityModeDefault(1, true)
+	if !s.PriorityModeDefault(1) || s.PriorityModeDefault(2) {
+		t.Fatal("priority mode default not set for guild 1 only")
+	}
+	s.SetPriorityModeDefault(1, false)
+	if s.PriorityModeDefault(1) {
+		t.Fatal("priority mode default still on after being switched off")
+	}
+}

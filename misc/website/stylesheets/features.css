@@ -592,6 +592,36 @@
   fill: var(--fx-ok);
 }
 
+/* Priority key card. Without animation it shows the key held and voice
+   flowing; the animation adds the key-up state before it. */
+.fx-svg .ptt-key rect {
+  fill: var(--fx-card);
+  stroke: var(--fx-line);
+  stroke-width: 2;
+}
+
+.fx-svg .ptt-key--down rect {
+  stroke: var(--fx-a);
+  stroke-width: 2.5;
+}
+
+.fx-svg .ptt-blocked path {
+  fill: none;
+  stroke: var(--fx-warn);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.fx-svg .ptt-key--up,
+.fx-svg .ptt-blocked,
+.fx-svg .ptt-lbl-up {
+  opacity: 0;
+}
+
+.fx-svg .ptt-lbl-held {
+  fill: var(--fx-ok);
+}
+
 .fx-svg .retry {
   stroke: var(--fx-a);
   stroke-width: 3;
@@ -813,6 +843,18 @@
     animation: fx-spin 1.6s linear 0.9s infinite;
   }
 
+  .fx-js .fx-svg .ptt-key--up,
+  .fx-js .fx-svg .ptt-blocked,
+  .fx-js .fx-svg .ptt-lbl-up {
+    animation: fx-ptt-up 6s linear 0.3s 0.94 both;
+  }
+
+  .fx-js .fx-svg .ptt-key--down,
+  .fx-js .fx-svg .ptt-flow,
+  .fx-js .fx-svg .ptt-lbl-held {
+    animation: fx-ptt-held 6s linear 0.3s 0.94 both;
+  }
+
   .fx-js .fx-svg .perm:nth-of-type(1) .tick {
     animation: fx-p1 5s linear 0.3s 0.94 both;
   }
@@ -836,6 +878,12 @@
   .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .heal-lbl-online,
   .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .heal-lbl-failed,
   .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .heal-pulse,
+  .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .ptt-key--up,
+  .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .ptt-key--down,
+  .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .ptt-blocked,
+  .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .ptt-flow,
+  .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .ptt-lbl-up,
+  .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .ptt-lbl-held,
   .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .perm .tick,
   .fx-js :is(.fx-card, .fx-hero__art):is(:hover, :focus-within) .perm .strike {
     animation-iteration-count: infinite;
@@ -1017,6 +1065,35 @@
     }
     50% {
       transform: scaleY(1.1);
+    }
+  }
+
+  /* Key up until 25 %, held from 30 % to the 94 % the scroll play stops on. */
+  @keyframes fx-ptt-up {
+    0%,
+    25% {
+      opacity: 1;
+    }
+    30%,
+    94% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes fx-ptt-held {
+    0%,
+    25% {
+      opacity: 0;
+    }
+    30%,
+    94% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
     }
   }
 

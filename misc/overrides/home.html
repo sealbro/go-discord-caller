@@ -137,6 +137,30 @@
       </article>
 
       <article class="fx-card">
+        <svg class="fx-svg" viewBox="0 0 240 150" role="img" aria-labelledby="art-ptt-t">
+          <title id="art-ptt-t">A caller holds the Push to Talk priority key and their voice reaches three squad channels; when the key is up, nothing passes</title>
+          <circle class="dot-a" cx="40" cy="40" r="10"/>
+          <g class="ptt-key ptt-key--up"><rect x="14" y="66" width="52" height="30" rx="8"/><text x="40" y="86" text-anchor="middle">PTT ★</text></g>
+          <g class="ptt-key ptt-key--down"><rect x="14" y="70" width="52" height="30" rx="8"/><text x="40" y="90" text-anchor="middle">PTT ★</text></g>
+          <path class="outline" d="M52 40 H104"/>
+          <rect class="chip" x="104" y="26" width="28" height="28" rx="8"/>
+          <path class="outline" d="M132 40 L196 24 M132 40 L196 64 M132 40 L196 104"/>
+          <circle class="node" cx="204" cy="24" r="8"/><circle class="node" cx="204" cy="64" r="8"/><circle class="node" cx="204" cy="104" r="8"/>
+          <g class="ptt-flow">
+            <path class="wire" pathLength="1" d="M132 40 L196 24 M132 40 L196 64 M132 40 L196 104"/>
+            <circle class="pkt" cx="78" cy="40" r="4"/><circle class="pkt" cx="164" cy="32" r="4"/><circle class="pkt" cx="164" cy="52" r="4"/><circle class="pkt" cx="164" cy="72" r="4"/>
+          </g>
+          <g class="ptt-blocked"><path d="M111 33 l14 14 M125 33 l-14 14"/></g>
+          <text class="cap ptt-lbl-held" x="120" y="138" text-anchor="middle">held: every squad hears</text>
+          <text class="cap cap--dim ptt-lbl-up" x="120" y="138" text-anchor="middle">key up: blocked</text>
+        </svg>
+        <h3>Priority key mode</h3>
+        <p class="fx-claim">Callers are heard only while holding Discord's Push to Talk (Priority) key.</p>
+        <p class="fx-why">Keep comms clean in the fight: shot-callers speak on the key, nobody else cuts in. Set a default in /setup, switch it live from /status. Callers need Push to Talk, not Voice Activity.</p>
+        <a class="fx-more" href="{{ 'voice-flow/#priority-mode-callers-heard-only-while-holding-the-key' | url }}">See how it works</a>
+      </article>
+
+      <article class="fx-card">
         <svg class="fx-svg" viewBox="0 0 240 158" role="img" aria-labelledby="art-perm-t">
           <title id="art-perm-t">A short list of narrow permissions: the first two ticked, the third, Administrator, crossed out</title>
           <g class="perm" style="--i:0"><rect x="34" y="30" width="172" height="26" rx="9"/><path class="tick" pathLength="1" d="M48 43l6 6 11-12"/><rect class="bar" x="76" y="39" width="96" height="8" rx="4"/></g>
@@ -158,7 +182,7 @@
           <g class="bubble bubble--new" style="--i:3"><rect x="140" y="92" width="70" height="38" rx="14"/><text x="175" y="118" text-anchor="middle">+</text></g>
         </svg>
         <h3>Speaks your language</h3>
-        <p class="fx-claim">Commands and setup in English, Español, Deutsch, Français, Português, Polski, Русский and Türkçe.</p>
+        <p class="fx-claim">Commands and setup in 15 languages, from English, Español and Deutsch to Українська, Tiếng Việt, 日本語, 한국어 and 中文.</p>
         <p class="fx-why">Mixed-language alliances set up without translating. Missing yours? One click requests it.</p>
         <a class="fx-more" href="https://github.com/sealbro/go-discord-caller/issues/new?template=language_request.yml">Request a language</a>
       </article>

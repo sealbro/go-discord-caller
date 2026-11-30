@@ -1,0 +1,120 @@
+# Japanese — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: other only (CLDR ja rules).
+
+# ── Slash command descriptions ────────────────────────────────────────────────
+cmd.setup.description: "このサーバーのスピーカーボットを一覧表示して設定します"
+
+cmd.start.description: "ボイスレイドを開始するか、リレーコードでゲストとして既存のレイドに参加します"
+cmd.start.opt.code.description: "別のサーバーで進行中のボイスレイドのリレーコード（新しく開始する場合は空欄）"
+cmd.start.opt.mode.description: "音声モード：単独コーラー / 複数コーラー / 単独↔複数。既定：単独コーラー。"
+cmd.start.opt.mode.choice.one: "単独コーラー"
+cmd.start.opt.mode.choice.many: "複数コーラー"
+cmd.start.opt.mode.choice.one_many: "単独↔複数コーラー"
+
+cmd.stop.description: "参加中のスピーカーをすべてボイスチャンネルから退出させます"
+cmd.status.description: "スピーカーの割り当てとボイスレイドの状態を表示します"
+
+# ── Generic errors ────────────────────────────────────────────────────────────
+err.need_manager: "❌ このコマンドを使うには「サーバー管理」権限か、サーバーのマネージャーロールが必要です。"
+err.need_status_access: "❌ このコマンドを使うには「サーバー管理」権限、サーバーのマネージャーロール、またはキャプチャロールが必要です。"
+err.need_admin: "❌ このコマンドを使うには「管理者」権限が必要です。"
+err.role_not_bindable: "❌ このロールは使えません。@everyone やボットが管理するロールではなく、通常のロールを選んでください。"
+err.guild_only: "このコマンドはサーバー内でのみ使えます"
+err.unexpected_data_type: "想定外のインタラクションデータ形式です"
+err.invalid_speaker_id: "スピーカーIDが無効です"
+err.speaker_not_found: "❌ このサーバーにそのスピーカーは見つかりません。"
+err.toggle_failed: "❌ スピーカーを更新できませんでした。"
+err.channel_taken: "❌ {{.Bot}} はすでにそのボイスチャンネルに割り当てられています。別のチャンネルを選んでください。"
+err.no_more_tokens: "❌ プールのスピーカートークンはすべて追加済みです。"
+
+# ── Voice raid responses ──────────────────────────────────────────────────────
+setup.blocked_active_raid: "⚠️ ボイスレイド中はセットアップを使えません。先にレイドを停止してください。"
+setup.ally_code_reset: "🔑 同盟コードをリセットしました。"
+
+raid.already_active: "⚠️ このサーバーではすでにボイスレイドが進行中です。"
+raid.none_active: "⚠️ このサーバーで進行中のボイスレイドはありません。"
+raid.join_blocked_permissions: "❌ リレーセッションに参加できません。先にボットの権限を修正してください。"
+raid.start_blocked_permissions: "❌ ボイスレイドを開始できません。先にボットの権限を修正してください。"
+raid.join_failed: "❌ リレーセッション `{{.Code}}` に参加できませんでした"
+raid.join_no_session: "❌ コード `{{.Code}}` のレイドは進行していません。リレーコードはホストサーバーのレイド中のみ有効です。ホストに `/start` を実行してもらってから、もう一度お試しください。"
+raid.no_bound_speakers: "⚠️ このサーバーにはスピーカーボットが設定されていません。`/setup` → **スピーカーを割り当て** でスピーカーを有効にしてボイスチャンネルを選び、もう一度お試しください。\n_割り当てはサーバーごとです。リレーコードで他のサーバーの設定は引き継がれません。_"
+raid.no_owner_channel: "⚠️ オーナーボットのボイスチャンネルがありません。削除された可能性があります。`/setup` でチャンネルを選んでから、もう一度お試しください。"
+raid.no_caller_role: "⚠️ キャプチャロールが設定されていません。`/setup` → **🎭 ロールを割り当て** でキャプチャロールを選んでください。リレーされるのはこのロールを持つメンバーだけです。その後もう一度お試しください。"
+raid.no_deafen_permission: "⚠️ ボットに **メンバーのスピーカーをミュート** 権限がありません。サーバー設定 → ロールで付与してから、もう一度お試しください。"
+raid.join_locked_out: "⏳ このサーバーから誤ったリレーコードが多すぎます。数分待ってからもう一度お試しください。"
+raid.invalid_code: "❌ リレーコードではありません。コードは英数字8文字で、ホストサーバーの /status に表示されます。"
+raid.start_failed: "❌ ボイスレイドを開始できませんでした"
+raid.stop_failed: "❌ ボイスレイドを停止できませんでした"
+raid.joined: "🔴 **リレーセッションに参加しました** `{{.Code}}`（{{.Mode}}）。スピーカーが割り当て済みのチャンネルに接続しています。"
+raid.started: "🔴 **ボイスレイドを開始しました。** スピーカーが割り当て済みのチャンネルに参加しました。"
+raid.started_with_code: "🔴 **ボイスレイドを開始しました。** スピーカーが割り当て済みのチャンネルに参加しました。リレーコード：`{{.Code}}`"
+raid.speakers_joined:
+  other: "{{.Count}} 台中 {{.Joined}} 台のスピーカーがチャンネルに参加しました。"
+raid.deafen_unavailable: "⚠️ ヒント：サーバー設定 → ロールで、オーナーボットのロールをスピーカーボットのロールより上に移動すると、負荷が下がり音声の乱れが起きにくくなります。"
+raid.stopped: "⚫ **ボイスレイドを停止しました。** スピーカーはすべてチャンネルから退出しました。"
+
+# ── Permissions warning ───────────────────────────────────────────────────────
+permissions.warning_header: "\n\n⚠️ **チャンネルに入れないボットがあります（接続／発言の権限がありません）：**"
+raid.skipped_missing_channel: "\n\n⚠️ **スキップしました。ボイスチャンネルが存在しません（`/setup` で新しいチャンネルを選んでください）：**"
+
+# ── Setup UI ──────────────────────────────────────────────────────────────────
+setup.roles_title: "**ロールの割り当て**"
+setup.speakers_title: "**スピーカーの割り当て** — {{.Page}}/{{.Total}} ページ"
+setup.no_speakers: "_登録済みのスピーカーはまだありません。_"
+setup.speakers_count:
+  other: "_スピーカー計 {{.Count}} 台。_"
+
+setup.bind_caller_placeholder: "コーラーボットをボイスチャンネルに割り当て…"
+setup.bind_speaker_placeholder: "{{.Username}} をボイスチャンネルに割り当て…"
+setup.select_caller_role: "キャプチャロールを選択…"
+setup.select_manager_role: "マネージャーロールを選択…"
+setup.locale_placeholder: "ボットの言語を選択…"
+setup.locale_auto: "🌐 自動（ユーザーのクライアント言語）"
+
+speaker.add_title: "**スピーカーボットを追加**"
+speaker.add_steps: "1. **サーバーに招待** をクリックします。このサーバーがあらかじめ選択されています。\n2. ブラウザで認証を完了します。\n3. ボットがサーバーに参加すると自動で登録されます。"
+
+# ── Buttons ───────────────────────────────────────────────────────────────────
+btn.main_menu: "🏠 メインメニュー"
+btn.bind_roles: "🎭 ロールを割り当て"
+btn.bind_speakers: "⚙️ スピーカーを割り当て"
+btn.add_speaker: "➕ スピーカーを追加"
+btn.reset_ally_code: "🔄 同盟コードをリセット"
+btn.status: "📊 ステータス"
+btn.invite: "🔗 サーバーに招待"
+btn.enable: "有効にする"
+btn.disable: "無効にする"
+
+# ── Status (Status.Render) ────────────────────────────────────────────────────
+status.guild: "サーバー"
+status.capture_role: "キャプチャロール"
+status.manager_role: "マネージャーロール"
+status.not_set: "未設定"
+status.capture_role_required: "⚠️ 未設定 — 必須：ボイスレイドを開始できません"
+status.unbound: "未割り当て"
+status.speakers_ready:
+  other: "✅ {{.Count}} 台準備完了"
+status.speakers_disabled:
+  other: "🔇 {{.Count}} 台無効"
+status.speakers_unbound_count:
+  other: "⚠️ {{.Count}} 台未割り当て"
+status.ally_code: "同盟コード"
+status.raid: "ボイスレイド"
+status.raid_inactive: "⚫ 停止中"
+status.bots_header:
+  other: "ボット（{{.Count}}）："
+status.raid_active:
+  other: "🔴 進行中（スピーカー {{.Count}} 台参加）"
+status.raid_active_with_guests:
+  other: "🔴 進行中（スピーカー {{.Count}} 台参加）— ゲスト：{{.Guests}}"
+status.raid_guest:
+  other: "🔴 ゲストリレー → {{.Host}}（スピーカー {{.Count}} 台参加）"
+
+# ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
+raid_mode.one_caller_host: "単独コーラー（ホスト）"
+raid_mode.many_callers_host: "複数コーラー（ホスト）"
+raid_mode.listener_guest: "リスナー（ゲスト）"
+raid_mode.caller_guest: "コーラー（ゲスト）"
+raid_mode.one_many_callers_host: "単独↔複数コーラー（ホスト）"
+raid_mode.one_many_caller_guest: "単独↔複数コーラー（ゲスト）"

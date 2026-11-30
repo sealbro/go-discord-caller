@@ -1,6 +1,9 @@
 package i18n
 
 import (
+	"io/fs"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/disgoorg/disgo/discord"
@@ -18,7 +21,10 @@ func TestForResolvesLocale(t *testing.T) {
 		{"guild pin wins", "de", discord.LocaleRussian, "de"},
 		{"interaction locale", "", discord.LocaleRussian, "ru"},
 		{"unknown guild pin falls through", "xx", discord.LocalePolish, "pl"},
-		{"unmapped interaction locale", "", discord.LocaleJapanese, DefaultLocale},
+		{"unmapped interaction locale", "", discord.LocaleThai, DefaultLocale},
+		{"simplified chinese client", "", discord.LocaleChineseCN, "zh-CN"},
+		{"traditional chinese client", "", discord.LocaleChineseTW, "zh-TW"},
+		{"guild pinned to traditional chinese", "zh-TW", discord.LocaleChineseCN, "zh-TW"},
 		{"nothing set", "", "", DefaultLocale},
 	}
 	for _, tt := range tests {
@@ -84,10 +90,53 @@ func TestSpeakerCountsPickPluralForms(t *testing.T) {
 		{"ru few", ru.T("status.speakers_ready", "Count", 2), "✅ 2 готовы"},
 		{"en joined one", en.T("raid.speakers_joined", "Joined", 1, "Count", 1), "1 of 1 speaker joined its channel."},
 		{"en joined other", en.T("raid.speakers_joined", "Joined", 2, "Count", 3), "2 of 3 speakers joined their channels."},
+		{"it one", b.For("it", "").T("status.speakers_ready", "Count", 1), "✅ 1 pronto"},
+		{"it other", b.For("it", "").T("status.speakers_ready", "Count", 2), "✅ 2 pronti"},
+		{"ja has one form", b.For("ja", "").T("status.speakers_ready", "Count", 1), "✅ 1 台準備完了"},
+		{"ko has one form", b.For("ko", "").T("status.speakers_ready", "Count", 1), "✅ 1개 준비됨"},
+		{"zh-CN has one form", b.For("zh-CN", "").T("status.speakers_ready", "Count", 1), "✅ 1 个就绪"},
+		{"zh-TW has one form", b.For("zh-TW", "").T("status.speakers_ready", "Count", 1), "✅ 1 個就緒"},
 	}
 	for _, tt := range tests {
 		if tt.got != tt.want {
 			t.Errorf("%s: got %q, want %q", tt.name, tt.got, tt.want)
+		}
+	}
+}
+
+// TestEveryLocaleFileIsReachable fails when a locale file is embedded but no
+// user can get to it: missing from the /setup picker, or no Discord client
+// locale mapped to it.
+func TestEveryLocaleFileIsReachable(t *testing.T) {
+	b := MustBundle()
+	entries, err := fs.ReadDir(localesFS, "locales")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var files []string
+	for _, e := range entries {
+		if strings.HasSuffix(e.Name(), ".yaml") {
+			files = append(files, strings.TrimSuffix(e.Name(), ".yaml"))
+		}
+	}
+	supported := SupportedBundleLocales()
+	for _, code := range files {
+		if !slices.Contains(supported, code) {
+			t.Errorf("locales/%s.yaml is not in SupportedBundleLocales, so /setup cannot pin it", code)
+		}
+		discordLocales := DiscordLocalesFor(code)
+		if len(discordLocales) == 0 {
+			t.Errorf("no Discord client locale maps to %s", code)
+		}
+		for _, d := range discordLocales {
+			if got := b.For("", d).Locale(); got != code {
+				t.Errorf("Discord locale %s resolves to %q, want %q", d, got, code)
+			}
+		}
+	}
+	for _, code := range supported {
+		if !slices.Contains(files, code) {
+			t.Errorf("SupportedBundleLocales lists %s but there is no locales/%s.yaml", code, code)
 		}
 	}
 }

@@ -1,4 +1,6 @@
-# Spanish translations. Plural forms: one, other (CLDR es rules).
+# Spanish — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one, other (CLDR es rules).
 
 # ── Slash command descriptions ────────────────────────────────────────────────
 cmd.setup.description: "Lista y configura todos los bots speaker de este servidor"

@@ -1,0 +1,59 @@
+name: Translation fix
+description: A word or sentence in the bot reads wrong in your language.
+title: "Translation fix: "
+labels: ["translations"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping 🙏 Some languages are machine translated, so a native
+        speaker's eye is the best fix we can get. Paste the text exactly as the
+        bot shows it.
+
+        **No screenshots with server names, member names or relay codes**, please
+        — crop them out or describe where the text appears instead.
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Deutsch
+        - Español
+        - Français
+        - Italiano
+        - Polski
+        - Português (Brasil)
+        - Русский
+        - Türkçe
+        - 日本語
+        - 한국어
+        - 简体中文
+        - 繁體中文
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where it appears
+      description: The command, button or screen, for example "/start reply" or "/setup → Bind Roles".
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: What the bot says now
+    validations:
+      required: true
+  - type: textarea
+    id: suggested
+    attributes:
+      label: What it should say
+      description: Your wording, and why if it is not obvious (wrong term, unnatural, misleading).
+    validations:
+      required: true
+  - type: checkboxes
+    id: speaker
+    attributes:
+      label: About you
+      options:
+        - label: I am a native or fluent speaker of this language.

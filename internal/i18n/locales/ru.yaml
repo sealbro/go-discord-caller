@@ -1,4 +1,6 @@
-# Russian translations. Plural forms: one, few, many, other (CLDR ru rules).
+# Russian — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one, few, many, other (CLDR ru rules).
 
 # ── Slash command descriptions ────────────────────────────────────────────────
 cmd.setup.description: "Список и настройка всех speaker-ботов на этом сервере"

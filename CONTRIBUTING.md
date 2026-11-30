@@ -11,6 +11,9 @@ welcome.
 - **Found a security problem?** Do not open an issue. See [SECURITY.md](SECURITY.md).
 - **Want to translate the bot?** Skip to [Translations](#translations) — no Go
   toolchain, no libdave, no Docker needed.
+- **A translation reads wrong?** Use the
+  [Translation fix](https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml)
+  form: the current text, where it appears, and your wording.
 
 > **By contributing, you agree** that the maintainer may use, change and
 > relicense your contribution under any terms, including open-source and
@@ -95,9 +98,20 @@ reproduce.
 ## Translations
 
 Locales live in `internal/i18n/locales/` as one YAML file per language
-(currently de, en, es, fr, pl, pt, ru, tr). To add one, copy `en.yaml` to
-`<lang>.yaml` and translate the values — keep every key, keys are never
-translated.
+(currently de, en, es, fr, it, ja, ko, pl, pt, ru, tr, zh-CN, zh-TW). To add
+one, copy `en.yaml` to `<lang>.yaml` and translate the values — keep every key,
+keys are never translated. Then register it in
+`internal/i18n/discord_locale.go`: the Discord client locales that should get
+it, `SupportedBundleLocales` and its native name in `DisplayName`.
+`go test ./internal/i18n/...` fails on a file no user could reach.
+
+The translations are machine-made, so corrections from native speakers are the
+most useful contribution: a PR to the YAML file, or a
+[Translation fix](https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml)
+issue if you would rather not touch the file.
+
+Languages with a single plural form (Japanese, Korean, Chinese) give plural
+keys only `other`.
 
 One hard constraint: **slash command and option descriptions must be 1–100
 characters**, because Discord rejects the whole command registration otherwise

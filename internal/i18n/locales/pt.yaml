@@ -1,4 +1,6 @@
-# Brazilian Portuguese translations. Plural forms: one (0, 1), other (CLDR pt rules).
+# Brazilian Portuguese — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one (0, 1), other (CLDR pt rules).
 
 # ── Slash command descriptions ────────────────────────────────────────────────
 cmd.setup.description: "Listar e configurar todos os bots speaker deste servidor"

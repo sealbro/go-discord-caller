@@ -1,4 +1,6 @@
-# Polish translations. Plural forms: one, few, many, other (CLDR pl rules).
+# Polish — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one, few, many, other (CLDR pl rules).
 
 # ── Slash command descriptions ────────────────────────────────────────────────
 cmd.setup.description: "Wyświetl i skonfiguruj wszystkie boty speaker na tym serwerze"

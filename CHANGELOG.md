@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Italian, Japanese, Korean and Chinese**: the bot now speaks 13 languages. Translations are machine-made; report mistakes with the "Translation fix" issue form. New command text may take up to an hour to appear.
+
 ## [0.18.4] - 2026-11-30
 
 ### Fixed

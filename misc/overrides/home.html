@@ -78,6 +78,42 @@
       </article>
 
       <article class="fx-card">
+        <svg class="fx-svg" viewBox="0 0 240 150" role="img" aria-labelledby="art-ptt-t">
+          <title id="art-ptt-t">While the priority key is held down, the caller's voice reaches three squad channels; when it is released, nothing passes</title>
+
+          <g class="ptt-key ptt-key--up">
+            <rect class="ptt-base" x="8" y="84" width="64" height="30" rx="7"/>
+            <rect class="ptt-cap" x="8" y="76" width="64" height="30" rx="7"/>
+            <text class="ptt-label" x="40" y="95" text-anchor="middle">PRIORITY</text>
+          </g>
+          <g class="ptt-key ptt-key--down">
+            <text class="ptt-hold" x="40" y="22" text-anchor="middle">HOLD</text><path class="ptt-arrow" d="M40 30 V62"/><path class="ptt-arrow-head" d="M31 60 L40 74 L49 60 Z"/>
+            <rect class="ptt-base" x="8" y="84" width="64" height="30" rx="7"/>
+            <rect class="ptt-cap" x="8" y="84" width="64" height="30" rx="7"/>
+            <text class="ptt-label" x="40" y="103" text-anchor="middle">PRIORITY</text>
+          </g>
+          <path class="outline" d="M72 99 Q90 99 104 84"/>
+          <rect class="chip" x="104" y="66" width="28" height="28" rx="8"/>
+          <path class="outline" d="M132 80 L196 40 M132 80 L196 80 M132 80 L196 120"/>
+          <circle class="node" cx="204" cy="40" r="8"/><circle class="node" cx="204" cy="80" r="8"/><circle class="node" cx="204" cy="120" r="8"/>
+          <g class="ptt-flow">
+            <path class="wire" pathLength="1" d="M132 80 L196 40 M132 80 L196 80 M132 80 L196 120"/>
+            <circle class="ptt-pkt" r="4" style="--i:0;offset-path:path('M72 99 Q90 99 104 84')"/>
+            <circle class="ptt-pkt" r="4" style="--i:1;offset-path:path('M132 80 L196 40')"/>
+            <circle class="ptt-pkt" r="4" style="--i:1;offset-path:path('M132 80 L196 80')"/>
+            <circle class="ptt-pkt" r="4" style="--i:1;offset-path:path('M132 80 L196 120')"/>
+          </g>
+          <g class="ptt-blocked"><path d="M111 73 l14 14 M125 73 l-14 14"/></g>
+          <text class="cap ptt-lbl-held" x="120" y="144" text-anchor="middle">key pressed: every squad hears</text>
+          <text class="cap cap--dim ptt-lbl-up" x="120" y="144" text-anchor="middle">key released: nobody hears</text>
+        </svg>
+        <h3>Priority key mode</h3>
+        <p class="fx-claim">Callers are heard only while holding Discord's Push to Talk (Priority) key.</p>
+        <p class="fx-why">Keep comms clean in the fight: shot-callers speak on the key, nobody else cuts in. Set a default in /setup, switch it live from /status. Callers need Push to Talk, not Voice Activity.</p>
+        <a class="fx-more" href="{{ 'voice-flow/#priority-mode-callers-heard-only-while-holding-the-key' | url }}">See how it works</a>
+      </article>
+
+      <article class="fx-card">
         <svg class="fx-svg" viewBox="0 0 240 150" role="img" aria-labelledby="art-ally-t">
           <title id="art-ally-t">Two server outlines joined by a relay code, with a third server waiting to join</title>
           <rect class="outline" x="10" y="30" width="78" height="86" rx="12"/>
@@ -95,24 +131,6 @@
         <p class="fx-claim">One relay code links allied servers.</p>
         <p class="fx-why">Allies join and leave without ending the host's call.</p>
         <a class="fx-more" href="{{ 'guides/bot-in-multiple-voice-channels/' | url }}">Read the guide</a>
-      </article>
-
-      <article class="fx-card">
-        <svg class="fx-svg" viewBox="0 0 240 150" role="img" aria-labelledby="art-enc-t">
-          <title id="art-enc-t">A sound wave is scrambled while it travels and restored at the other end, with a lock on each leg</title>
-          <path class="wave" pathLength="1" d="M8 75 q7 -26 14 0 t14 0 t14 0"/>
-          <g class="lock" style="--i:1" transform="translate(66 52)"><rect x="0" y="10" width="20" height="16" rx="4"/><path d="M4 10V6a6 6 0 0 1 12 0v4"/></g>
-          <g class="scramble">
-            <rect x="96" y="62" width="9" height="26" rx="3"/><rect x="110" y="46" width="9" height="56" rx="3"/><rect x="124" y="68" width="9" height="14" rx="3"/><rect x="138" y="54" width="9" height="40" rx="3"/>
-          </g>
-          <g class="lock" style="--i:3" transform="translate(154 52)"><rect x="0" y="10" width="20" height="16" rx="4"/><path d="M4 10V6a6 6 0 0 1 12 0v4"/></g>
-          <path class="wave" pathLength="1" d="M186 75 q7 -26 14 0 t14 0"/>
-          <text class="cap cap--dim" x="120" y="128" text-anchor="middle">every voice leg</text>
-        </svg>
-        <h3>Encrypted voice</h3>
-        <p class="fx-claim">Discord's DAVE encryption on every voice leg.</p>
-        <p class="fx-why">Your call stays between Discord and the bot.</p>
-        <a class="fx-more" href="{{ 'privacy/' | url }}">Read the privacy policy</a>
       </article>
 
       <article class="fx-card">
@@ -137,30 +155,6 @@
       </article>
 
       <article class="fx-card">
-        <svg class="fx-svg" viewBox="0 0 240 150" role="img" aria-labelledby="art-ptt-t">
-          <title id="art-ptt-t">A caller holds the Push to Talk priority key and their voice reaches three squad channels; when the key is up, nothing passes</title>
-          <circle class="dot-a" cx="40" cy="40" r="10"/>
-          <g class="ptt-key ptt-key--up"><rect x="14" y="66" width="52" height="30" rx="8"/><text x="40" y="86" text-anchor="middle">PTT ★</text></g>
-          <g class="ptt-key ptt-key--down"><rect x="14" y="70" width="52" height="30" rx="8"/><text x="40" y="90" text-anchor="middle">PTT ★</text></g>
-          <path class="outline" d="M52 40 H104"/>
-          <rect class="chip" x="104" y="26" width="28" height="28" rx="8"/>
-          <path class="outline" d="M132 40 L196 24 M132 40 L196 64 M132 40 L196 104"/>
-          <circle class="node" cx="204" cy="24" r="8"/><circle class="node" cx="204" cy="64" r="8"/><circle class="node" cx="204" cy="104" r="8"/>
-          <g class="ptt-flow">
-            <path class="wire" pathLength="1" d="M132 40 L196 24 M132 40 L196 64 M132 40 L196 104"/>
-            <circle class="pkt" cx="78" cy="40" r="4"/><circle class="pkt" cx="164" cy="32" r="4"/><circle class="pkt" cx="164" cy="52" r="4"/><circle class="pkt" cx="164" cy="72" r="4"/>
-          </g>
-          <g class="ptt-blocked"><path d="M111 33 l14 14 M125 33 l-14 14"/></g>
-          <text class="cap ptt-lbl-held" x="120" y="138" text-anchor="middle">held: every squad hears</text>
-          <text class="cap cap--dim ptt-lbl-up" x="120" y="138" text-anchor="middle">key up: blocked</text>
-        </svg>
-        <h3>Priority key mode</h3>
-        <p class="fx-claim">Callers are heard only while holding Discord's Push to Talk (Priority) key.</p>
-        <p class="fx-why">Keep comms clean in the fight: shot-callers speak on the key, nobody else cuts in. Set a default in /setup, switch it live from /status. Callers need Push to Talk, not Voice Activity.</p>
-        <a class="fx-more" href="{{ 'voice-flow/#priority-mode-callers-heard-only-while-holding-the-key' | url }}">See how it works</a>
-      </article>
-
-      <article class="fx-card">
         <svg class="fx-svg" viewBox="0 0 240 158" role="img" aria-labelledby="art-perm-t">
           <title id="art-perm-t">A short list of narrow permissions: the first two ticked, the third, Administrator, crossed out</title>
           <g class="perm" style="--i:0"><rect x="34" y="30" width="172" height="26" rx="9"/><path class="tick" pathLength="1" d="M48 43l6 6 11-12"/><rect class="bar" x="76" y="39" width="96" height="8" rx="4"/></g>
@@ -171,6 +165,44 @@
         <p class="fx-claim">Asks only for the voice and command permissions it uses, never Administrator.</p>
         <p class="fx-why">Administrator gives a bot full control of your server: it can delete channels, change roles and ban members. Narrow permissions keep that control with you.</p>
         <a class="fx-more" href="{{ 'permissions/' | url }}">See every permission</a>
+      </article>
+
+      <article class="fx-card">
+        <svg class="fx-svg" viewBox="0 0 240 150" role="img" aria-labelledby="art-enc-t">
+          <title id="art-enc-t">A sound wave is scrambled while it travels and restored at the other end, with a lock on each leg</title>
+          <path class="wave" pathLength="1" d="M8 75 q7 -26 14 0 t14 0 t14 0"/>
+          <g class="lock" style="--i:1" transform="translate(66 52)"><rect x="0" y="10" width="20" height="16" rx="4"/><path d="M4 10V6a6 6 0 0 1 12 0v4"/></g>
+          <g class="scramble">
+            <rect x="96" y="62" width="9" height="26" rx="3"/><rect x="110" y="46" width="9" height="56" rx="3"/><rect x="124" y="68" width="9" height="14" rx="3"/><rect x="138" y="54" width="9" height="40" rx="3"/>
+          </g>
+          <g class="lock" style="--i:3" transform="translate(154 52)"><rect x="0" y="10" width="20" height="16" rx="4"/><path d="M4 10V6a6 6 0 0 1 12 0v4"/></g>
+          <path class="wave" pathLength="1" d="M186 75 q7 -26 14 0 t14 0"/>
+          <text class="cap cap--dim" x="120" y="128" text-anchor="middle">every voice leg</text>
+        </svg>
+        <h3>Encrypted voice</h3>
+        <p class="fx-claim">Discord's DAVE encryption on every voice leg.</p>
+        <p class="fx-why">Your call stays between Discord and the bot.</p>
+        <a class="fx-more" href="{{ 'privacy/' | url }}">Read the privacy policy</a>
+      </article>
+
+      <article class="fx-card">
+        <svg class="fx-svg" viewBox="0 0 240 150" role="img" aria-labelledby="art-lat-t">
+          <title id="art-lat-t">The path of a call from mouth to ear as three segments; the bot's processing in the middle takes about 25 milliseconds</title>
+          <text class="cap cap--dim" x="52" y="44" text-anchor="middle">to Discord</text>
+          <text class="cap lat-bot-lbl" x="120" y="44" text-anchor="middle">bot</text>
+          <text class="cap cap--dim" x="188" y="44" text-anchor="middle">to squads</text>
+          <rect class="bar bar-grow" style="--i:0" x="12" y="54" width="80" height="18" rx="6"/>
+          <rect class="lat-bot bar-grow" style="--i:1" x="96" y="54" width="48" height="18" rx="6"/>
+          <rect class="bar bar-grow" style="--i:2" x="148" y="54" width="80" height="18" rx="6"/>
+          <text class="cap lat-bot-lbl" x="120" y="92" text-anchor="middle">~25 ms</text>
+          <path class="lat-axis" d="M12 108 H228 M12 102 V114 M228 102 V114"/>
+          <text class="cap cap--dim" x="12" y="130">mouth</text>
+          <text class="cap cap--dim" x="228" y="130" text-anchor="end">ear: ~80–140 ms</text>
+        </svg>
+        <h3>Calls land in time</h3>
+        <p class="fx-claim">About 25 ms of processing in the bot; roughly 80–140 ms from mouth to ear in Europe.</p>
+        <p class="fx-why">A call that arrives late is a wrong call. With one caller the bot copies audio without mixing, for even less.</p>
+        <a class="fx-more" href="{{ 'latency/' | url }}">See where the milliseconds go</a>
       </article>
 
       <article class="fx-card">
@@ -185,6 +217,21 @@
         <p class="fx-claim">Commands and setup in 15 languages, from English, Español and Deutsch to Українська, Tiếng Việt, 日本語, 한국어 and 中文.</p>
         <p class="fx-why">Mixed-language alliances set up without translating. Missing yours? One click requests it.</p>
         <a class="fx-more" href="https://github.com/sealbro/go-discord-caller/issues/new?template=language_request.yml">Request a language</a>
+      </article>
+
+      <article class="fx-card">
+        <svg class="fx-svg" viewBox="0 0 240 150" role="img" aria-labelledby="art-req-t">
+          <title id="art-req-t">A list of shipped features, each ticked, and a dashed row with a plus sign for the next idea</title>
+          <g class="req" style="--i:0"><rect x="34" y="24" width="172" height="28" rx="9"/><path class="tick" pathLength="1" d="M48 38l6 6 11-12"/><text class="cap" x="78" y="42">priority key</text></g>
+          <g class="req" style="--i:1"><rect x="34" y="62" width="172" height="28" rx="9"/><path class="tick" pathLength="1" d="M48 76l6 6 11-12"/><text class="cap" x="78" y="80">15 languages</text></g>
+          <rect class="outline outline--dash" x="34" y="100" width="172" height="28" rx="9"/>
+          <path class="plus" d="M50 114 h12 M56 108 v12"/>
+          <text class="cap cap--dim" x="78" y="118">your idea</text>
+        </svg>
+        <h3>Shape what comes next</h3>
+        <p class="fx-claim">Missing something your guild needs? Ask for it.</p>
+        <p class="fx-why">Requests are read and discussed in the open on GitHub.</p>
+        <a class="fx-more" href="https://github.com/sealbro/go-discord-caller/issues/new?template=feature_request.yml">Request a feature</a>
       </article>
 
     </div>

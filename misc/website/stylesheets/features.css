@@ -594,15 +594,42 @@
 
 /* Priority key card. Without animation it shows the key held and voice
    flowing; the animation adds the key-up state before it. */
-.fx-svg .ptt-key rect {
+.fx-svg .ptt-cap {
   fill: var(--fx-card);
   stroke: var(--fx-line);
   stroke-width: 2;
 }
 
-.fx-svg .ptt-key--down rect {
+.fx-svg .ptt-base {
+  fill: var(--fx-line);
+  opacity: 0.35;
+}
+
+.fx-svg .ptt-key--down .ptt-cap {
   stroke: var(--fx-a);
   stroke-width: 2.5;
+}
+
+.fx-svg .ptt-arrow {
+  fill: none;
+  stroke: var(--fx-a);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.fx-svg .ptt-arrow-head {
+  fill: var(--fx-a);
+}
+
+.fx-svg .ptt-hold {
+  font-size: 11px;
+  letter-spacing: 1px;
+  fill: var(--fx-a);
+}
+
+.fx-svg .ptt-label {
+  font-size: 10px;
+  letter-spacing: 0.5px;
 }
 
 .fx-svg .ptt-blocked path {
@@ -620,6 +647,32 @@
 
 .fx-svg .ptt-lbl-held {
   fill: var(--fx-ok);
+}
+
+.fx-svg .ptt-pkt {
+  fill: var(--fx-a);
+  opacity: 0;
+}
+
+.fx-svg .lat-bot {
+  fill: var(--fx-a);
+}
+
+.fx-svg .lat-bot-lbl {
+  fill: var(--fx-a);
+}
+
+.fx-svg .lat-axis {
+  fill: none;
+  stroke: var(--fx-line);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.fx-svg .req rect {
+  fill: var(--fx-card);
+  stroke: var(--fx-line);
+  stroke-width: 2;
 }
 
 .fx-svg .retry {
@@ -773,6 +826,11 @@
     animation-delay: 1.5s;
   }
 
+  .fx-js .fx-svg .req {
+    animation: fx-slide 0.5s ease-out both;
+    animation-delay: calc(var(--i, 0) * 0.2s);
+  }
+
   .fx-js .fx-svg .perm {
     animation: fx-slide 0.5s ease-out both;
     animation-delay: calc(var(--i, 0) * 0.2s);
@@ -847,6 +905,12 @@
   .fx-js .fx-svg .ptt-blocked,
   .fx-js .fx-svg .ptt-lbl-up {
     animation: fx-ptt-up 6s linear 0.3s 0.94 both;
+  }
+
+  /* Each dot rides its own wire: key to relay, then relay to every squad. */
+  .fx-js .fx-svg .ptt-pkt {
+    animation: fx-packet 1.2s linear infinite;
+    animation-delay: calc(var(--i, 0) * 0.6s);
   }
 
   .fx-js .fx-svg .ptt-key--down,

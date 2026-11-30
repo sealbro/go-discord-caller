@@ -314,7 +314,7 @@ harness.
 | File | Build tag | Contains |
 |------|-----------|---------|
 | `main_test.go` | `integration` \|\| `stress` | `TestMain`, shared `h *Harness` |
-| `host_test.go` | `integration` | E1 lifecycle (E1, E4, E8, E9, E19), E2, E6 — host-guild audio relay tests |
+| `host_test.go` | `integration` | E1 lifecycle (E1, E4, E8, E9, E19, E25), E2, E6 — host-guild audio relay tests |
 | `guest_test.go` | `integration` | E5, E5b–E5f — inter-guild relay |
 | `handlers_test.go` | `integration` | E10, E12 — Discord event handler tests |
 | `auto_route_test.go` | `integration` | E13–E15 — auto-router copy↔mix transitions |
@@ -327,7 +327,7 @@ harness.
 
 | Test | File | Mode (host / guest) | What it proves | Extra bots / perms needed |
 |------|------|---------------------|---------------|--------------------------|
-| E1 | host | `OneCaller` | basic relay: source already in channel at raid start (`RequestMembers` prefetch) → speaker; first phase of the lifecycle scenario that also runs E19, E8, E9 and E4 | — |
+| E1 | host | `OneCaller` | basic relay: source already in channel at raid start (`RequestMembers` prefetch) → speaker; first phase of the lifecycle scenario that also runs E19, E25, E8, E9 and E4 | — |
 | E2 | host | `GuildCaller` | mix-minus routing (A hears B, not itself) | source bot 2 |
 | E4 | host | `OneCaller` | stop + restart raid resumes audio (voice reconnect, no gateway kill); phase of E1 | — |
 | E5 | guest | `OneCaller` / `AllyListener` | inter-guild relay: host audio reaches guest speaker channel | guest guild |
@@ -344,6 +344,7 @@ harness.
 | E13 | auto_route | `OneCaller` | auto-router promotes source copy→mix on 2nd caller (asserted on the transition counter), no catastrophic gap | source bot 2 |
 | E14 | auto_route | `OneCaller` | auto-router demotes mix→copy when the 2nd caller's role is revoked (a bot leaving triggers no recompute), no lost delivery | source bot 2, listener bot: Manage Roles |
 | E15 | auto_route | `OneCaller` | two callers in one channel: sustained mixer throughput, no eviction/panic | source bot 2 |
+| E25 | host | `OneCaller` | priority mode: the caller is relayed only while its speaking flags carry the priority bit (Push to Talk (Priority) held); phase of E1 | — |
 
 Tests that require optional bots, guilds, or permissions are skipped automatically
 when the corresponding env vars are unset or the REST call fails.

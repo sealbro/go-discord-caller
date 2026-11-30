@@ -4,6 +4,7 @@ package integration
 
 import (
 	"context"
+	"github.com/disgoorg/disgo/voice"
 	"testing"
 	"time"
 
@@ -57,6 +58,37 @@ func TestE1_OneCallerLifecycle(t *testing.T) {
 			"speaker should be server-deafened during a non-capture raid")
 		AssertFramesIncreasedBy(t, h.Listener, speakerID, 100, 20*time.Second)
 		t.Log("E19: speaker server-deafened and relaying")
+	})
+
+	// E25: with priority mode on, the caller reaches the speaker channel only
+	// while announcing the priority bit — the speaking message a desktop client
+	// sends while its Push to Talk (Priority) key is held. Up to 15 frames may
+	// still arrive after a switch: they were already in flight.
+	phase(t, "E25 priority mode relays the caller only while the key is held", func(t *testing.T) {
+		quiet := func(why string) {
+			t.Helper()
+			time.Sleep(time.Second)
+			before := h.Listener.Receiver.FramesReceived(speakerID)
+			time.Sleep(3 * time.Second)
+			if got := h.Listener.Receiver.FramesReceived(speakerID) - before; got > 15 {
+				t.Fatalf("%s: %d frames still reached the speaker channel", why, got)
+			}
+		}
+
+		mgr.SetPriorityMode(guildID, true)
+		defer mgr.SetPriorityMode(guildID, false)
+		quiet("priority mode on, key not held")
+
+		if err := h.Speaker.SetSpeakingFlags(ctx, guildID, voice.SpeakingFlagMicrophone|voice.SpeakingFlagPriority); err != nil {
+			t.Fatal(err)
+		}
+		AssertFramesIncreasedBy(t, h.Listener, speakerID, 100, 20*time.Second)
+
+		if err := h.Speaker.SetSpeakingFlags(ctx, guildID, voice.SpeakingFlagMicrophone); err != nil {
+			t.Fatal(err)
+		}
+		quiet("key released")
+		t.Log("E25: audio follows the priority bit")
 	})
 
 	phase(t, "E8 rejoin after voice leave", func(t *testing.T) {

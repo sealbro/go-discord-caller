@@ -119,3 +119,12 @@ func (s *Speaker) ID() snowflake.ID { return s.id }
 func (s *Speaker) Close(ctx context.Context) {
 	s.client.Close(ctx)
 }
+
+// SetSpeakingFlags replaces the speaking flags the bot announces in guildID.
+func (s *Speaker) SetSpeakingFlags(ctx context.Context, guildID snowflake.ID, flags voice.SpeakingFlags) error {
+	conn := s.client.VoiceManager.GetConn(guildID)
+	if conn == nil {
+		return fmt.Errorf("source bot has no voice conn in guild")
+	}
+	return conn.SetSpeaking(ctx, flags)
+}

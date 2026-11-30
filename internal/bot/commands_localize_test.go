@@ -55,6 +55,11 @@ func TestBuildCommands_DiscordLimits(t *testing.T) {
 					validateLen(t, chPath+" .Name", ch.Name, 1, maxChoiceNameLen)
 					validateLocalizations(t, chPath+" .NameLocalizations", ch.NameLocalizations, maxChoiceNameLen)
 				}
+			case discord.ApplicationCommandOptionBool:
+				validateLen(t, path+" .Name", o.Name, 1, maxOptionNameLen)
+				validateLen(t, path+" .Description", o.Description, 1, maxDescriptionLen)
+				validateLocalizations(t, path+" .DescriptionLocalizations", o.DescriptionLocalizations, maxDescriptionLen)
+				validateLocalizations(t, path+" .NameLocalizations", o.NameLocalizations, maxOptionNameLen)
 			case discord.ApplicationCommandOptionRole:
 				validateLen(t, path+" .Name", o.Name, 1, maxOptionNameLen)
 				validateLen(t, path+" .Description", o.Description, 1, maxDescriptionLen)

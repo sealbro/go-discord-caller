@@ -8,7 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Italian, Japanese, Korean, Chinese, Ukrainian and Vietnamese**: the bot now speaks 15 languages. Translations are machine-made; report mistakes with the "Translation fix" issue form. New command text may take up to an hour to appear.
+- **Priority mode**: callers are relayed only while they hold Discord's Push to Talk (Priority) key.
+  - `/setup` has a server default, off unless set.
+  - `/start priority:` overrides the default for one raid. The new option may take up to an hour to appear.
+  - Managers can switch it for the running raid from `/status`; the default stays as it is.
+  - Callers need Discord's Push to Talk input mode: with Voice Activity nothing is relayed unless the key is pressed before speaking, and phones have no priority key.
+- **Six new languages**: the bot now speaks 15.
+  - Added Italian, Japanese, Korean, Chinese (Simplified and Traditional), Ukrainian and Vietnamese.
+  - Translations are machine-made; report mistakes with the "Translation fix" issue form.
+  - New command text may take up to an hour to appear.
 
 ## [0.18.4] - 2026-11-30
 

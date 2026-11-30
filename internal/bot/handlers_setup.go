@@ -48,6 +48,16 @@ func (h *CommandHandlers) handleResetAllyCode(guildID snowflake.ID, loc *i18n.Lo
 		WithComponents(components...))
 }
 
+// handlePriorityDefault flips the guild's saved priority-mode default and
+// redraws the main page. A running raid keeps its own mode.
+func (h *CommandHandlers) handlePriorityDefault(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
+	h.manager.SetPriorityModeDefault(guildID, !h.manager.PriorityModeDefault(guildID))
+	msg, components := h.buildMainSetupMessage(guildID, loc)
+	return e.UpdateMessage(discord.NewMessageUpdate().
+		WithContent(msg).
+		WithComponents(components...))
+}
+
 // handleMainMenu returns the user to the main setup message.
 func (h *CommandHandlers) handleMainMenu(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
 	msg, components := h.buildMainSetupMessage(guildID, loc)

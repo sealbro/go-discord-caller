@@ -33,12 +33,6 @@ func BuildCommands(bundle *i18n.Bundle) []discord.ApplicationCommandCreate {
 			DescriptionLocalizations: bundle.DescriptionLocalizations("cmd.start.description"),
 			Options: []discord.ApplicationCommandOption{
 				discord.ApplicationCommandOptionString{
-					Name:                     "code",
-					Description:              def.T("cmd.start.opt.code.description"),
-					DescriptionLocalizations: bundle.DescriptionLocalizations("cmd.start.opt.code.description"),
-					Required:                 false,
-				},
-				discord.ApplicationCommandOptionString{
 					Name:                     "mode",
 					Description:              def.T("cmd.start.opt.mode.description"),
 					DescriptionLocalizations: bundle.DescriptionLocalizations("cmd.start.opt.mode.description"),
@@ -48,6 +42,18 @@ func BuildCommands(bundle *i18n.Bundle) []discord.ApplicationCommandCreate {
 						{Name: def.T("cmd.start.opt.mode.choice.many"), NameLocalizations: bundle.NameLocalizations("cmd.start.opt.mode.choice.many"), Value: callerModeMany},
 						{Name: def.T("cmd.start.opt.mode.choice.one_many"), NameLocalizations: bundle.NameLocalizations("cmd.start.opt.mode.choice.one_many"), Value: callerModeOneMany},
 					},
+				},
+				discord.ApplicationCommandOptionBool{
+					Name:                     "priority",
+					Description:              def.T("cmd.start.opt.priority.description"),
+					DescriptionLocalizations: bundle.DescriptionLocalizations("cmd.start.opt.priority.description"),
+					Required:                 false,
+				},
+				discord.ApplicationCommandOptionString{
+					Name:                     "code",
+					Description:              def.T("cmd.start.opt.code.description"),
+					DescriptionLocalizations: bundle.DescriptionLocalizations("cmd.start.opt.code.description"),
+					Required:                 false,
 				},
 			},
 		},
@@ -103,6 +109,7 @@ func (h *CommandHandlers) Register(r handler.Router) {
 
 	// Start message components
 	r.ButtonComponent("/status/show", h.withStatusAccessButton(h.handleStatusButton))
+	r.ButtonComponent("/status/priority/{state}", h.withStatusAccessButton(h.handlePriorityToggle))
 
 	// Main setup menu components
 	r.SelectMenuComponent("/setup/bind-role", h.withGuildSelectMenu(h.handleBindRoleMenu))
@@ -110,6 +117,7 @@ func (h *CommandHandlers) Register(r handler.Router) {
 	r.SelectMenuComponent("/setup/locale", h.withGuildSelectMenu(h.handleBindLocale))
 	r.SelectMenuComponent("/owner/bind-channel", h.withGuildSelectMenu(h.handleBindOwnerChannel))
 	r.ButtonComponent("/setup/reset-ally-code", h.withGuildButton(h.handleResetAllyCode))
+	r.ButtonComponent("/setup/priority-default", h.withGuildButton(h.handlePriorityDefault))
 	r.ButtonComponent("/roles/menu", h.withGuildButton(h.handleRolesMenu))
 	r.ButtonComponent("/speakers/page/{page}", h.withGuildButton(h.handleSpeakersPage))
 	r.ButtonComponent("/speakers/menu", h.withGuildButton(h.handleMainMenu))

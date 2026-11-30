@@ -55,6 +55,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 	}
 
 	modeStr, _ := data.OptString("mode")
+	priorityMode, priorityGiven := data.OptBool("priority")
 
 	if hasCode && code != "" {
 		var mode guild.RaidMode
@@ -76,8 +77,12 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				return
 			}
 			skipped := formatSkippedSpeakers(loc, h.manager.SpeakersWithMissingChannel(guildID))
+			if priorityGiven {
+				h.manager.PriorityModeForNextRaid(guildID, priorityMode)
+			}
 			effectiveMode, err := h.manager.JoinSession(ctx, guildID, cancelFunc, mode, code)
 			if err != nil {
+				h.manager.ForgetPriorityModeRequest(guildID)
 				cancelFunc()
 				if errors.Is(err, context.Canceled) {
 					slog.InfoContext(cmdCtx, "relay session join stopped while starting",
@@ -116,7 +121,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				h.followUp(e, loc.T("raid.join_failed", "Code", code)+skipped)
 				return
 			}
-			h.followUp(e, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+skipped)
+			h.followUp(e, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+priorityHint(loc, h.manager.PriorityMode(guildID))+skipped)
 		}()
 		return nil
 	}
@@ -142,8 +147,12 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 		}
 		missing := h.manager.SpeakersWithMissingChannel(guildID)
 		skipped := formatSkippedSpeakers(loc, missing)
+		if priorityGiven {
+			h.manager.PriorityModeForNextRaid(guildID, priorityMode)
+		}
 		relayCode, err := h.manager.StartVoiceRaid(ctx, guildID, cancelFunc, mode)
 		if err != nil {
+			h.manager.ForgetPriorityModeRequest(guildID)
 			cancelFunc()
 			if errors.Is(err, context.Canceled) {
 				slog.InfoContext(cmdCtx, "voice raid stopped while starting",
@@ -189,6 +198,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 			msg += "\n\n" + loc.T("raid.deafen_unavailable")
 		}
 		msg += h.speakersJoinedLine(loc, guildID, len(missing))
+		msg += priorityHint(loc, h.manager.PriorityMode(guildID))
 		msg += skipped
 		slog.InfoContext(cmdCtx, "voice raid started")
 		h.followUpWithStatusButton(e, loc, msg)
@@ -244,15 +254,46 @@ func (h *CommandHandlers) handleStopVoiceRaid(guildID snowflake.ID, loc *i18n.Lo
 // relay code lets another server join the raid, so only managers see it.
 func (h *CommandHandlers) handleStatus(guildID snowflake.ID, loc *i18n.Localizer, _ discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
 	return e.CreateMessage(discord.MessageCreate{
-		Content: h.statusContent(guildID, loc, e.Member()),
-		Flags:   discord.MessageFlagEphemeral,
+		Content:    h.statusContent(guildID, loc, e.Member()),
+		Components: h.statusComponents(guildID, loc, e.Member()),
+		Flags:      discord.MessageFlagEphemeral,
 	})
 }
 
 // handleStatusButton answers a click with the current status as its own
 // message, leaving the message that carries the button as it was.
 func (h *CommandHandlers) handleStatusButton(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
-	return e.CreateMessage(ephemeral(h.statusContent(guildID, loc, e.Member())))
+	msg := ephemeral(h.statusContent(guildID, loc, e.Member()))
+	msg.Components = h.statusComponents(guildID, loc, e.Member())
+	return e.CreateMessage(msg)
+}
+
+// statusComponents offers managers the priority-mode switch while a raid runs.
+func (h *CommandHandlers) statusComponents(guildID snowflake.ID, loc *i18n.Localizer, member *discord.ResolvedMember) []discord.LayoutComponent {
+	if !h.manager.HasActiveSession(guildID) || !h.isManagerAuthorized(guildID, member) {
+		return nil
+	}
+	button := discord.NewSecondaryButton(loc.T("btn.priority_turn_on"), "/status/priority/on")
+	if h.manager.PriorityMode(guildID) {
+		button = discord.NewPrimaryButton(loc.T("btn.priority_turn_off"), "/status/priority/off")
+	}
+	return []discord.LayoutComponent{discord.NewActionRow(button)}
+}
+
+// handlePriorityToggle switches priority mode for the running raid only; the
+// /setup default stays as it is.
+func (h *CommandHandlers) handlePriorityToggle(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
+	if !h.isManagerAuthorized(guildID, e.Member()) {
+		return e.CreateMessage(ephemeral(loc.T("err.need_manager")))
+	}
+	if !h.manager.HasActiveSession(guildID) {
+		return e.CreateMessage(ephemeral(loc.T("raid.none_active")))
+	}
+	h.manager.SetPriorityMode(guildID, e.Vars["state"] == "on")
+	components := h.statusComponents(guildID, loc, e.Member())
+	return e.UpdateMessage(discord.NewMessageUpdate().
+		WithContent(h.statusContent(guildID, loc, e.Member())).
+		WithComponents(components...))
 }
 
 func (h *CommandHandlers) statusContent(guildID snowflake.ID, loc *i18n.Localizer, member *discord.ResolvedMember) string {
@@ -274,6 +315,14 @@ func (h *CommandHandlers) followUpWithStatusButton(e *handler.CommandEvent, loc 
 	if _, err := e.CreateFollowupMessage(msg); err != nil {
 		slog.Warn("failed to send follow-up message", slog.Any("err", err))
 	}
+}
+
+// priorityHint tells the manager what callers must do while priority mode is on.
+func priorityHint(loc *i18n.Localizer, on bool) string {
+	if !on {
+		return ""
+	}
+	return "\n\n" + loc.T("raid.priority_mode_hint")
 }
 
 // followUp sends an ephemeral follow-up message after a deferred response.

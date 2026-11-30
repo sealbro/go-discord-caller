@@ -180,6 +180,7 @@ func onVoiceLeave(m ManagerService) func(*events.GuildVoiceLeave) {
 		slog.Log(context.Background(), voiceLogLevel(m, guildID), "user left voice channel",
 			slog.String("guildID", guildID.String()),
 		)
+		m.ClearPriority(guildID, e.Member.User.ID)
 
 		// Trigger an auto-route recompute on the channel the user vacated.
 		// e.VoiceState.ChannelID is nil after a leave (no channel); the
@@ -202,6 +203,8 @@ func onVoiceMove(m ManagerService) func(*events.GuildVoiceMove) {
 			m.OnBotVoiceMove(context.Background(), guildID, e.Member.User.ID, e.VoiceState.ChannelID)
 			return
 		}
+
+		m.ClearPriority(guildID, e.Member.User.ID)
 
 		// Auto-route both channels: the source channel loses a caller, the
 		// destination gains one. The router debounces, so two same-instant

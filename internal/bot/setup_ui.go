@@ -55,6 +55,11 @@ func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.
 		buttons = append(buttons, discord.NewSuccessButton(loc.T("btn.add_speaker"), "/speakers/add"))
 	}
 	buttons = append(buttons, discord.NewSecondaryButton(loc.T("btn.reset_ally_code"), "/setup/reset-ally-code"))
+	if h.manager.PriorityModeDefault(guildID) {
+		buttons = append(buttons, discord.NewPrimaryButton(loc.T("btn.priority_default_on"), "/setup/priority-default"))
+	} else {
+		buttons = append(buttons, discord.NewSecondaryButton(loc.T("btn.priority_default_off"), "/setup/priority-default"))
+	}
 	components = append(components, discord.NewActionRow(buttons...))
 
 	return status.Render(loc), components

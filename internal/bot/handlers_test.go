@@ -62,6 +62,12 @@ type fakeManager struct {
 	reconnectCalls      []reconnectCall
 	onBotVoiceMoveCalls []botMoveCall
 	refreshViewCalls    []snowflake.ID
+
+	priorityDefault  bool
+	priorityLive     bool
+	priorityRequests []bool // PriorityModeForNextRaid
+	priorityForgets  int
+	prioritySets     []bool // SetPriorityMode
 }
 
 type snowflakePair struct{ guild, user snowflake.ID }
@@ -105,6 +111,38 @@ func (f *fakeManager) HasActiveSession(g snowflake.ID) bool {
 func (f *fakeManager) SetupLocked(g snowflake.ID) bool {
 	return f.HasActiveSession(g) || (f.startingFn != nil && f.startingFn(g))
 }
+func (f *fakeManager) PriorityModeForNextRaid(_ snowflake.ID, on bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.priorityRequests = append(f.priorityRequests, on)
+}
+func (f *fakeManager) ForgetPriorityModeRequest(snowflake.ID) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.priorityForgets++
+}
+func (f *fakeManager) SetPriorityMode(_ snowflake.ID, on bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.prioritySets = append(f.prioritySets, on)
+	f.priorityLive = on
+}
+func (f *fakeManager) PriorityMode(snowflake.ID) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.priorityLive
+}
+func (f *fakeManager) SetPriorityModeDefault(_ snowflake.ID, on bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.priorityDefault = on
+}
+func (f *fakeManager) PriorityModeDefault(snowflake.ID) bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.priorityDefault
+}
+func (f *fakeManager) ClearPriority(snowflake.ID, snowflake.ID) {}
 func (f *fakeManager) SeedExistingSpeakers(ids []snowflake.ID) {
 	f.mu.Lock()
 	defer f.mu.Unlock()

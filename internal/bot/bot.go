@@ -49,6 +49,18 @@ type SessionManager interface {
 	OnBotVoiceMove(ctx context.Context, guildID, botUserID snowflake.ID, currentChannelID *snowflake.ID)
 	NotifyMemberUpdate(guildID snowflake.ID, member discord.Member)
 	RefreshVoiceView(guildID snowflake.ID)
+	// PriorityModeForNextRaid records whether the guild's next raid relays
+	// callers only while they hold Push to Talk (Priority). It never changes a
+	// running raid.
+	PriorityModeForNextRaid(guildID snowflake.ID, on bool)
+	// ForgetPriorityModeRequest drops a request no raid will use.
+	ForgetPriorityModeRequest(guildID snowflake.ID)
+	// SetPriorityMode switches priority mode for the running raid only.
+	SetPriorityMode(guildID snowflake.ID, on bool)
+	// PriorityMode reports whether the running raid is in priority mode.
+	PriorityMode(guildID snowflake.ID) bool
+	// ClearPriority forgets that a user holds the priority key.
+	ClearPriority(guildID, userID snowflake.ID)
 }
 
 // BindingManager handles channel and role bindings.
@@ -63,6 +75,10 @@ type BindingManager interface {
 	BindLocale(guildID snowflake.ID, locale string)
 	UnbindLocale(guildID snowflake.ID)
 	GetLocale(guildID snowflake.ID) string
+	// SetPriorityModeDefault saves whether raids start in priority mode when
+	// /start does not say.
+	SetPriorityModeDefault(guildID snowflake.ID, on bool)
+	PriorityModeDefault(guildID snowflake.ID) bool
 	ResetAllyCode(guildID snowflake.ID) string
 }
 

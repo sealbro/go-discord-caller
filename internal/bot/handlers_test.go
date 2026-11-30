@@ -68,6 +68,7 @@ type fakeManager struct {
 	priorityRequests []bool // PriorityModeForNextRaid
 	priorityForgets  int
 	prioritySets     []bool // SetPriorityMode
+	roleLacksPrio    bool   // CaptureRoleWithoutPriority: the capture role lacks Priority Speaker
 }
 
 type snowflakePair struct{ guild, user snowflake.ID }
@@ -121,12 +122,24 @@ func (f *fakeManager) ForgetPriorityModeRequest(snowflake.ID) {
 	defer f.mu.Unlock()
 	f.priorityForgets++
 }
-func (f *fakeManager) SetPriorityMode(_ snowflake.ID, on bool) {
+func (f *fakeManager) SetPriorityMode(g snowflake.ID, on bool) bool {
+	if !f.HasActiveSession(g) {
+		return false
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.prioritySets = append(f.prioritySets, on)
 	f.priorityLive = on
+	return true
 }
+func (f *fakeManager) CaptureRoleWithoutPriority(snowflake.ID) (snowflake.ID, bool) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return fakeCaptureRole, f.priorityLive && f.roleLacksPrio
+}
+
+const fakeCaptureRole snowflake.ID = 62
+
 func (f *fakeManager) PriorityMode(snowflake.ID) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()

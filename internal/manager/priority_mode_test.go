@@ -104,7 +104,7 @@ func TestPriorityMode_SetBeforeStartAppliesToThatRaidOnly(t *testing.T) {
 	f := withCallerRole(newCallerRoleFixture(t))
 	putInVoice(f, priorityTestCaller, roleTestChannels[testGuildID][0], false, roleTestCallerRoleID)
 
-	f.m.SetPriorityMode(testGuildID, true)
+	f.m.PriorityModeForNextRaid(testGuildID, true)
 	_, cancel, err := startHostRaid(t, f)
 	if err != nil {
 		t.Fatalf("start: %v", err)
@@ -153,7 +153,7 @@ func TestPriorityMode_SwitchedDuringARaid(t *testing.T) {
 
 func TestPriorityMode_StatusShowsIt(t *testing.T) {
 	f := withCallerRole(newCallerRoleFixture(t))
-	f.m.SetPriorityMode(testGuildID, true)
+	f.m.PriorityModeForNextRaid(testGuildID, true)
 	_, cancel, err := startHostRaid(t, f)
 	if err != nil {
 		t.Fatalf("start: %v", err)
@@ -166,15 +166,50 @@ func TestPriorityMode_StatusShowsIt(t *testing.T) {
 	}
 }
 
+// Discord grants a member the union of their roles and @everyone, and
+// Administrator implies every permission.
 func TestCapturePriorityState(t *testing.T) {
-	f := newCallerRoleFixture(t)
-	f.caches.AddRole(discord.Role{ID: 774, GuildID: testGuildID, Permissions: discord.PermissionPrioritySpeaker | discord.PermissionSpeak})
-	f.caches.AddRole(discord.Role{ID: 775, GuildID: testGuildID, Permissions: discord.PermissionSpeak})
+	for _, tt := range []struct {
+		name           string
+		role, everyone discord.Permissions
+		roleCached     bool
+		want           string
+	}{
+		{"role has it", discord.PermissionPrioritySpeaker, 0, true, "yes"},
+		{"role lacks it", discord.PermissionSpeak, 0, true, "no"},
+		{"@everyone has it", discord.PermissionSpeak, discord.PermissionPrioritySpeaker, true, "yes"},
+		{"role is Administrator", discord.PermissionAdministrator, 0, true, "yes"},
+		{"role not cached", 0, 0, false, "unknown"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			f := newCallerRoleFixture(t)
+			f.caches.AddRole(discord.Role{ID: snowflake.ID(testGuildID), GuildID: testGuildID, Permissions: tt.everyone})
+			if tt.roleCached {
+				f.caches.AddRole(discord.Role{ID: 774, GuildID: testGuildID, Permissions: tt.role})
+			}
+			if got := capturePriorityState(f.caches, testGuildID, 774); got != tt.want {
+				t.Errorf("capturePriorityState = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
 
-	for role, want := range map[snowflake.ID]string{774: "yes", 775: "no", 776: "unknown"} {
-		if got := capturePriorityState(f.caches, testGuildID, role); got != want {
-			t.Errorf("capturePriorityState(role %d) = %q, want %q", role, got, want)
-		}
+// The /status switch acts on a running raid only: a click that lands after the
+// raid ended must not leave a request behind for the next one.
+func TestPriorityMode_SwitchWithoutARaidLeavesTheNextRaidAlone(t *testing.T) {
+	f := withCallerRole(newCallerRoleFixture(t))
+	if f.m.SetPriorityMode(testGuildID, true) {
+		t.Fatal("SetPriorityMode reported a switch with no raid running")
+	}
+
+	_, cancel, err := startHostRaid(t, f)
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	defer cancel()
+	defer func() { _ = f.m.StopVoiceRaid(context.Background(), testGuildID) }()
+	if f.m.PriorityMode(testGuildID) {
+		t.Fatal("a switch made with no raid running turned priority mode on for the next raid")
 	}
 }
 
@@ -184,7 +219,7 @@ func TestPriorityMode_SpeakingMessagesReachTheRaid(t *testing.T) {
 
 	f.m.handleSpeaking(testGuildID, priorityTestCaller, pressed) // no raid yet: dropped, no panic
 
-	f.m.SetPriorityMode(testGuildID, true)
+	f.m.PriorityModeForNextRaid(testGuildID, true)
 	_, cancel, err := startHostRaid(t, f)
 	if err != nil {
 		t.Fatalf("start: %v", err)
@@ -209,7 +244,7 @@ func TestPriorityMode_SpeakingMessagesReachTheRaid(t *testing.T) {
 // undo on failure must not reach the raid that is running.
 func TestPriorityMode_RefusedStartLeavesTheRunningRaidAlone(t *testing.T) {
 	f := withCallerRole(newCallerRoleFixture(t))
-	f.m.SetPriorityMode(testGuildID, true)
+	f.m.PriorityModeForNextRaid(testGuildID, true)
 	_, cancel, err := startHostRaid(t, f)
 	if err != nil {
 		t.Fatalf("start: %v", err)

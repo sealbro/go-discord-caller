@@ -197,14 +197,28 @@ func (m *Service) sessionFilter(guildID snowflake.ID) *AllowFilter {
 }
 
 // SetPriorityMode turns priority mode on or off for guildID's running raid,
-// for that raid only; the /setup default is not changed. Without a raid it
-// does what PriorityModeForNextRaid does.
-func (m *Service) SetPriorityMode(guildID snowflake.ID, on bool) {
-	if f := m.sessionFilter(guildID); f != nil {
-		f.SetPriorityMode(on)
-		return
+// for that raid only; the /setup default is not changed. It reports false when
+// no raid is running, and then changes nothing.
+func (m *Service) SetPriorityMode(guildID snowflake.ID, on bool) bool {
+	f := m.sessionFilter(guildID)
+	if f == nil {
+		return false
 	}
-	m.PriorityModeForNextRaid(guildID, on)
+	f.SetPriorityMode(on)
+	return true
+}
+
+// CaptureRoleWithoutPriority returns guildID's capture role when its raid runs
+// in priority mode and the role lacks Discord's Priority Speaker permission.
+func (m *Service) CaptureRoleWithoutPriority(guildID snowflake.ID) (snowflake.ID, bool) {
+	if !m.PriorityMode(guildID) {
+		return 0, false
+	}
+	roleID, ok := m.store.GetBoundRole(guildID, store.RoleTypeCaller)
+	if !ok {
+		return 0, false
+	}
+	return roleID, capturePriorityState(m.ownerClient.Caches, guildID, roleID) == telemetry.RolePriorityNo
 }
 
 // PriorityMode reports whether priority mode is on for guildID's raid.
@@ -220,19 +234,22 @@ func (m *Service) ClearPriority(guildID, userID snowflake.ID) {
 	}
 }
 
-// capturePriorityState reports whether the capture role has the Priority
-// Speaker permission in its own role permissions; channel overwrites are not
-// read.
+// capturePriorityState reports whether holders of the capture role have the
+// Priority Speaker permission through that role or @everyone; channel
+// overwrites are not read.
 func capturePriorityState(caches cache.Caches, guildID, roleID snowflake.ID) string {
 	role, ok := caches.Role(guildID, roleID)
-	switch {
-	case !ok:
+	if !ok {
 		return telemetry.RolePriorityUnknown
-	case role.Permissions.Has(discord.PermissionPrioritySpeaker):
-		return telemetry.RolePriorityYes
-	default:
-		return telemetry.RolePriorityNo
 	}
+	perms := role.Permissions
+	if everyone, ok := caches.Role(guildID, guildID); ok {
+		perms |= everyone.Permissions
+	}
+	if perms.Has(discord.PermissionPrioritySpeaker) || perms.Has(discord.PermissionAdministrator) {
+		return telemetry.RolePriorityYes
+	}
+	return telemetry.RolePriorityNo
 }
 
 // PriorityModeForNextRaid records the priority mode /start asked for, for the

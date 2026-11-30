@@ -8,7 +8,7 @@ description: >-
 
 # Privacy Policy
 
-**Last updated: 2 November 2026**
+**Last updated: 1 December 2026**
 
 This policy covers the **hosted instance** of go-discord-caller — the bot
 you invite from this site. If you run the software yourself, you are the
@@ -46,6 +46,7 @@ The bot keeps a small configuration file per Discord server. It contains:
 - the role IDs chosen as the capture role and the manager role
 - the server's relay code
 - the server's pinned language, if one was set
+- whether raids start in priority mode, if that default was turned on
 
 That is the complete list. **No human user IDs, no usernames, no message
 content, and no audio** are stored. The data describes the server's setup, not
@@ -83,6 +84,8 @@ To do its job the bot reads, in memory only:
 - which users are in a voice channel, so it knows who to capture and relay
 - the roles of those users, to check them against the capture role
 - the user ID of whoever runs a slash command, to check permissions
+- whether a user in voice is holding Discord's Push to Talk (Priority) key,
+  while a raid runs in priority mode
 
 None of this is written to disk or exported.
 

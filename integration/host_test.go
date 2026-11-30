@@ -62,8 +62,8 @@ func TestE1_OneCallerLifecycle(t *testing.T) {
 
 	// E25: with priority mode on, the caller reaches the speaker channel only
 	// while announcing the priority bit — the speaking message a desktop client
-	// sends while its Push to Talk (Priority) key is held. Up to 15 frames may
-	// still arrive after a switch: they were already in flight.
+	// sends while its Push to Talk (Priority) key is held. Up to 15 frames are
+	// tolerated: delivery through the real voice server is uneven.
 	phase(t, "E25 priority mode relays the caller only while the key is held", func(t *testing.T) {
 		quiet := func(why string) {
 			t.Helper()
@@ -75,7 +75,9 @@ func TestE1_OneCallerLifecycle(t *testing.T) {
 			}
 		}
 
-		mgr.SetPriorityMode(guildID, true)
+		if !mgr.SetPriorityMode(guildID, true) {
+			t.Fatal("no raid running to switch to priority mode")
+		}
 		defer mgr.SetPriorityMode(guildID, false)
 		quiet("priority mode on, key not held")
 

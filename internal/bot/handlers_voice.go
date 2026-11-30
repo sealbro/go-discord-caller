@@ -286,10 +286,9 @@ func (h *CommandHandlers) handlePriorityToggle(guildID snowflake.ID, loc *i18n.L
 	if !h.isManagerAuthorized(guildID, e.Member()) {
 		return e.CreateMessage(ephemeral(loc.T("err.need_manager")))
 	}
-	if !h.manager.HasActiveSession(guildID) {
+	if !h.manager.SetPriorityMode(guildID, e.Vars["state"] == "on") {
 		return e.CreateMessage(ephemeral(loc.T("raid.none_active")))
 	}
-	h.manager.SetPriorityMode(guildID, e.Vars["state"] == "on")
 	components := h.statusComponents(guildID, loc, e.Member())
 	return e.UpdateMessage(discord.NewMessageUpdate().
 		WithContent(h.statusContent(guildID, loc, e.Member())).
@@ -321,13 +320,12 @@ func (h *CommandHandlers) followUpWithStatusButton(e *handler.CommandEvent, loc 
 // priorityLines explains priority mode in the reply to a raid start, and warns
 // when the capture role cannot send the priority key.
 func (h *CommandHandlers) priorityLines(guildID snowflake.ID, loc *i18n.Localizer) string {
-	status := h.manager.GetStatus(guildID)
-	if !status.PriorityMode {
+	if !h.manager.PriorityMode(guildID) {
 		return ""
 	}
 	lines := "\n\n" + loc.T("raid.priority_mode_hint")
-	if status.CaptureRoleLacksPriority && status.CallerRoleID != nil {
-		lines += "\n" + loc.T("raid.priority_permission_tip", "Role", "<@&"+status.CallerRoleID.String()+">")
+	if role, lacks := h.manager.CaptureRoleWithoutPriority(guildID); lacks {
+		lines += "\n" + loc.T("raid.priority_permission_tip", "Role", "<@&"+role.String()+">")
 	}
 	return lines
 }

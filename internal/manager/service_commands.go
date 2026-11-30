@@ -11,7 +11,6 @@ import (
 	"github.com/disgoorg/snowflake/v2"
 	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/store"
-	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
 // seedConcurrency bounds how many guilds are seeded at once. Guilds have
@@ -324,9 +323,7 @@ func (m *Service) GetStatus(guildID snowflake.ID) guild.Status {
 	m.enrichBindings(&snap, guildID)
 	m.enrichRelayInfo(&snap, guildID)
 	snap.PriorityMode = snap.Session != nil && m.PriorityMode(guildID)
-	if snap.PriorityMode && snap.CallerRoleID != nil {
-		snap.CaptureRoleLacksPriority = capturePriorityState(m.ownerClient.Caches, guildID, *snap.CallerRoleID) == telemetry.RolePriorityNo
-	}
+	_, snap.CaptureRoleLacksPriority = m.CaptureRoleWithoutPriority(guildID)
 	return snap
 }
 

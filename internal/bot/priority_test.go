@@ -4,7 +4,6 @@ import (
 	"errors"
 	"slices"
 	"strings"
-	"sync/atomic"
 	"testing"
 
 	"github.com/disgoorg/disgo/discord"
@@ -53,12 +52,12 @@ func TestStartPriorityOption(t *testing.T) {
 
 func TestStartReplyPriorityLines(t *testing.T) {
 	t.Parallel()
-	role := snowflake.ID(62)
 	hint := en.T("raid.priority_mode_hint")
 	tip := en.T("raid.priority_permission_tip", "Role", "<@&62>")
 	for _, tt := range []struct {
 		name              string
-		on, lacks         bool
+		on                bool
+		lacking           bool
 		wantHint, wantTip bool
 	}{
 		{"priority mode off", false, false, false, false},
@@ -68,20 +67,7 @@ func TestStartReplyPriorityLines(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			var started atomic.Bool
-			m := &fakeManager{
-				startFn: func(guild.RaidMode) (ally.Code, error) { started.Store(true); return "", nil },
-				statusFn: func(g snowflake.ID) guild.Status {
-					st := statusWithSpeakers(1, true)(g)
-					st.CallerRoleID = &role
-					if started.Load() {
-						st.Session = &guild.Session{}
-						st.PriorityMode = tt.on
-						st.CaptureRoleLacksPriority = tt.lacks
-					}
-					return st
-				},
-			}
+			m := &fakeManager{statusFn: statusWithSpeakers(1, true), priorityLive: tt.on, roleLacksPrio: tt.lacking}
 			h := newInteractionHarness(t, m)
 			h.dispatch(slashPayload(memberJSON(permManage), "start"))
 			got := h.followUp()

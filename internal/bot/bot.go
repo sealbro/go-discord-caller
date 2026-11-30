@@ -55,8 +55,12 @@ type SessionManager interface {
 	PriorityModeForNextRaid(guildID snowflake.ID, on bool)
 	// ForgetPriorityModeRequest drops a request no raid will use.
 	ForgetPriorityModeRequest(guildID snowflake.ID)
-	// SetPriorityMode switches priority mode for the running raid only.
-	SetPriorityMode(guildID snowflake.ID, on bool)
+	// SetPriorityMode switches priority mode for the running raid only; false
+	// when no raid is running.
+	SetPriorityMode(guildID snowflake.ID, on bool) bool
+	// CaptureRoleWithoutPriority returns the capture role when the running raid
+	// is in priority mode and the role lacks Priority Speaker.
+	CaptureRoleWithoutPriority(guildID snowflake.ID) (snowflake.ID, bool)
 	// PriorityMode reports whether the running raid is in priority mode.
 	PriorityMode(guildID snowflake.ID) bool
 	// ClearPriority forgets that a user holds the priority key.

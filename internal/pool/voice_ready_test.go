@@ -50,6 +50,37 @@ func TestVoiceReadyRoutesByGateway(t *testing.T) {
 	}
 }
 
+func TestVoiceSpeakingRoutesByGateway(t *testing.T) {
+	t.Parallel()
+
+	w := newVoiceReadyWatchers()
+	gwA, gwB := &fakeGateway{name: "a"}, &fakeGateway{name: "b"}
+	connA, connB := gatewayConn{gw: gwA}, gatewayConn{gw: gwB}
+
+	var gotUser snowflake.ID
+	var gotFlags voice.SpeakingFlags
+	var callsB int
+	w.watchSpeaking(connA, func(userID snowflake.ID, flags voice.SpeakingFlags) {
+		gotUser, gotFlags = userID, flags
+	})
+	w.watchSpeaking(connB, func(snowflake.ID, voice.SpeakingFlags) { callsB++ })
+
+	w.handle(gwA, voice.OpcodeSpeaking, 0, voice.GatewayMessageDataSpeaking{
+		UserID:   701,
+		Speaking: voice.SpeakingFlagMicrophone | voice.SpeakingFlagPriority,
+	})
+	if gotUser != 701 || gotFlags != voice.SpeakingFlagMicrophone|voice.SpeakingFlagPriority || callsB != 0 {
+		t.Fatalf("speaking on A: user=%d flags=%d callsB=%d", gotUser, gotFlags, callsB)
+	}
+
+	w.forget(connA)
+	gotUser = 0
+	w.handle(gwA, voice.OpcodeSpeaking, 0, voice.GatewayMessageDataSpeaking{UserID: 702})
+	if gotUser != 0 {
+		t.Fatal("speaking still delivered after the conn was forgotten")
+	}
+}
+
 // closingVoiceServer readies every connection, and closes the first one with
 // code once closeNow is closed; a reconnect after that stays open. The counter
 // it returns is the number of connections accepted.

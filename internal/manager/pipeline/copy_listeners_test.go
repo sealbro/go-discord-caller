@@ -1,12 +1,16 @@
 package pipeline
 
 import (
+	"context"
 	"sync"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
 
+	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/manager/router"
 	"github.com/sealbro/go-discord-caller/internal/opus"
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
@@ -21,15 +25,17 @@ const (
 	listenCaller       = snowflake.ID(8421)
 )
 
-// listenerProbe puts one caller in the owner channel and lets the test choose
+// listenerProbe puts one caller in callerChannel and lets the test choose
 // which destination channels hold a listener.
 type listenerProbe struct {
+	callerChannel snowflake.ID
+
 	mu        sync.Mutex
 	listening map[snowflake.ID]bool
 }
 
 func (p *listenerProbe) EnumerateCallers(channelID, _ snowflake.ID) []snowflake.ID {
-	if channelID == listenOwnerChannel {
+	if channelID == p.callerChannel {
 		return []snowflake.ID{listenCaller}
 	}
 	return nil
@@ -72,7 +78,7 @@ func TestCopyModeSkipsChannelsWithoutListeners(t *testing.T) {
 		allyBroadcast: opus.PutEncodedFrame,
 	})
 
-	probe := &listenerProbe{listening: map[snowflake.ID]bool{listenHeardChannel: true}}
+	probe := &listenerProbe{callerChannel: listenOwnerChannel, listening: map[snowflake.ID]bool{listenHeardChannel: true}}
 	r := router.New(dropsGuildID, 0, probe, []*router.SourceSlot{src}, dests)
 	t.Cleanup(r.Close)
 	r.Recompute()
@@ -100,6 +106,81 @@ func TestCopyModeSkipsChannelsWithoutListeners(t *testing.T) {
 
 	probe.setListening(listenEmptyChannel, true)
 	r.Recompute()
+	speak(1)
+	if got := len(empty); got != 1 {
+		t.Errorf("after a listener joined, the speaker's channel got %d frames, want 1", got)
+	}
+}
+
+// The same holds for a star host: its owner hands copy-mode audio straight to
+// every speaker, so a speaker whose channel is empty must be skipped until a
+// listener joins it.
+func TestStarCopyModeSkipsChannelsWithoutListeners(t *testing.T) {
+	synctest.Test(t, testStarCopyModeSkipsChannelsWithoutListeners)
+}
+
+func testStarCopyModeSkipsChannelsWithoutListeners(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	fx := hostFx()
+	heardChannel, emptyChannel := fx.speakerChIDs[0], fx.speakerChIDs[1]
+	emptyBot := fx.speakerIDs[1]
+
+	p := buildHostParams(t, ctx, fx, guild.RaidModeOneManyGuildCaller)
+	gm, reader := dropMetrics(t)
+	p.GM = gm
+	probe := &listenerProbe{callerChannel: fx.ownerChannelID, listening: map[snowflake.ID]bool{heardChannel: true}}
+	p.VoiceProbe = probe
+	queues := make([]chan []byte, len(p.Setup.Joined))
+	for i := range p.Setup.Joined {
+		queues[i] = make(chan []byte, opus.AudioChanBuf)
+		p.Setup.Joined[i].ChOut = queues[i]
+		p.Setup.Outs[i] = queues[i]
+	}
+	heard, empty := queues[0], queues[1]
+
+	session, start, err := HostFor(guild.RaidModeOneManyGuildCaller).Build(ctx, p)
+	if err != nil {
+		t.Fatalf("build: %v", err)
+	}
+	start()
+	t.Cleanup(func() {
+		cancel()
+		session.Cleanup()
+		p.OwnerHandle.Close()
+		for _, r := range p.Setup.Joined {
+			r.Handle.Close()
+		}
+	})
+	time.Sleep(time.Second)
+	synctest.Wait()
+
+	owner := opus.NewVoiceReceiver(0, nil, p.GM.Opus, p.OwnerHandle)
+	speak := func(frames int) {
+		t.Helper()
+		for range frames {
+			if err := owner.ReceiveOpusFrame(listenCaller, &voice.Packet{Opus: []byte{0xFC, 1, 2}}); err != nil {
+				t.Fatalf("ReceiveOpusFrame: %v", err)
+			}
+		}
+		synctest.Wait()
+	}
+
+	speak(opus.AudioChanBuf + 2)
+	if got := len(empty); got != 0 {
+		t.Errorf("speaker in a channel with no listener was handed %d frames, want 0", got)
+	}
+	if got := dropsByBot(t, reader, telemetry.DropPathDirect)[emptyBot.String()]; got != 0 {
+		t.Errorf("direct drops for the speaker in a channel with no listener = %d, want 0", got)
+	}
+	if got := len(heard); got != opus.AudioChanBuf {
+		t.Errorf("speaker in a channel with a listener holds %d frames, want a full queue of %d", got, opus.AudioChanBuf)
+	}
+
+	probe.setListening(emptyChannel, true)
+	session.AutoRouter.Debounce(emptyChannel)
+	time.Sleep(time.Second)
+	synctest.Wait()
 	speak(1)
 	if got := len(empty); got != 1 {
 		t.Errorf("after a listener joined, the speaker's channel got %d frames, want 1", got)

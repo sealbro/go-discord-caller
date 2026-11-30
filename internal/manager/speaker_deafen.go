@@ -241,6 +241,28 @@ func (c *deafController) Register(botID snowflake.ID, deaf bool) {
 	c.members[botID] = &deafMember{deaf: deaf, want: deaf}
 }
 
+// Forget stops managing a bot that has left voice for good, such as one whose
+// channel was deleted. Discord rejects a deaf change for a member out of voice,
+// so a flag it holds stays set until the bot's next join repairs it.
+func (c *deafController) Forget(botID snowflake.ID) {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	mem, ok := c.members[botID]
+	if !ok {
+		return
+	}
+	mem.stopTimer()
+	delete(c.members, botID)
+	if mem.deaf {
+		slog.Info("bot left voice server-deafened; its next join repairs it",
+			slog.String("guildID", c.guildID.String()),
+			slog.String("botID", botID.String()))
+	}
+}
+
 // Observe is the router.WithCaptureObserver callback.
 func (c *deafController) Observe(capturing map[snowflake.ID]bool) {
 	if c == nil {

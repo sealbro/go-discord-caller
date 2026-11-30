@@ -69,11 +69,17 @@ func (m *Service) setupSpeakers(ctx context.Context, guildID snowflake.ID, mode 
 		joinedSpeakers = append(joinedSpeakers, r.Speaker)
 	}
 
+	m.raidDeaf.Store(guildID, deaf)
+	leave := pipeline.BuildSpeakerCleanup(guildID, joined)
+	releaseAndLeave := func() {
+		m.raidDeaf.CompareAndDelete(guildID, deaf)
+		leave()
+	}
 	return &pipeline.Setup{
 		Joined:         joined,
 		Candidates:     len(candidates),
 		Speakers:       joinedSpeakers,
-		SpeakerCleanup: undeafenThenLeave(deaf, pipeline.BuildSpeakerCleanup(guildID, joined)),
+		SpeakerCleanup: undeafenThenLeave(deaf, releaseAndLeave),
 		Outs:           outs,
 		Deaf:           deaf,
 	}, nil

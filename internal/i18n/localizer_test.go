@@ -96,6 +96,9 @@ func TestSpeakerCountsPickPluralForms(t *testing.T) {
 		{"ko has one form", b.For("ko", "").T("status.speakers_ready", "Count", 1), "✅ 1개 준비됨"},
 		{"zh-CN has one form", b.For("zh-CN", "").T("status.speakers_ready", "Count", 1), "✅ 1 个就绪"},
 		{"zh-TW has one form", b.For("zh-TW", "").T("status.speakers_ready", "Count", 1), "✅ 1 個就緒"},
+		{"uk one", b.For("uk", "").T("status.speakers_ready", "Count", 1), "✅ 1 готовий"},
+		{"uk few", b.For("uk", "").T("status.speakers_ready", "Count", 3), "✅ 3 готові"},
+		{"vi has one form", b.For("vi", "").T("status.speakers_ready", "Count", 1), "✅ 1 sẵn sàng"},
 	}
 	for _, tt := range tests {
 		if tt.got != tt.want {

@@ -98,7 +98,7 @@ reproduce.
 ## Translations
 
 Locales live in `internal/i18n/locales/` as one YAML file per language
-(currently de, en, es, fr, it, ja, ko, pl, pt, ru, tr, zh-CN, zh-TW). To add
+(currently de, en, es, fr, it, ja, ko, pl, pt, ru, tr, uk, vi, zh-CN, zh-TW). To add
 one, copy `en.yaml` to `<lang>.yaml` and translate the values — keep every key,
 keys are never translated. Then register it in
 `internal/i18n/discord_locale.go`: the Discord client locales that should get
@@ -110,8 +110,10 @@ most useful contribution: a PR to the YAML file, or a
 [Translation fix](https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml)
 issue if you would rather not touch the file.
 
-Languages with a single plural form (Japanese, Korean, Chinese) give plural
-keys only `other`.
+Plural keys need every form go-i18n's CLDR table lists for the language, even
+where the language itself does not inflect: Japanese, Korean and Chinese take
+only `other`, Vietnamese takes `one` and `other` with the same text. A missing
+form shows the raw key; the plural tests in `localizer_test.go` catch it.
 
 One hard constraint: **slash command and option descriptions must be 1–100
 characters**, because Discord rejects the whole command registration otherwise

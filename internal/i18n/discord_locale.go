@@ -20,6 +20,8 @@ var discordLocaleToBundle = map[discord.Locale]string{
 	discord.LocaleKorean:       "ko",
 	discord.LocaleChineseCN:    "zh-CN",
 	discord.LocaleChineseTW:    "zh-TW",
+	discord.LocaleUkrainian:    "uk",
+	discord.LocaleVietnamese:   "vi",
 }
 
 // bundleLocaleFromDiscord returns the bundle locale code for the given Discord
@@ -37,7 +39,7 @@ func bundleLocaleFromDiscord(d discord.Locale) string {
 // SupportedBundleLocales returns the set of bundle locale codes that the
 // /setup dropdown should expose. Order matches the dropdown rendering.
 func SupportedBundleLocales() []string {
-	return []string{"en", "es", "de", "fr", "pt", "pl", "ru", "tr", "it", "ja", "ko", "zh-CN", "zh-TW"}
+	return []string{"en", "es", "de", "fr", "pt", "pl", "ru", "tr", "it", "ja", "ko", "zh-CN", "zh-TW", "uk", "vi"}
 }
 
 // DisplayName returns a human-readable native-language name for a bundle locale.
@@ -74,6 +76,10 @@ func DisplayName(bundleLocale string) string {
 		return "🇨🇳 简体中文"
 	case "zh-TW":
 		return "🇹🇼 繁體中文"
+	case "uk":
+		return "🇺🇦 Українська"
+	case "vi":
+		return "🇻🇳 Tiếng Việt"
 	default:
 		return bundleLocale
 	}

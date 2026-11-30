@@ -1,0 +1,147 @@
+# Ukrainian — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one, few, many, other (CLDR uk rules).
+
+# ── Slash command descriptions ────────────────────────────────────────────────
+cmd.setup.description: "Список і налаштування всіх speaker-ботів на цьому сервері"
+
+cmd.start.description: "Запустити голосовий рейд або приєднатися до наявного як гість за relay-кодом"
+cmd.start.opt.code.description: "Relay-код активного голосового рейду іншого сервера (залиште порожнім, щоб почати новий)"
+cmd.start.opt.mode.description: "Режим звуку: Один говорить / Багато говорять / Один↔Багато. За замовчуванням: Один говорить."
+cmd.start.opt.mode.choice.one: "Один говорить"
+cmd.start.opt.mode.choice.many: "Багато говорять"
+cmd.start.opt.mode.choice.one_many: "Один↔Багато"
+
+cmd.stop.description: "Вивести всіх активних speaker-ботів з їхніх голосових каналів"
+cmd.status.description: "Показати прив'язки speaker-ботів і стан голосового рейду"
+
+# ── Generic errors ────────────────────────────────────────────────────────────
+err.need_manager: "❌ Щоб використати цю команду, потрібен дозвіл «Керувати сервером» або роль менеджера сервера."
+err.need_status_access: "❌ Щоб використати цю команду, потрібен дозвіл «Керувати сервером», роль менеджера сервера або роль захоплення."
+err.need_admin: "❌ Щоб використати цю команду, потрібен дозвіл «Адміністратор»."
+err.role_not_bindable: "❌ Цю роль не можна використати: оберіть звичайну роль, а не @everyone чи роль, якою керує бот."
+err.guild_only: "цю команду можна використовувати лише на сервері"
+err.unexpected_data_type: "неочікуваний тип даних взаємодії"
+err.invalid_speaker_id: "недійсний ID speaker-бота"
+err.speaker_not_found: "❌ Speaker-бота не знайдено на цьому сервері."
+err.toggle_failed: "❌ Не вдалося оновити speaker-бота."
+err.channel_taken: "❌ {{.Bot}} уже прив'язаний до цього голосового каналу. Оберіть інший канал."
+err.no_more_tokens: "❌ Усі токени speaker-ботів із пулу вже додано."
+
+# ── Voice raid responses ──────────────────────────────────────────────────────
+setup.blocked_active_raid: "⚠️ Налаштування недоступні, поки триває голосовий рейд. Спершу зупиніть рейд."
+setup.ally_code_reset: "🔑 Ally-код скинуто."
+
+raid.already_active: "⚠️ На цьому сервері вже триває голосовий рейд."
+raid.none_active: "⚠️ На цьому сервері немає активного голосового рейду."
+raid.join_blocked_permissions: "❌ Не вдається приєднатися до relay-сесії: спершу виправте дозволи ботів."
+raid.start_blocked_permissions: "❌ Не вдається запустити голосовий рейд: спершу виправте дозволи ботів."
+raid.join_failed: "❌ Не вдалося приєднатися до relay-сесії `{{.Code}}`"
+raid.join_no_session: "❌ Рейду з кодом `{{.Code}}` зараз немає. Relay-код працює лише під час рейду на сервері-хості: попросіть їх виконати `/start`, а тоді спробуйте ще раз."
+raid.no_bound_speakers: "⚠️ На цьому сервері не налаштовано жодного speaker-бота. Виконайте `/setup` → **Прив'язати speaker-ботів**, увімкніть бота й оберіть його голосовий канал, а тоді спробуйте ще раз.\n_Прив'язки діють лише для одного сервера — relay-код не переносить налаштування іншого сервера._"
+raid.no_owner_channel: "⚠️ У головного бота немає голосового каналу — можливо, його видалено. Виконайте `/setup` і оберіть канал, а тоді спробуйте ще раз."
+raid.no_caller_role: "⚠️ Роль захоплення не задано. Виконайте `/setup` → **🎭 Прив'язати ролі** й оберіть роль захоплення — ретранслюються лише учасники з цією роллю. Тоді спробуйте ще раз."
+raid.no_deafen_permission: "⚠️ У бота немає дозволу **Вимикати звук учасникам**. Надайте його в розділі Налаштування сервера → Ролі й спробуйте ще раз."
+raid.join_locked_out: "⏳ З цього сервера введено забагато хибних relay-кодів. Зачекайте кілька хвилин і спробуйте ще раз."
+raid.invalid_code: "❌ Це не relay-код. Код складається з 8 літер і цифр, як той, що показує /status на сервері-хості."
+raid.start_failed: "❌ Не вдалося запустити голосовий рейд"
+raid.stop_failed: "❌ Не вдалося зупинити голосовий рейд"
+raid.joined: "🔴 **Приєднано до relay-сесії** `{{.Code}}` як {{.Mode}}. Speaker-боти підключаються до своїх каналів."
+raid.started: "🔴 **Голосовий рейд запущено.** Speaker-боти зайшли у свої канали."
+raid.started_with_code: "🔴 **Голосовий рейд запущено.** Speaker-боти зайшли у свої канали. Relay-код: `{{.Code}}`"
+raid.speakers_joined:
+  one: "{{.Joined}} з {{.Count}} speaker-бота зайшли у свій канал."
+  few: "{{.Joined}} з {{.Count}} speaker-ботів зайшли у свої канали."
+  many: "{{.Joined}} з {{.Count}} speaker-ботів зайшли у свої канали."
+  other: "{{.Joined}} з {{.Count}} speaker-ботів зайшли у свої канали."
+raid.deafen_unavailable: "⚠️ Порада: у розділі Налаштування сервера → Ролі підніміть роль головного бота над ролями speaker-ботів, щоб зменшити навантаження й ризик перебоїв у звуці."
+raid.stopped: "⚫ **Голосовий рейд зупинено.** Усі speaker-боти вийшли зі своїх каналів."
+
+# ── Permissions warning ───────────────────────────────────────────────────────
+permissions.warning_header: "\n\n⚠️ **Деякі боти не можуть зайти у свій канал (немає дозволу «Під'єднуватися» / «Говорити»):**"
+raid.skipped_missing_channel: "\n\n⚠️ **Пропущено — їхнього голосового каналу більше немає (оберіть новий у `/setup`):**"
+
+# ── Setup UI ──────────────────────────────────────────────────────────────────
+setup.roles_title: "**Прив'язки ролей**"
+setup.speakers_title: "**Прив'язки speaker-ботів** — Сторінка {{.Page}}/{{.Total}}"
+setup.no_speakers: "_Ще не зареєстровано жодного speaker-бота._"
+setup.speakers_count:
+  one: "_Усього {{.Count}} speaker-бот._"
+  few: "_Усього {{.Count}} speaker-боти._"
+  many: "_Усього {{.Count}} speaker-ботів._"
+  other: "_Усього {{.Count}} speaker-бота._"
+
+setup.bind_caller_placeholder: "Прив'язати бота-ведучого до голосового каналу…"
+setup.bind_speaker_placeholder: "Прив'язати {{.Username}} до голосового каналу…"
+setup.select_caller_role: "Оберіть роль захоплення…"
+setup.select_manager_role: "Оберіть роль менеджера…"
+setup.locale_placeholder: "Оберіть мову бота…"
+setup.locale_auto: "🌐 Авто (мова клієнта користувача)"
+
+speaker.add_title: "**Додати speaker-бота**"
+speaker.add_steps: "1. Натисніть **Запросити на сервер** — бота буде одразу вибрано для цього сервера.\n2. Завершіть авторизацію в браузері.\n3. Бот зареєструється автоматично, щойно зайде на сервер."
+
+# ── Buttons ───────────────────────────────────────────────────────────────────
+btn.main_menu: "🏠 Головне меню"
+btn.bind_roles: "🎭 Прив'язати ролі"
+btn.bind_speakers: "⚙️ Прив'язати speaker-ботів"
+btn.add_speaker: "➕ Додати speaker-бота"
+btn.reset_ally_code: "🔄 Скинути ally-код"
+btn.status: "📊 Стан"
+btn.invite: "🔗 Запросити на сервер"
+btn.enable: "Увімкнути"
+btn.disable: "Вимкнути"
+
+# ── Status (Status.Render) ────────────────────────────────────────────────────
+status.guild: "Сервер"
+status.capture_role: "Роль захоплення"
+status.manager_role: "Роль менеджера"
+status.not_set: "не задано"
+status.capture_role_required: "⚠️ не задано — обов'язково: голосові рейди не запустяться"
+status.unbound: "не прив'язано"
+status.speakers_ready:
+  one: "✅ {{.Count}} готовий"
+  few: "✅ {{.Count}} готові"
+  many: "✅ {{.Count}} готові"
+  other: "✅ {{.Count}} готові"
+status.speakers_disabled:
+  one: "🔇 {{.Count}} вимкнений"
+  few: "🔇 {{.Count}} вимкнені"
+  many: "🔇 {{.Count}} вимкнені"
+  other: "🔇 {{.Count}} вимкнені"
+status.speakers_unbound_count:
+  one: "⚠️ {{.Count}} не прив'язаний"
+  few: "⚠️ {{.Count}} не прив'язані"
+  many: "⚠️ {{.Count}} не прив'язані"
+  other: "⚠️ {{.Count}} не прив'язані"
+status.ally_code: "Ally-код"
+status.raid: "Голосовий рейд"
+status.raid_inactive: "⚫ неактивний"
+status.bots_header:
+  one: "Боти ({{.Count}}):"
+  few: "Боти ({{.Count}}):"
+  many: "Боти ({{.Count}}):"
+  other: "Боти ({{.Count}}):"
+status.raid_active:
+  one: "🔴 активний ({{.Count}} speaker-бот зайшов)"
+  few: "🔴 активний ({{.Count}} speaker-боти зайшли)"
+  many: "🔴 активний ({{.Count}} speaker-ботів зайшли)"
+  other: "🔴 активний ({{.Count}} speaker-бота зайшли)"
+status.raid_active_with_guests:
+  one: "🔴 активний ({{.Count}} speaker-бот зайшов) — гості: {{.Guests}}"
+  few: "🔴 активний ({{.Count}} speaker-боти зайшли) — гості: {{.Guests}}"
+  many: "🔴 активний ({{.Count}} speaker-ботів зайшли) — гості: {{.Guests}}"
+  other: "🔴 активний ({{.Count}} speaker-бота зайшли) — гості: {{.Guests}}"
+status.raid_guest:
+  one: "🔴 гостьова ретрансляція → {{.Host}} ({{.Count}} speaker-бот зайшов)"
+  few: "🔴 гостьова ретрансляція → {{.Host}} ({{.Count}} speaker-боти зайшли)"
+  many: "🔴 гостьова ретрансляція → {{.Host}} ({{.Count}} speaker-ботів зайшли)"
+  other: "🔴 гостьова ретрансляція → {{.Host}} ({{.Count}} speaker-бота зайшли)"
+
+# ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
+raid_mode.one_caller_host: "Один говорить (хост)"
+raid_mode.many_callers_host: "Багато говорять (хост)"
+raid_mode.listener_guest: "Слухач (гість)"
+raid_mode.caller_guest: "Ведучий (гість)"
+raid_mode.one_many_callers_host: "Один↔Багато (хост)"
+raid_mode.one_many_caller_guest: "Один↔Багато (гість)"

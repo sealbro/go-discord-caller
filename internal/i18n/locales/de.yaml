@@ -1,4 +1,6 @@
-# German translations. Plural forms: one, other (CLDR de rules).
+# German — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one, other (CLDR de rules).
 
 # ── Slash command descriptions ────────────────────────────────────────────────
 cmd.setup.description: "Alle Speaker-Bots auf diesem Server auflisten und konfigurieren"

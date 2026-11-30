@@ -130,7 +130,7 @@ flowchart TB
 - **Role-based access control** – a dedicated manager role controls who can start/stop raids without granting full admin
 - **Auto-seeding** – speaker bots already in a guild are automatically registered on startup or when they join later
 - **Speaker gateway watchdog** – every 30 s reconnects any speaker gateway that failed at startup and logs a warning for any that is not connected
-- **Localization** – slash-command descriptions and the setup UI are translated into 8 languages (English, Español, Deutsch, Français, Português, Polski, Русский, Türkçe); the language is auto-detected from each user's Discord client locale and can be pinned per guild from `/setup`
+- **Localization** – slash-command descriptions and the setup UI are translated into 15 languages (English, Español, Deutsch, Français, Italiano, Português, Polski, Русский, Українська, Türkçe, Tiếng Việt, 日本語, 한국어, 简体中文, 繁體中文); the language is auto-detected from each user's Discord client locale and can be pinned per guild from `/setup`. Translations are machine-made: if something reads wrong in your language, [report it](https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml)
 
 ## Slash commands
 

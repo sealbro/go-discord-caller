@@ -1,0 +1,120 @@
+# Korean — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: other only (CLDR ko rules).
+
+# ── Slash command descriptions ────────────────────────────────────────────────
+cmd.setup.description: "이 서버의 스피커 봇을 모두 보고 설정합니다"
+
+cmd.start.description: "보이스 레이드를 시작하거나, 릴레이 코드로 진행 중인 레이드에 게스트로 참여합니다"
+cmd.start.opt.code.description: "다른 서버에서 진행 중인 보이스 레이드의 릴레이 코드 (새로 시작하려면 비워 두세요)"
+cmd.start.opt.mode.description: "오디오 모드: 단일 콜러 / 다중 콜러 / 단일↔다중. 기본값: 단일 콜러."
+cmd.start.opt.mode.choice.one: "단일 콜러"
+cmd.start.opt.mode.choice.many: "다중 콜러"
+cmd.start.opt.mode.choice.one_many: "단일↔다중 콜러"
+
+cmd.stop.description: "활성 스피커를 모두 음성 채널에서 내보냅니다"
+cmd.status.description: "스피커 연결 상태와 보이스 레이드 상태를 보여 줍니다"
+
+# ── Generic errors ────────────────────────────────────────────────────────────
+err.need_manager: "❌ 이 명령어를 사용하려면 '서버 관리하기' 권한이나 서버의 매니저 역할이 필요합니다."
+err.need_status_access: "❌ 이 명령어를 사용하려면 '서버 관리하기' 권한, 서버의 매니저 역할 또는 캡처 역할이 필요합니다."
+err.need_admin: "❌ 이 명령어를 사용하려면 '관리자' 권한이 필요합니다."
+err.role_not_bindable: "❌ 이 역할은 사용할 수 없습니다. @everyone이나 봇이 관리하는 역할이 아닌 일반 역할을 선택하세요."
+err.guild_only: "이 명령어는 서버 안에서만 사용할 수 있습니다"
+err.unexpected_data_type: "예상하지 못한 상호작용 데이터 형식입니다"
+err.invalid_speaker_id: "잘못된 스피커 ID입니다"
+err.speaker_not_found: "❌ 이 서버에서 해당 스피커를 찾을 수 없습니다."
+err.toggle_failed: "❌ 스피커를 업데이트하지 못했습니다."
+err.channel_taken: "❌ {{.Bot}}이(가) 이미 그 음성 채널에 연결되어 있습니다. 다른 채널을 선택하세요."
+err.no_more_tokens: "❌ 풀의 스피커 토큰이 모두 추가되었습니다."
+
+# ── Voice raid responses ──────────────────────────────────────────────────────
+setup.blocked_active_raid: "⚠️ 보이스 레이드가 진행 중일 때는 설정을 사용할 수 없습니다. 먼저 레이드를 중지하세요."
+setup.ally_code_reset: "🔑 동맹 코드를 재설정했습니다."
+
+raid.already_active: "⚠️ 이 서버에서 이미 보이스 레이드가 진행 중입니다."
+raid.none_active: "⚠️ 이 서버에서 진행 중인 보이스 레이드가 없습니다."
+raid.join_blocked_permissions: "❌ 릴레이 세션에 참여할 수 없습니다. 먼저 봇 권한을 수정하세요."
+raid.start_blocked_permissions: "❌ 보이스 레이드를 시작할 수 없습니다. 먼저 봇 권한을 수정하세요."
+raid.join_failed: "❌ 릴레이 세션 `{{.Code}}`에 참여하지 못했습니다"
+raid.join_no_session: "❌ 코드 `{{.Code}}`로 진행 중인 레이드가 없습니다. 릴레이 코드는 호스트 서버의 레이드가 진행 중일 때만 유효합니다. 호스트에게 `/start` 실행을 요청한 뒤 다시 시도하세요."
+raid.no_bound_speakers: "⚠️ 이 서버에 설정된 스피커 봇이 없습니다. `/setup` → **스피커 연결**에서 스피커를 활성화하고 음성 채널을 선택한 뒤 다시 시도하세요.\n_연결 설정은 서버마다 따로입니다. 릴레이 코드로 다른 서버의 설정이 넘어오지 않습니다._"
+raid.no_owner_channel: "⚠️ 오너 봇의 음성 채널이 없습니다. 삭제되었을 수 있습니다. `/setup`에서 채널을 선택한 뒤 다시 시도하세요."
+raid.no_caller_role: "⚠️ 캡처 역할이 설정되지 않았습니다. `/setup` → **🎭 역할 연결**에서 캡처 역할을 선택하세요. 이 역할이 있는 멤버만 릴레이됩니다. 그런 다음 다시 시도하세요."
+raid.no_deafen_permission: "⚠️ 봇에 **멤버의 헤드셋 음소거하기** 권한이 없습니다. 서버 설정 → 역할에서 권한을 준 뒤 다시 시도하세요."
+raid.join_locked_out: "⏳ 이 서버에서 잘못된 릴레이 코드가 너무 많이 입력되었습니다. 몇 분 뒤에 다시 시도하세요."
+raid.invalid_code: "❌ 릴레이 코드가 아닙니다. 코드는 영문자와 숫자 8자이며, 호스트 서버의 /status에 표시됩니다."
+raid.start_failed: "❌ 보이스 레이드를 시작하지 못했습니다"
+raid.stop_failed: "❌ 보이스 레이드를 중지하지 못했습니다"
+raid.joined: "🔴 **릴레이 세션 참여** `{{.Code}}` ({{.Mode}}). 스피커가 연결된 채널에 접속하고 있습니다."
+raid.started: "🔴 **보이스 레이드를 시작했습니다.** 스피커가 연결된 채널에 들어갔습니다."
+raid.started_with_code: "🔴 **보이스 레이드를 시작했습니다.** 스피커가 연결된 채널에 들어갔습니다. 릴레이 코드: `{{.Code}}`"
+raid.speakers_joined:
+  other: "스피커 {{.Count}}개 중 {{.Joined}}개가 채널에 들어갔습니다."
+raid.deafen_unavailable: "⚠️ 팁: 서버 설정 → 역할에서 오너 봇의 역할을 스피커 봇 역할보다 위로 옮기면 부하가 줄고 오디오 끊김 위험이 낮아집니다."
+raid.stopped: "⚫ **보이스 레이드를 중지했습니다.** 모든 스피커가 채널에서 나갔습니다."
+
+# ── Permissions warning ───────────────────────────────────────────────────────
+permissions.warning_header: "\n\n⚠️ **채널에 들어갈 수 없는 봇이 있습니다 (연결/말하기 권한 없음):**"
+raid.skipped_missing_channel: "\n\n⚠️ **건너뜀 — 음성 채널이 더 이상 없습니다 (`/setup`에서 새 채널을 선택하세요):**"
+
+# ── Setup UI ──────────────────────────────────────────────────────────────────
+setup.roles_title: "**역할 연결**"
+setup.speakers_title: "**스피커 연결** — {{.Page}}/{{.Total}} 페이지"
+setup.no_speakers: "_아직 등록된 스피커가 없습니다._"
+setup.speakers_count:
+  other: "_스피커 총 {{.Count}}개._"
+
+setup.bind_caller_placeholder: "콜러 봇을 음성 채널에 연결…"
+setup.bind_speaker_placeholder: "{{.Username}}을(를) 음성 채널에 연결…"
+setup.select_caller_role: "캡처 역할 선택…"
+setup.select_manager_role: "매니저 역할 선택…"
+setup.locale_placeholder: "봇 언어 선택…"
+setup.locale_auto: "🌐 자동 (사용자 클라이언트 언어)"
+
+speaker.add_title: "**스피커 봇 추가**"
+speaker.add_steps: "1. **서버에 초대**를 누르세요. 이 서버가 미리 선택되어 있습니다.\n2. 브라우저에서 승인을 마치세요.\n3. 봇이 서버에 들어오면 자동으로 등록됩니다."
+
+# ── Buttons ───────────────────────────────────────────────────────────────────
+btn.main_menu: "🏠 메인 메뉴"
+btn.bind_roles: "🎭 역할 연결"
+btn.bind_speakers: "⚙️ 스피커 연결"
+btn.add_speaker: "➕ 스피커 추가"
+btn.reset_ally_code: "🔄 동맹 코드 재설정"
+btn.status: "📊 상태"
+btn.invite: "🔗 서버에 초대"
+btn.enable: "활성화"
+btn.disable: "비활성화"
+
+# ── Status (Status.Render) ────────────────────────────────────────────────────
+status.guild: "서버"
+status.capture_role: "캡처 역할"
+status.manager_role: "매니저 역할"
+status.not_set: "설정 안 됨"
+status.capture_role_required: "⚠️ 설정 안 됨 — 필수: 보이스 레이드를 시작할 수 없습니다"
+status.unbound: "연결 안 됨"
+status.speakers_ready:
+  other: "✅ {{.Count}}개 준비됨"
+status.speakers_disabled:
+  other: "🔇 {{.Count}}개 비활성"
+status.speakers_unbound_count:
+  other: "⚠️ {{.Count}}개 연결 안 됨"
+status.ally_code: "동맹 코드"
+status.raid: "보이스 레이드"
+status.raid_inactive: "⚫ 비활성"
+status.bots_header:
+  other: "봇 ({{.Count}}):"
+status.raid_active:
+  other: "🔴 진행 중 (스피커 {{.Count}}개 참여)"
+status.raid_active_with_guests:
+  other: "🔴 진행 중 (스피커 {{.Count}}개 참여) — 게스트: {{.Guests}}"
+status.raid_guest:
+  other: "🔴 게스트 릴레이 → {{.Host}} (스피커 {{.Count}}개 참여)"
+
+# ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
+raid_mode.one_caller_host: "단일 콜러 (호스트)"
+raid_mode.many_callers_host: "다중 콜러 (호스트)"
+raid_mode.listener_guest: "리스너 (게스트)"
+raid_mode.caller_guest: "콜러 (게스트)"
+raid_mode.one_many_callers_host: "단일↔다중 콜러 (호스트)"
+raid_mode.one_many_caller_guest: "단일↔다중 콜러 (게스트)"

@@ -1,0 +1,129 @@
+# Vietnamese — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one, other (go-i18n's CLDR table; Vietnamese uses the same text for both).
+
+# ── Slash command descriptions ────────────────────────────────────────────────
+cmd.setup.description: "Liệt kê và cấu hình tất cả bot loa trong máy chủ này"
+
+cmd.start.description: "Bắt đầu raid thoại, hoặc tham gia raid đang diễn ra với tư cách khách bằng mã relay"
+cmd.start.opt.code.description: "Mã relay của raid thoại đang diễn ra ở máy chủ khác (để trống để bắt đầu raid mới)"
+cmd.start.opt.mode.description: "Chế độ âm thanh: Một người chỉ huy / Nhiều người chỉ huy / Một↔Nhiều. Mặc định: Một người chỉ huy."
+cmd.start.opt.mode.choice.one: "Một người chỉ huy"
+cmd.start.opt.mode.choice.many: "Nhiều người chỉ huy"
+cmd.start.opt.mode.choice.one_many: "Một↔Nhiều người chỉ huy"
+
+cmd.stop.description: "Cho tất cả bot loa đang hoạt động rời kênh thoại"
+cmd.status.description: "Hiển thị liên kết bot loa và trạng thái raid thoại"
+
+# ── Generic errors ────────────────────────────────────────────────────────────
+err.need_manager: "❌ Bạn cần quyền \"Quản Lý Máy Chủ\" hoặc vai trò quản lý của máy chủ để dùng lệnh này."
+err.need_status_access: "❌ Bạn cần quyền \"Quản Lý Máy Chủ\", vai trò quản lý của máy chủ hoặc vai trò thu âm để dùng lệnh này."
+err.need_admin: "❌ Bạn cần quyền \"Quản Trị Viên\" để dùng lệnh này."
+err.role_not_bindable: "❌ Không thể dùng vai trò này: hãy chọn một vai trò thường, không phải @everyone hay vai trò do bot quản lý."
+err.guild_only: "lệnh này chỉ dùng được trong máy chủ"
+err.unexpected_data_type: "kiểu dữ liệu tương tác không mong đợi"
+err.invalid_speaker_id: "ID bot loa không hợp lệ"
+err.speaker_not_found: "❌ Không tìm thấy bot loa trong máy chủ này."
+err.toggle_failed: "❌ Không thể cập nhật bot loa."
+err.channel_taken: "❌ {{.Bot}} đã được liên kết với kênh thoại đó. Hãy chọn kênh khác."
+err.no_more_tokens: "❌ Tất cả token bot loa trong nhóm đã được thêm."
+
+# ── Voice raid responses ──────────────────────────────────────────────────────
+setup.blocked_active_raid: "⚠️ Không thể cài đặt khi raid thoại đang diễn ra. Hãy dừng raid trước."
+setup.ally_code_reset: "🔑 Đã đặt lại mã đồng minh."
+
+raid.already_active: "⚠️ Máy chủ này đã có raid thoại đang diễn ra."
+raid.none_active: "⚠️ Máy chủ này không có raid thoại nào đang diễn ra."
+raid.join_blocked_permissions: "❌ Không thể tham gia phiên relay: hãy sửa quyền của bot trước."
+raid.start_blocked_permissions: "❌ Không thể bắt đầu raid thoại: hãy sửa quyền của bot trước."
+raid.join_failed: "❌ Không thể tham gia phiên relay `{{.Code}}`"
+raid.join_no_session: "❌ Không có raid nào đang diễn ra với mã `{{.Code}}`. Mã relay chỉ dùng được khi raid ở máy chủ chủ đang diễn ra: hãy nhờ họ chạy `/start`, rồi thử lại."
+raid.no_bound_speakers: "⚠️ Máy chủ này chưa cấu hình bot loa nào. Chạy `/setup` → **Liên kết bot loa**, bật một bot loa và chọn kênh thoại cho nó, rồi thử lại.\n_Liên kết tính theo từng máy chủ — mã relay không mang theo cài đặt của máy chủ kia._"
+raid.no_owner_channel: "⚠️ Bot chính không có kênh thoại — có thể kênh đã bị xóa. Chạy `/setup` và chọn một kênh, rồi thử lại."
+raid.no_caller_role: "⚠️ Chưa đặt vai trò thu âm. Chạy `/setup` → **🎭 Liên kết vai trò** và chọn vai trò thu âm — chỉ thành viên có vai trò này mới được chuyển tiếp. Sau đó thử lại."
+raid.no_deafen_permission: "⚠️ Bot thiếu quyền **Tắt Tiếng Nghe Thành Viên (Deafen Members)**. Hãy cấp quyền trong Cài Đặt Máy Chủ → Vai Trò, rồi thử lại."
+raid.join_locked_out: "⏳ Máy chủ này đã nhập sai mã relay quá nhiều lần. Hãy đợi vài phút rồi thử lại."
+raid.invalid_code: "❌ Đây không phải mã relay. Mã gồm 8 chữ cái và chữ số, giống mã hiển thị trong /status ở máy chủ chủ."
+raid.start_failed: "❌ Không thể bắt đầu raid thoại"
+raid.stop_failed: "❌ Không thể dừng raid thoại"
+raid.joined: "🔴 **Đã tham gia phiên relay** `{{.Code}}` với vai trò {{.Mode}}. Các bot loa đang kết nối vào kênh đã liên kết."
+raid.started: "🔴 **Đã bắt đầu raid thoại.** Các bot loa đã vào kênh đã liên kết."
+raid.started_with_code: "🔴 **Đã bắt đầu raid thoại.** Các bot loa đã vào kênh đã liên kết. Mã relay: `{{.Code}}`"
+raid.speakers_joined:
+  one: "{{.Joined}}/{{.Count}} bot loa đã vào kênh của mình."
+  other: "{{.Joined}}/{{.Count}} bot loa đã vào kênh của mình."
+raid.deafen_unavailable: "⚠️ Mẹo: trong Cài Đặt Máy Chủ → Vai Trò, hãy kéo vai trò của bot chính lên trên vai trò của các bot loa để giảm tải và giảm nguy cơ âm thanh bị rè."
+raid.stopped: "⚫ **Đã dừng raid thoại.** Tất cả bot loa đã rời kênh."
+
+# ── Permissions warning ───────────────────────────────────────────────────────
+permissions.warning_header: "\n\n⚠️ **Một số bot không vào được kênh của mình (thiếu quyền Kết Nối/Nói):**"
+raid.skipped_missing_channel: "\n\n⚠️ **Đã bỏ qua — kênh thoại của chúng không còn tồn tại (chọn kênh mới trong `/setup`):**"
+
+# ── Setup UI ──────────────────────────────────────────────────────────────────
+setup.roles_title: "**Liên kết vai trò**"
+setup.speakers_title: "**Liên kết bot loa** — Trang {{.Page}}/{{.Total}}"
+setup.no_speakers: "_Chưa có bot loa nào được đăng ký._"
+setup.speakers_count:
+  one: "_Tổng cộng {{.Count}} bot loa._"
+  other: "_Tổng cộng {{.Count}} bot loa._"
+
+setup.bind_caller_placeholder: "Liên kết bot chỉ huy với kênh thoại…"
+setup.bind_speaker_placeholder: "Liên kết {{.Username}} với kênh thoại…"
+setup.select_caller_role: "Chọn vai trò thu âm…"
+setup.select_manager_role: "Chọn vai trò quản lý…"
+setup.locale_placeholder: "Chọn ngôn ngữ của bot…"
+setup.locale_auto: "🌐 Tự động (ngôn ngữ ứng dụng của người dùng)"
+
+speaker.add_title: "**Thêm bot loa**"
+speaker.add_steps: "1. Nhấn **Mời vào máy chủ** — bot sẽ được chọn sẵn cho máy chủ này.\n2. Hoàn tất ủy quyền trong trình duyệt.\n3. Bot sẽ tự động được đăng ký khi vào máy chủ."
+
+# ── Buttons ───────────────────────────────────────────────────────────────────
+btn.main_menu: "🏠 Menu chính"
+btn.bind_roles: "🎭 Liên kết vai trò"
+btn.bind_speakers: "⚙️ Liên kết bot loa"
+btn.add_speaker: "➕ Thêm bot loa"
+btn.reset_ally_code: "🔄 Đặt lại mã đồng minh"
+btn.status: "📊 Trạng thái"
+btn.invite: "🔗 Mời vào máy chủ"
+btn.enable: "Bật"
+btn.disable: "Tắt"
+
+# ── Status (Status.Render) ────────────────────────────────────────────────────
+status.guild: "Máy chủ"
+status.capture_role: "Vai trò thu âm"
+status.manager_role: "Vai trò quản lý"
+status.not_set: "chưa đặt"
+status.capture_role_required: "⚠️ chưa đặt — bắt buộc: không thể bắt đầu raid thoại"
+status.unbound: "chưa liên kết"
+status.speakers_ready:
+  one: "✅ {{.Count}} sẵn sàng"
+  other: "✅ {{.Count}} sẵn sàng"
+status.speakers_disabled:
+  one: "🔇 {{.Count}} đã tắt"
+  other: "🔇 {{.Count}} đã tắt"
+status.speakers_unbound_count:
+  one: "⚠️ {{.Count}} chưa liên kết"
+  other: "⚠️ {{.Count}} chưa liên kết"
+status.ally_code: "Mã đồng minh"
+status.raid: "Raid thoại"
+status.raid_inactive: "⚫ không hoạt động"
+status.bots_header:
+  one: "Bot ({{.Count}}):"
+  other: "Bot ({{.Count}}):"
+status.raid_active:
+  one: "🔴 đang diễn ra ({{.Count}} bot loa đã vào)"
+  other: "🔴 đang diễn ra ({{.Count}} bot loa đã vào)"
+status.raid_active_with_guests:
+  one: "🔴 đang diễn ra ({{.Count}} bot loa đã vào) — khách: {{.Guests}}"
+  other: "🔴 đang diễn ra ({{.Count}} bot loa đã vào) — khách: {{.Guests}}"
+status.raid_guest:
+  one: "🔴 relay khách → {{.Host}} ({{.Count}} bot loa đã vào)"
+  other: "🔴 relay khách → {{.Host}} ({{.Count}} bot loa đã vào)"
+
+# ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
+raid_mode.one_caller_host: "Một người chỉ huy (chủ)"
+raid_mode.many_callers_host: "Nhiều người chỉ huy (chủ)"
+raid_mode.listener_guest: "Người nghe (khách)"
+raid_mode.caller_guest: "Người chỉ huy (khách)"
+raid_mode.one_many_callers_host: "Một↔Nhiều người chỉ huy (chủ)"
+raid_mode.one_many_caller_guest: "Một↔Nhiều người chỉ huy (khách)"

@@ -1,0 +1,129 @@
+# Italian — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one, other (CLDR it rules; "many" applies only to millions).
+
+# ── Slash command descriptions ────────────────────────────────────────────────
+cmd.setup.description: "Elenca e configura tutti i bot speaker di questo server"
+
+cmd.start.description: "Avvia un raid vocale o entra come ospite in uno già attivo con un codice relay"
+cmd.start.opt.code.description: "Codice relay del raid vocale attivo di un altro server (lascia vuoto per avviarne uno nuovo)"
+cmd.start.opt.mode.description: "Modalità audio: Un caller / Più caller / Uno↔Molti. Predefinita: Un caller."
+cmd.start.opt.mode.choice.one: "Un caller"
+cmd.start.opt.mode.choice.many: "Più caller"
+cmd.start.opt.mode.choice.one_many: "Uno↔Molti caller"
+
+cmd.stop.description: "Fa uscire tutti gli speaker attivi dai loro canali vocali"
+cmd.status.description: "Mostra gli speaker associati e lo stato del raid vocale"
+
+# ── Generic errors ────────────────────────────────────────────────────────────
+err.need_manager: "❌ Per usare questo comando ti serve il permesso «Gestisci server» o il ruolo manager del server."
+err.need_status_access: "❌ Per usare questo comando ti serve il permesso «Gestisci server», il ruolo manager del server o il ruolo di cattura."
+err.need_admin: "❌ Per usare questo comando ti serve il permesso «Amministratore»."
+err.role_not_bindable: "❌ Questo ruolo non si può usare: scegli un ruolo normale, non @everyone né un ruolo gestito da un bot."
+err.guild_only: "questo comando si può usare solo all'interno di un server"
+err.unexpected_data_type: "tipo di dati dell'interazione non previsto"
+err.invalid_speaker_id: "ID speaker non valido"
+err.speaker_not_found: "❌ Speaker non trovato in questo server."
+err.toggle_failed: "❌ Impossibile aggiornare lo speaker."
+err.channel_taken: "❌ {{.Bot}} è già associato a quel canale vocale. Scegli un altro canale."
+err.no_more_tokens: "❌ Tutti i token speaker del pool sono già stati aggiunti."
+
+# ── Voice raid responses ──────────────────────────────────────────────────────
+setup.blocked_active_raid: "⚠️ La configurazione non è disponibile mentre un raid vocale è attivo. Prima ferma il raid."
+setup.ally_code_reset: "🔑 Codice alleato reimpostato."
+
+raid.already_active: "⚠️ In questo server c'è già un raid vocale attivo."
+raid.none_active: "⚠️ In questo server non c'è nessun raid vocale attivo."
+raid.join_blocked_permissions: "❌ Impossibile entrare nella sessione relay: prima correggi i permessi dei bot."
+raid.start_blocked_permissions: "❌ Impossibile avviare il raid vocale: prima correggi i permessi dei bot."
+raid.join_failed: "❌ Impossibile entrare nella sessione relay `{{.Code}}`"
+raid.join_no_session: "❌ Nessun raid è in corso con il codice `{{.Code}}`. Un codice relay funziona solo mentre il raid del server host è attivo: chiedi loro di eseguire `/start`, poi riprova."
+raid.no_bound_speakers: "⚠️ In questo server non ci sono bot speaker configurati. Esegui `/setup` → **Associa speaker**, attiva uno speaker e scegli il suo canale vocale, poi riprova.\n_Le associazioni valgono per un solo server: un codice relay non trasferisce la configurazione dell'altro server._"
+raid.no_owner_channel: "⚠️ Il bot owner non ha un canale vocale: potrebbe essere stato eliminato. Esegui `/setup` e scegline uno, poi riprova."
+raid.no_caller_role: "⚠️ Nessun ruolo di cattura impostato. Esegui `/setup` → **🎭 Associa ruoli** e scegli il ruolo di cattura: vengono ritrasmessi solo i membri che lo hanno. Poi riprova."
+raid.no_deafen_permission: "⚠️ Al bot manca il permesso **Silenzia l'audio dei membri**. Concedilo in Impostazioni server → Ruoli, poi riprova."
+raid.join_locked_out: "⏳ Troppi codici relay errati da questo server. Attendi qualche minuto e riprova."
+raid.invalid_code: "❌ Questo non è un codice relay. Un codice ha 8 lettere e cifre, come quello mostrato da /status nel server host."
+raid.start_failed: "❌ Impossibile avviare il raid vocale"
+raid.stop_failed: "❌ Impossibile fermare il raid vocale"
+raid.joined: "🔴 **Entrato nella sessione relay** `{{.Code}}` come {{.Mode}}. Gli speaker si stanno collegando ai canali associati."
+raid.started: "🔴 **Raid vocale avviato.** Gli speaker sono entrati nei canali associati."
+raid.started_with_code: "🔴 **Raid vocale avviato.** Gli speaker sono entrati nei canali associati. Codice relay: `{{.Code}}`"
+raid.speakers_joined:
+  one: "{{.Joined}} speaker su {{.Count}} è entrato nel suo canale."
+  other: "{{.Joined}} speaker su {{.Count}} sono entrati nei loro canali."
+raid.deafen_unavailable: "⚠️ Suggerimento: in Impostazioni server → Ruoli sposta il ruolo del bot owner sopra i ruoli dei bot speaker per ridurre il carico e il rischio di disturbi audio."
+raid.stopped: "⚫ **Raid vocale fermato.** Tutti gli speaker sono usciti dai loro canali."
+
+# ── Permissions warning ───────────────────────────────────────────────────────
+permissions.warning_header: "\n\n⚠️ **Alcuni bot non possono accedere al loro canale (manca il permesso Connettiti/Parla):**"
+raid.skipped_missing_channel: "\n\n⚠️ **Saltati — il loro canale vocale non esiste più (scegline uno nuovo in `/setup`):**"
+
+# ── Setup UI ──────────────────────────────────────────────────────────────────
+setup.roles_title: "**Associazioni ruoli**"
+setup.speakers_title: "**Associazioni speaker** — Pagina {{.Page}}/{{.Total}}"
+setup.no_speakers: "_Nessuno speaker ancora registrato._"
+setup.speakers_count:
+  one: "_{{.Count}} speaker in totale._"
+  other: "_{{.Count}} speaker in totale._"
+
+setup.bind_caller_placeholder: "Associa il bot caller a un canale vocale…"
+setup.bind_speaker_placeholder: "Associa {{.Username}} a un canale vocale…"
+setup.select_caller_role: "Scegli il ruolo di cattura…"
+setup.select_manager_role: "Scegli il ruolo manager…"
+setup.locale_placeholder: "Scegli la lingua del bot…"
+setup.locale_auto: "🌐 Automatica (lingua del client dell'utente)"
+
+speaker.add_title: "**Aggiungi bot speaker**"
+speaker.add_steps: "1. Fai clic su **Invita nel server**: il bot sarà già preselezionato per questo server.\n2. Completa l'autorizzazione nel browser.\n3. Il bot verrà registrato automaticamente quando entra nel server."
+
+# ── Buttons ───────────────────────────────────────────────────────────────────
+btn.main_menu: "🏠 Menu principale"
+btn.bind_roles: "🎭 Associa ruoli"
+btn.bind_speakers: "⚙️ Associa speaker"
+btn.add_speaker: "➕ Aggiungi speaker"
+btn.reset_ally_code: "🔄 Reimposta codice alleato"
+btn.status: "📊 Stato"
+btn.invite: "🔗 Invita nel server"
+btn.enable: "Attiva"
+btn.disable: "Disattiva"
+
+# ── Status (Status.Render) ────────────────────────────────────────────────────
+status.guild: "Server"
+status.capture_role: "Ruolo di cattura"
+status.manager_role: "Ruolo manager"
+status.not_set: "non impostato"
+status.capture_role_required: "⚠️ non impostato — obbligatorio: i raid vocali non possono partire"
+status.unbound: "non associato"
+status.speakers_ready:
+  one: "✅ {{.Count}} pronto"
+  other: "✅ {{.Count}} pronti"
+status.speakers_disabled:
+  one: "🔇 {{.Count}} disattivato"
+  other: "🔇 {{.Count}} disattivati"
+status.speakers_unbound_count:
+  one: "⚠️ {{.Count}} non associato"
+  other: "⚠️ {{.Count}} non associati"
+status.ally_code: "Codice alleato"
+status.raid: "Raid vocale"
+status.raid_inactive: "⚫ inattivo"
+status.bots_header:
+  one: "Bot ({{.Count}}):"
+  other: "Bot ({{.Count}}):"
+status.raid_active:
+  one: "🔴 attivo ({{.Count}} speaker entrato)"
+  other: "🔴 attivo ({{.Count}} speaker entrati)"
+status.raid_active_with_guests:
+  one: "🔴 attivo ({{.Count}} speaker entrato) — ospiti: {{.Guests}}"
+  other: "🔴 attivo ({{.Count}} speaker entrati) — ospiti: {{.Guests}}"
+status.raid_guest:
+  one: "🔴 relay ospite → {{.Host}} ({{.Count}} speaker entrato)"
+  other: "🔴 relay ospite → {{.Host}} ({{.Count}} speaker entrati)"
+
+# ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
+raid_mode.one_caller_host: "Un caller (host)"
+raid_mode.many_callers_host: "Più caller (host)"
+raid_mode.listener_guest: "Ascoltatore (ospite)"
+raid_mode.caller_guest: "Caller (ospite)"
+raid_mode.one_many_callers_host: "Uno↔Molti caller (host)"
+raid_mode.one_many_caller_guest: "Uno↔Molti caller (ospite)"

@@ -1,4 +1,6 @@
-# Turkish translations. Plural forms: one, other (CLDR tr rules).
+# Turkish — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one, other (CLDR tr rules).
 
 # ── Slash command descriptions ────────────────────────────────────────────────
 cmd.setup.description: "Bu sunucudaki tüm speaker botlarını listele ve yapılandır"

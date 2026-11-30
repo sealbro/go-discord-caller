@@ -31,7 +31,7 @@ Most Discord shot-caller and shotcaller bots are paid, hosted services — a "sp
 | **Hosting** | ✅ Self-hosted — you own the data | ☁️ Managed SaaS |
 | **Caller modes** | ✅ One-caller, hub-and-spoke, full conference (mix-minus) | ➖ Typically one-way broadcast |
 | **Encryption** | ✅ DAVE end-to-end encrypted voice | ❓ Varies / often unstated |
-| **Localization** | ✅ 8 languages | ❌ Often English only |
+| **Localization** | ✅ 15 languages | ❌ Often English only |
 | **Source code** | ✅ Open on GitHub | 🔒 Closed |
 
 > Capabilities of paid services vary by provider and plan; check each vendor for current details.

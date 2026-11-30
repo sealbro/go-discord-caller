@@ -1,4 +1,6 @@
-# French translations. Plural forms: one (0, 1), other (CLDR fr rules).
+# French — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: one (0, 1), other (CLDR fr rules).
 
 # ── Slash command descriptions ────────────────────────────────────────────────
 cmd.setup.description: "Lister et configurer tous les bots speaker de ce serveur"

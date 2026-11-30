@@ -1,0 +1,120 @@
+# Chinese (Traditional) — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: other only (CLDR zh rules).
+
+# ── Slash command descriptions ────────────────────────────────────────────────
+cmd.setup.description: "列出並設定本伺服器的所有播報機器人"
+
+cmd.start.description: "開始語音團戰，或用中繼碼以客方身分加入進行中的團戰"
+cmd.start.opt.code.description: "其他伺服器進行中的語音團戰的中繼碼（留空則開始新的團戰）"
+cmd.start.opt.mode.description: "音訊模式：單人指揮 / 多人指揮 / 單↔多。預設：單人指揮。"
+cmd.start.opt.mode.choice.one: "單人指揮"
+cmd.start.opt.mode.choice.many: "多人指揮"
+cmd.start.opt.mode.choice.one_many: "單↔多指揮"
+
+cmd.stop.description: "讓所有上線中的播報機器人離開語音頻道"
+cmd.status.description: "顯示播報機器人的綁定情況和語音團戰狀態"
+
+# ── Generic errors ────────────────────────────────────────────────────────────
+err.need_manager: "❌ 使用此指令需要「管理伺服器」權限或本伺服器的管理身分組。"
+err.need_status_access: "❌ 使用此指令需要「管理伺服器」權限、本伺服器的管理身分組或收音身分組。"
+err.need_admin: "❌ 使用此指令需要「管理員」權限。"
+err.role_not_bindable: "❌ 無法使用此身分組：請選擇一般身分組，不要選 @everyone 或由機器人管理的身分組。"
+err.guild_only: "此指令只能在伺服器內使用"
+err.unexpected_data_type: "非預期的互動資料類型"
+err.invalid_speaker_id: "播報機器人 ID 無效"
+err.speaker_not_found: "❌ 在本伺服器中找不到該播報機器人。"
+err.toggle_failed: "❌ 無法更新播報機器人。"
+err.channel_taken: "❌ {{.Bot}} 已綁定到該語音頻道。請選擇其他頻道。"
+err.no_more_tokens: "❌ 池中的播報機器人權杖已全部加入。"
+
+# ── Voice raid responses ──────────────────────────────────────────────────────
+setup.blocked_active_raid: "⚠️ 語音團戰進行中時無法設定。請先停止團戰。"
+setup.ally_code_reset: "🔑 盟友碼已重設。"
+
+raid.already_active: "⚠️ 本伺服器已有進行中的語音團戰。"
+raid.none_active: "⚠️ 本伺服器沒有進行中的語音團戰。"
+raid.join_blocked_permissions: "❌ 無法加入中繼工作階段：請先修正機器人權限。"
+raid.start_blocked_permissions: "❌ 無法開始語音團戰：請先修正機器人權限。"
+raid.join_failed: "❌ 無法加入中繼工作階段 `{{.Code}}`"
+raid.join_no_session: "❌ 沒有使用代碼 `{{.Code}}` 的進行中團戰。中繼碼只在主辦伺服器的團戰進行時有效：請對方執行 `/start` 後再試。"
+raid.no_bound_speakers: "⚠️ 本伺服器沒有設定播報機器人。執行 `/setup` → **綁定播報機器人**，啟用一個播報機器人並選擇它的語音頻道，然後再試。\n_綁定依伺服器分別儲存——中繼碼不會帶上另一個伺服器的設定。_"
+raid.no_owner_channel: "⚠️ 主機器人沒有語音頻道——頻道可能已被刪除。執行 `/setup` 選擇一個，然後再試。"
+raid.no_caller_role: "⚠️ 尚未設定收音身分組。執行 `/setup` → **🎭 綁定身分組** 並選擇收音身分組——只有擁有它的成員會被轉播。然後再試。"
+raid.no_deafen_permission: "⚠️ 機器人缺少 **拒聽成員（Deafen Members）** 權限。請在 伺服器設定 → 身分組 中授予後再試。"
+raid.join_locked_out: "⏳ 本伺服器輸入錯誤中繼碼的次數過多。請等幾分鐘再試。"
+raid.invalid_code: "❌ 這不是中繼碼。中繼碼由 8 個字母和數字組成，可在主辦伺服器的 /status 中看到。"
+raid.start_failed: "❌ 無法開始語音團戰"
+raid.stop_failed: "❌ 無法停止語音團戰"
+raid.joined: "🔴 **已加入中繼工作階段** `{{.Code}}`（{{.Mode}}）。播報機器人正在連線到綁定的頻道。"
+raid.started: "🔴 **語音團戰已開始。** 播報機器人已進入綁定的頻道。"
+raid.started_with_code: "🔴 **語音團戰已開始。** 播報機器人已進入綁定的頻道。中繼碼：`{{.Code}}`"
+raid.speakers_joined:
+  other: "{{.Count}} 個播報機器人中有 {{.Joined}} 個已進入頻道。"
+raid.deafen_unavailable: "⚠️ 提示：在 伺服器設定 → 身分組 中把主機器人的身分組移到播報機器人的身分組之上，可降低負載和音訊斷續的風險。"
+raid.stopped: "⚫ **語音團戰已停止。** 所有播報機器人都已離開頻道。"
+
+# ── Permissions warning ───────────────────────────────────────────────────────
+permissions.warning_header: "\n\n⚠️ **部分機器人無法進入其頻道（缺少「連接」/「說話」權限）：**"
+raid.skipped_missing_channel: "\n\n⚠️ **已略過——其語音頻道已不存在（請在 `/setup` 中選擇新頻道）：**"
+
+# ── Setup UI ──────────────────────────────────────────────────────────────────
+setup.roles_title: "**身分組綁定**"
+setup.speakers_title: "**播報機器人綁定** — 第 {{.Page}}/{{.Total}} 頁"
+setup.no_speakers: "_尚未註冊任何播報機器人。_"
+setup.speakers_count:
+  other: "_共 {{.Count}} 個播報機器人。_"
+
+setup.bind_caller_placeholder: "將指揮機器人綁定到語音頻道…"
+setup.bind_speaker_placeholder: "將 {{.Username}} 綁定到語音頻道…"
+setup.select_caller_role: "選擇收音身分組…"
+setup.select_manager_role: "選擇管理身分組…"
+setup.locale_placeholder: "選擇機器人語言…"
+setup.locale_auto: "🌐 自動（使用者用戶端語言）"
+
+speaker.add_title: "**加入播報機器人**"
+speaker.add_steps: "1. 點選 **邀請到伺服器**——機器人會預先選好本伺服器。\n2. 在瀏覽器中完成授權。\n3. 機器人加入伺服器後會自動註冊。"
+
+# ── Buttons ───────────────────────────────────────────────────────────────────
+btn.main_menu: "🏠 主選單"
+btn.bind_roles: "🎭 綁定身分組"
+btn.bind_speakers: "⚙️ 綁定播報機器人"
+btn.add_speaker: "➕ 加入播報機器人"
+btn.reset_ally_code: "🔄 重設盟友碼"
+btn.status: "📊 狀態"
+btn.invite: "🔗 邀請到伺服器"
+btn.enable: "啟用"
+btn.disable: "停用"
+
+# ── Status (Status.Render) ────────────────────────────────────────────────────
+status.guild: "伺服器"
+status.capture_role: "收音身分組"
+status.manager_role: "管理身分組"
+status.not_set: "未設定"
+status.capture_role_required: "⚠️ 未設定——必填：無法開始語音團戰"
+status.unbound: "未綁定"
+status.speakers_ready:
+  other: "✅ {{.Count}} 個就緒"
+status.speakers_disabled:
+  other: "🔇 {{.Count}} 個已停用"
+status.speakers_unbound_count:
+  other: "⚠️ {{.Count}} 個未綁定"
+status.ally_code: "盟友碼"
+status.raid: "語音團戰"
+status.raid_inactive: "⚫ 未進行"
+status.bots_header:
+  other: "機器人（{{.Count}}）："
+status.raid_active:
+  other: "🔴 進行中（{{.Count}} 個播報機器人已加入）"
+status.raid_active_with_guests:
+  other: "🔴 進行中（{{.Count}} 個播報機器人已加入）— 客方：{{.Guests}}"
+status.raid_guest:
+  other: "🔴 客方中繼 → {{.Host}}（{{.Count}} 個播報機器人已加入）"
+
+# ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
+raid_mode.one_caller_host: "單人指揮（主辦方）"
+raid_mode.many_callers_host: "多人指揮（主辦方）"
+raid_mode.listener_guest: "收聽（客方）"
+raid_mode.caller_guest: "指揮（客方）"
+raid_mode.one_many_callers_host: "單↔多指揮（主辦方）"
+raid_mode.one_many_caller_guest: "單↔多指揮（客方）"

@@ -1,0 +1,120 @@
+# Chinese (Simplified) — machine translated from en.yaml; corrections welcome:
+# https://github.com/sealbro/go-discord-caller/issues/new?template=translation_fix.yml
+# Plural forms: other only (CLDR zh rules).
+
+# ── Slash command descriptions ────────────────────────────────────────────────
+cmd.setup.description: "列出并配置本服务器的所有播报机器人"
+
+cmd.start.description: "开始语音团战，或用中继码以客方身份加入进行中的团战"
+cmd.start.opt.code.description: "其他服务器进行中的语音团战的中继码（留空则开始新的团战）"
+cmd.start.opt.mode.description: "音频模式：单人指挥 / 多人指挥 / 单↔多。默认：单人指挥。"
+cmd.start.opt.mode.choice.one: "单人指挥"
+cmd.start.opt.mode.choice.many: "多人指挥"
+cmd.start.opt.mode.choice.one_many: "单↔多指挥"
+
+cmd.stop.description: "让所有在线的播报机器人离开语音频道"
+cmd.status.description: "显示播报机器人的绑定情况和语音团战状态"
+
+# ── Generic errors ────────────────────────────────────────────────────────────
+err.need_manager: "❌ 使用此命令需要“管理服务器”权限或本服务器的管理身份组。"
+err.need_status_access: "❌ 使用此命令需要“管理服务器”权限、本服务器的管理身份组或收音身份组。"
+err.need_admin: "❌ 使用此命令需要“管理员”权限。"
+err.role_not_bindable: "❌ 不能使用此身份组：请选择普通身份组，不要选 @everyone 或由机器人管理的身份组。"
+err.guild_only: "此命令只能在服务器内使用"
+err.unexpected_data_type: "意外的交互数据类型"
+err.invalid_speaker_id: "播报机器人 ID 无效"
+err.speaker_not_found: "❌ 在本服务器中找不到该播报机器人。"
+err.toggle_failed: "❌ 无法更新播报机器人。"
+err.channel_taken: "❌ {{.Bot}} 已绑定到该语音频道。请选择其他频道。"
+err.no_more_tokens: "❌ 池中的播报机器人令牌已全部添加。"
+
+# ── Voice raid responses ──────────────────────────────────────────────────────
+setup.blocked_active_raid: "⚠️ 语音团战进行中时无法设置。请先停止团战。"
+setup.ally_code_reset: "🔑 盟友码已重置。"
+
+raid.already_active: "⚠️ 本服务器已有进行中的语音团战。"
+raid.none_active: "⚠️ 本服务器没有进行中的语音团战。"
+raid.join_blocked_permissions: "❌ 无法加入中继会话：请先修复机器人权限。"
+raid.start_blocked_permissions: "❌ 无法开始语音团战：请先修复机器人权限。"
+raid.join_failed: "❌ 无法加入中继会话 `{{.Code}}`"
+raid.join_no_session: "❌ 没有使用代码 `{{.Code}}` 的进行中的团战。中继码只在主办服务器的团战进行时有效：请对方运行 `/start` 后再试。"
+raid.no_bound_speakers: "⚠️ 本服务器没有配置播报机器人。运行 `/setup` → **绑定播报机器人**，启用一个播报机器人并选择它的语音频道，然后再试。\n_绑定按服务器分别保存——中继码不会带上另一个服务器的设置。_"
+raid.no_owner_channel: "⚠️ 主机器人没有语音频道——频道可能已被删除。运行 `/setup` 选择一个，然后再试。"
+raid.no_caller_role: "⚠️ 未设置收音身份组。运行 `/setup` → **🎭 绑定身份组** 并选择收音身份组——只有拥有它的成员会被转播。然后再试。"
+raid.no_deafen_permission: "⚠️ 机器人缺少 **让成员闭麦（Deafen Members）** 权限。请在 服务器设置 → 身份组 中授予后再试。"
+raid.join_locked_out: "⏳ 本服务器输入错误的中继码次数过多。请等几分钟再试。"
+raid.invalid_code: "❌ 这不是中继码。中继码由 8 位字母和数字组成，可在主办服务器的 /status 中看到。"
+raid.start_failed: "❌ 无法开始语音团战"
+raid.stop_failed: "❌ 无法停止语音团战"
+raid.joined: "🔴 **已加入中继会话** `{{.Code}}`（{{.Mode}}）。播报机器人正在连接到绑定的频道。"
+raid.started: "🔴 **语音团战已开始。** 播报机器人已进入绑定的频道。"
+raid.started_with_code: "🔴 **语音团战已开始。** 播报机器人已进入绑定的频道。中继码：`{{.Code}}`"
+raid.speakers_joined:
+  other: "{{.Count}} 个播报机器人中有 {{.Joined}} 个已进入频道。"
+raid.deafen_unavailable: "⚠️ 提示：在 服务器设置 → 身份组 中把主机器人的身份组移到播报机器人的身份组之上，可降低负载和音频卡顿的风险。"
+raid.stopped: "⚫ **语音团战已停止。** 所有播报机器人都已离开频道。"
+
+# ── Permissions warning ───────────────────────────────────────────────────────
+permissions.warning_header: "\n\n⚠️ **部分机器人无法进入其频道（缺少“连接”/“说话”权限）：**"
+raid.skipped_missing_channel: "\n\n⚠️ **已跳过——其语音频道已不存在（请在 `/setup` 中选择新频道）：**"
+
+# ── Setup UI ──────────────────────────────────────────────────────────────────
+setup.roles_title: "**身份组绑定**"
+setup.speakers_title: "**播报机器人绑定** — 第 {{.Page}}/{{.Total}} 页"
+setup.no_speakers: "_尚未注册任何播报机器人。_"
+setup.speakers_count:
+  other: "_共 {{.Count}} 个播报机器人。_"
+
+setup.bind_caller_placeholder: "将指挥机器人绑定到语音频道…"
+setup.bind_speaker_placeholder: "将 {{.Username}} 绑定到语音频道…"
+setup.select_caller_role: "选择收音身份组…"
+setup.select_manager_role: "选择管理身份组…"
+setup.locale_placeholder: "选择机器人语言…"
+setup.locale_auto: "🌐 自动（用户客户端语言）"
+
+speaker.add_title: "**添加播报机器人**"
+speaker.add_steps: "1. 点击 **邀请到服务器**——机器人会预先选好本服务器。\n2. 在浏览器中完成授权。\n3. 机器人加入服务器后会自动注册。"
+
+# ── Buttons ───────────────────────────────────────────────────────────────────
+btn.main_menu: "🏠 主菜单"
+btn.bind_roles: "🎭 绑定身份组"
+btn.bind_speakers: "⚙️ 绑定播报机器人"
+btn.add_speaker: "➕ 添加播报机器人"
+btn.reset_ally_code: "🔄 重置盟友码"
+btn.status: "📊 状态"
+btn.invite: "🔗 邀请到服务器"
+btn.enable: "启用"
+btn.disable: "停用"
+
+# ── Status (Status.Render) ────────────────────────────────────────────────────
+status.guild: "服务器"
+status.capture_role: "收音身份组"
+status.manager_role: "管理身份组"
+status.not_set: "未设置"
+status.capture_role_required: "⚠️ 未设置——必填：无法开始语音团战"
+status.unbound: "未绑定"
+status.speakers_ready:
+  other: "✅ {{.Count}} 个就绪"
+status.speakers_disabled:
+  other: "🔇 {{.Count}} 个已停用"
+status.speakers_unbound_count:
+  other: "⚠️ {{.Count}} 个未绑定"
+status.ally_code: "盟友码"
+status.raid: "语音团战"
+status.raid_inactive: "⚫ 未进行"
+status.bots_header:
+  other: "机器人（{{.Count}}）："
+status.raid_active:
+  other: "🔴 进行中（{{.Count}} 个播报机器人已加入）"
+status.raid_active_with_guests:
+  other: "🔴 进行中（{{.Count}} 个播报机器人已加入）— 客方：{{.Guests}}"
+status.raid_guest:
+  other: "🔴 客方中继 → {{.Host}}（{{.Count}} 个播报机器人已加入）"
+
+# ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
+raid_mode.one_caller_host: "单人指挥（主办方）"
+raid_mode.many_callers_host: "多人指挥（主办方）"
+raid_mode.listener_guest: "收听（客方）"
+raid_mode.caller_guest: "指挥（客方）"
+raid_mode.one_many_callers_host: "单↔多指挥（主办方）"
+raid_mode.one_many_caller_guest: "单↔多指挥（客方）"

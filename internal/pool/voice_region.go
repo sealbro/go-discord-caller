@@ -65,10 +65,10 @@ func ForgetVoiceRegion(botID, guildID snowflake.ID) {
 }
 
 // observeGatewayClose records why a bot's voice websocket closed. disgo calls it
-// only for closes it did not initiate itself, so a Leave never reaches it. Its
-// own log line for the close is silent unless VOICE_LOG_LEVEL is set, and the
-// code is what tells a member disconnecting the bot (4014) from Discord dropping
-// the session.
+// only for closes it did not initiate itself, so a Leave never reaches it, and
+// neither does a leave whose voice-state update arrives before the socket closes:
+// disgo closes the conn on that update first. Its own log line for the close is
+// silent unless VOICE_LOG_LEVEL is set.
 func observeGatewayClose(guildID, botID snowflake.ID, err error) {
 	code, reconnect := "read_error", true
 	var closeErr *websocket.CloseError

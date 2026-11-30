@@ -76,7 +76,7 @@ func (v *VoiceRegionMetrics) init(meter metric.Meter) error {
 	v.latency = latency
 
 	closes, err := meter.Int64Counter("gdc.voice.gateway.close.total",
-		metric.WithDescription("Voice websocket closes a bot's connection did not ask for, by Discord close code (4014 disconnected, 4006 session no longer valid, 4009 session timeout, 4015 voice server crashed; read_error when the socket failed without one). reconnect is whether disgo reconnects by itself; when false the bot leaves voice. Labels: guild_id, bot_id, region, code, reconnect."),
+		metric.WithDescription("Voice websocket closes a bot's connection did not ask for, by Discord close code (4014 disconnected, 4006 session no longer valid, 4009 session timeout, 4015 voice server crashed; read_error when the socket failed without one). reconnect is whether disgo reconnects by itself; when false the bot leaves voice. A leave reported by a voice-state update before the socket closes is not counted. Labels: guild_id, bot_id, region, code, reconnect."),
 	)
 	if err != nil {
 		return err

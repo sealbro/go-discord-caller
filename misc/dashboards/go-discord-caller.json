@@ -2017,147 +2017,6 @@
           }
         }
       },
-      "panel-23": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "group": "",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "expr": "sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)",
-                        "instant": false,
-                        "legendFormat": "{{guild_name}}",
-                        "range": true
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "Callers (members with the caller role) in the voice channels an active raid captures, per guild.",
-          "id": 23,
-          "links": [],
-          "title": "👤 Voice Callers Over Time",
-          "vizConfig": {
-            "group": "timeseries",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 20,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "stepAfter",
-                    "lineWidth": 2,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "auto",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
-                      }
-                    ]
-                  },
-                  "unit": "short"
-                },
-                "overrides": [
-                  {
-                    "matcher": {
-                      "id": "byValue",
-                      "options": {
-                        "op": "lte",
-                        "reducer": "max",
-                        "value": 0
-                      }
-                    },
-                    "properties": [
-                      {
-                        "id": "custom.hideFrom",
-                        "value": {
-                          "legend": true,
-                          "tooltip": false,
-                          "viz": false
-                        }
-                      }
-                    ]
-                  }
-                ]
-              },
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "desc"
-                }
-              }
-            },
-            "version": "13.1.0-24779284961"
-          }
-        }
-      },
       "panel-24": {
         "kind": "Panel",
         "spec": {
@@ -2929,126 +2788,6 @@
           }
         }
       },
-      "panel-7": {
-        "kind": "Panel",
-        "spec": {
-          "data": {
-            "kind": "QueryGroup",
-            "spec": {
-              "queries": [
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "hidden": false,
-                    "query": {
-                      "group": "",
-                      "kind": "DataQuery",
-                      "spec": {
-                        "expr": "sum(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}))",
-                        "instant": false,
-                        "legendFormat": "Active Sessions",
-                        "range": true
-                      },
-                      "version": "v0"
-                    },
-                    "refId": "A"
-                  }
-                }
-              ],
-              "queryOptions": {},
-              "transformations": []
-            }
-          },
-          "description": "",
-          "id": 7,
-          "links": [],
-          "title": "Active Voice Sessions",
-          "vizConfig": {
-            "group": "timeseries",
-            "kind": "VizConfig",
-            "spec": {
-              "fieldConfig": {
-                "defaults": {
-                  "color": {
-                    "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 20,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "stepAfter",
-                    "lineWidth": 2,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "auto",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
-                  },
-                  "min": 0,
-                  "thresholds": {
-                    "mode": "absolute",
-                    "steps": [
-                      {
-                        "color": "green",
-                        "value": 0
-                      },
-                      {
-                        "color": "red",
-                        "value": 80
-                      }
-                    ]
-                  },
-                  "unit": "short"
-                },
-                "overrides": []
-              },
-              "options": {
-                "annotations": {
-                  "clustering": -1,
-                  "multiLane": false
-                },
-                "legend": {
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ],
-                  "displayMode": "list",
-                  "placement": "bottom",
-                  "showLegend": true
-                },
-                "tooltip": {
-                  "hideZeros": false,
-                  "mode": "multi",
-                  "sort": "desc"
-                }
-              }
-            },
-            "version": "13.1.0-24779284961"
-          }
-        }
-      },
       "panel-9": {
         "kind": "Panel",
         "spec": {
@@ -3659,7 +3398,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "count by (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} == 1)",
+                        "expr": "sum by (mode) (count_over_time((gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} == 1)[$__range:1m]))",
                         "instant": true,
                         "legendFormat": "{{mode}}",
                         "range": false
@@ -3674,7 +3413,7 @@
               "transformations": []
             }
           },
-          "description": "Currently active sessions split by raid mode",
+          "description": "Raid time per mode across the selected time range, in minutes (sampled once a minute).",
           "id": 34,
           "links": [],
           "title": "Raid Mode Mix",
@@ -3687,7 +3426,7 @@
                   "color": {
                     "mode": "palette-classic"
                   },
-                  "unit": "short"
+                  "unit": "m"
                 },
                 "overrides": []
               },
@@ -4044,6 +3783,25 @@
                     },
                     "refId": "A"
                   }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "group": "",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "max_over_time((sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}))[1h:1m]) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)",
+                        "instant": false,
+                        "legendFormat": "{{guild_name}}",
+                        "range": true,
+                        "interval": "1h"
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "B"
+                  }
                 }
               ],
               "queryOptions": {
@@ -4052,7 +3810,7 @@
               "transformations": []
             }
           },
-          "description": "Peak live voice callers per hour across all guilds over the last 7 days, independent of the dashboard time range. Bars appear only in hours with an active raid.",
+          "description": "Hourly peak callers over the last 7 days, stacked per guild; the line is the total peak. Hover for each guild's count.",
           "id": 37,
           "links": [],
           "title": "👤 Voice Callers Trend (7d)",
@@ -4074,7 +3832,7 @@
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
                     "drawStyle": "bars",
-                    "fillOpacity": 40,
+                    "fillOpacity": 60,
                     "gradientMode": "none",
                     "hideFrom": {
                       "legend": false,
@@ -4093,7 +3851,7 @@
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
-                      "mode": "none"
+                      "mode": "normal"
                     },
                     "thresholdsStyle": {
                       "mode": "off"
@@ -4111,7 +3869,42 @@
                   },
                   "unit": "short"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "👤 Peak callers"
+                    },
+                    "properties": [
+                      {
+                        "id": "custom.stacking",
+                        "value": {
+                          "group": "peak",
+                          "mode": "none"
+                        }
+                      },
+                      {
+                        "id": "custom.drawStyle",
+                        "value": "line"
+                      },
+                      {
+                        "id": "custom.fillOpacity",
+                        "value": 0
+                      },
+                      {
+                        "id": "custom.lineWidth",
+                        "value": 2
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "text",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  }
+                ]
               },
               "options": {
                 "legend": {
@@ -4121,10 +3914,10 @@
                   ],
                   "displayMode": "list",
                   "placement": "bottom",
-                  "showLegend": true
+                  "showLegend": false
                 },
                 "tooltip": {
-                  "hideZeros": false,
+                  "hideZeros": true,
                   "mode": "multi",
                   "sort": "desc"
                 }
@@ -7975,6 +7768,3606 @@
             "version": "13.1.0-24779284961"
           }
         }
+      },
+      "panel-67": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "group": "",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "(((1000 * (max by (guild_id, origin_prometheus) (max_over_time(gdc_session_speakers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) or on(guild_id, origin_prometheus) (max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * 0)) + on(guild_id, origin_prometheus) (sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}) or on(guild_id, origin_prometheus) (max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * 0))) * on(guild_id, origin_prometheus) group_right() ((max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)) * on(guild_id, origin_prometheus) group_left(raids) count_values by (guild_id, origin_prometheus) (\"raids\", clamp_min(round(sum by (guild_id, origin_prometheus) (increase(gdc_voice_session_start_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end()))), 1)))) + ((max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)) * on(guild_id, origin_prometheus) group_left(raids) count_values by (guild_id, origin_prometheus) (\"raids\", clamp_min(round(sum by (guild_id, origin_prometheus) (increase(gdc_voice_session_start_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end()))), 1))) - 1) and on(guild_id, origin_prometheus) (max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end())) > 0)",
+                        "instant": false,
+                        "legendFormat": "{{guild_name}} · raids: {{raids}}",
+                        "range": true
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": [
+                {
+                  "group": "joinByField",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "byField": "Time",
+                      "mode": "outer"
+                    }
+                  }
+                },
+                {
+                  "group": "organize",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "excludeByName": {},
+                      "indexByName": {},
+                      "orderBy": [
+                        {
+                          "desc": false,
+                          "type": "name"
+                        }
+                      ],
+                      "orderByMode": "auto",
+                      "renameByName": {}
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "description": "One row per guild that raided in the range, named with how many raids it started. Each bar reads bots · callers: its colour is the bots in the raid (speakers plus the owner bot; green at 1 to red at 12, grey when none joined) and the text adds the callers in voice (shown as 50+ above 50). The colour and text rules are generated; regenerate them rather than editing by hand.",
+          "id": 67,
+          "links": [],
+          "title": "🤖 Raids Over Time: Bots and Callers",
+          "vizConfig": {
+            "group": "state-timeline",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "fixedColor": "#8e8e8e",
+                    "mode": "fixed"
+                  },
+                  "custom": {
+                    "fillOpacity": 80,
+                    "lineWidth": 0,
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    }
+                  },
+                  "decimals": 0,
+                  "mappings": [
+                    {
+                      "type": "value",
+                      "options": {
+                        "-1": {
+                          "color": "transparent",
+                          "text": " ",
+                          "index": 0
+                        },
+                        "0": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 0 callers",
+                          "index": 1
+                        },
+                        "1": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 1 caller",
+                          "index": 2
+                        },
+                        "2": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 2 callers",
+                          "index": 3
+                        },
+                        "3": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 3 callers",
+                          "index": 4
+                        },
+                        "4": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 4 callers",
+                          "index": 5
+                        },
+                        "5": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 5 callers",
+                          "index": 6
+                        },
+                        "6": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 6 callers",
+                          "index": 7
+                        },
+                        "7": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 7 callers",
+                          "index": 8
+                        },
+                        "8": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 8 callers",
+                          "index": 9
+                        },
+                        "9": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 9 callers",
+                          "index": 10
+                        },
+                        "10": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 10 callers",
+                          "index": 11
+                        },
+                        "11": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 11 callers",
+                          "index": 12
+                        },
+                        "12": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 12 callers",
+                          "index": 13
+                        },
+                        "13": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 13 callers",
+                          "index": 14
+                        },
+                        "14": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 14 callers",
+                          "index": 15
+                        },
+                        "15": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 15 callers",
+                          "index": 16
+                        },
+                        "16": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 16 callers",
+                          "index": 17
+                        },
+                        "17": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 17 callers",
+                          "index": 18
+                        },
+                        "18": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 18 callers",
+                          "index": 19
+                        },
+                        "19": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 19 callers",
+                          "index": 20
+                        },
+                        "20": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 20 callers",
+                          "index": 21
+                        },
+                        "21": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 21 callers",
+                          "index": 22
+                        },
+                        "22": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 22 callers",
+                          "index": 23
+                        },
+                        "23": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 23 callers",
+                          "index": 24
+                        },
+                        "24": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 24 callers",
+                          "index": 25
+                        },
+                        "25": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 25 callers",
+                          "index": 26
+                        },
+                        "26": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 26 callers",
+                          "index": 27
+                        },
+                        "27": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 27 callers",
+                          "index": 28
+                        },
+                        "28": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 28 callers",
+                          "index": 29
+                        },
+                        "29": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 29 callers",
+                          "index": 30
+                        },
+                        "30": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 30 callers",
+                          "index": 31
+                        },
+                        "31": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 31 callers",
+                          "index": 32
+                        },
+                        "32": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 32 callers",
+                          "index": 33
+                        },
+                        "33": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 33 callers",
+                          "index": 34
+                        },
+                        "34": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 34 callers",
+                          "index": 35
+                        },
+                        "35": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 35 callers",
+                          "index": 36
+                        },
+                        "36": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 36 callers",
+                          "index": 37
+                        },
+                        "37": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 37 callers",
+                          "index": 38
+                        },
+                        "38": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 38 callers",
+                          "index": 39
+                        },
+                        "39": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 39 callers",
+                          "index": 40
+                        },
+                        "40": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 40 callers",
+                          "index": 41
+                        },
+                        "41": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 41 callers",
+                          "index": 42
+                        },
+                        "42": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 42 callers",
+                          "index": 43
+                        },
+                        "43": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 43 callers",
+                          "index": 44
+                        },
+                        "44": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 44 callers",
+                          "index": 45
+                        },
+                        "45": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 45 callers",
+                          "index": 46
+                        },
+                        "46": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 46 callers",
+                          "index": 47
+                        },
+                        "47": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 47 callers",
+                          "index": 48
+                        },
+                        "48": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 48 callers",
+                          "index": 49
+                        },
+                        "49": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 49 callers",
+                          "index": 50
+                        },
+                        "50": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 50 callers",
+                          "index": 51
+                        },
+                        "1000": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 0 callers",
+                          "index": 52
+                        },
+                        "1001": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 1 caller",
+                          "index": 53
+                        },
+                        "1002": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 2 callers",
+                          "index": 54
+                        },
+                        "1003": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 3 callers",
+                          "index": 55
+                        },
+                        "1004": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 4 callers",
+                          "index": 56
+                        },
+                        "1005": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 5 callers",
+                          "index": 57
+                        },
+                        "1006": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 6 callers",
+                          "index": 58
+                        },
+                        "1007": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 7 callers",
+                          "index": 59
+                        },
+                        "1008": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 8 callers",
+                          "index": 60
+                        },
+                        "1009": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 9 callers",
+                          "index": 61
+                        },
+                        "1010": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 10 callers",
+                          "index": 62
+                        },
+                        "1011": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 11 callers",
+                          "index": 63
+                        },
+                        "1012": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 12 callers",
+                          "index": 64
+                        },
+                        "1013": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 13 callers",
+                          "index": 65
+                        },
+                        "1014": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 14 callers",
+                          "index": 66
+                        },
+                        "1015": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 15 callers",
+                          "index": 67
+                        },
+                        "1016": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 16 callers",
+                          "index": 68
+                        },
+                        "1017": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 17 callers",
+                          "index": 69
+                        },
+                        "1018": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 18 callers",
+                          "index": 70
+                        },
+                        "1019": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 19 callers",
+                          "index": 71
+                        },
+                        "1020": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 20 callers",
+                          "index": 72
+                        },
+                        "1021": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 21 callers",
+                          "index": 73
+                        },
+                        "1022": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 22 callers",
+                          "index": 74
+                        },
+                        "1023": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 23 callers",
+                          "index": 75
+                        },
+                        "1024": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 24 callers",
+                          "index": 76
+                        },
+                        "1025": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 25 callers",
+                          "index": 77
+                        },
+                        "1026": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 26 callers",
+                          "index": 78
+                        },
+                        "1027": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 27 callers",
+                          "index": 79
+                        },
+                        "1028": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 28 callers",
+                          "index": 80
+                        },
+                        "1029": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 29 callers",
+                          "index": 81
+                        },
+                        "1030": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 30 callers",
+                          "index": 82
+                        },
+                        "1031": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 31 callers",
+                          "index": 83
+                        },
+                        "1032": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 32 callers",
+                          "index": 84
+                        },
+                        "1033": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 33 callers",
+                          "index": 85
+                        },
+                        "1034": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 34 callers",
+                          "index": 86
+                        },
+                        "1035": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 35 callers",
+                          "index": 87
+                        },
+                        "1036": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 36 callers",
+                          "index": 88
+                        },
+                        "1037": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 37 callers",
+                          "index": 89
+                        },
+                        "1038": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 38 callers",
+                          "index": 90
+                        },
+                        "1039": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 39 callers",
+                          "index": 91
+                        },
+                        "1040": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 40 callers",
+                          "index": 92
+                        },
+                        "1041": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 41 callers",
+                          "index": 93
+                        },
+                        "1042": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 42 callers",
+                          "index": 94
+                        },
+                        "1043": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 43 callers",
+                          "index": 95
+                        },
+                        "1044": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 44 callers",
+                          "index": 96
+                        },
+                        "1045": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 45 callers",
+                          "index": 97
+                        },
+                        "1046": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 46 callers",
+                          "index": 98
+                        },
+                        "1047": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 47 callers",
+                          "index": 99
+                        },
+                        "1048": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 48 callers",
+                          "index": 100
+                        },
+                        "1049": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 49 callers",
+                          "index": 101
+                        },
+                        "1050": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 50 callers",
+                          "index": 102
+                        },
+                        "2000": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 0 callers",
+                          "index": 103
+                        },
+                        "2001": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 1 caller",
+                          "index": 104
+                        },
+                        "2002": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 2 callers",
+                          "index": 105
+                        },
+                        "2003": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 3 callers",
+                          "index": 106
+                        },
+                        "2004": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 4 callers",
+                          "index": 107
+                        },
+                        "2005": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 5 callers",
+                          "index": 108
+                        },
+                        "2006": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 6 callers",
+                          "index": 109
+                        },
+                        "2007": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 7 callers",
+                          "index": 110
+                        },
+                        "2008": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 8 callers",
+                          "index": 111
+                        },
+                        "2009": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 9 callers",
+                          "index": 112
+                        },
+                        "2010": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 10 callers",
+                          "index": 113
+                        },
+                        "2011": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 11 callers",
+                          "index": 114
+                        },
+                        "2012": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 12 callers",
+                          "index": 115
+                        },
+                        "2013": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 13 callers",
+                          "index": 116
+                        },
+                        "2014": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 14 callers",
+                          "index": 117
+                        },
+                        "2015": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 15 callers",
+                          "index": 118
+                        },
+                        "2016": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 16 callers",
+                          "index": 119
+                        },
+                        "2017": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 17 callers",
+                          "index": 120
+                        },
+                        "2018": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 18 callers",
+                          "index": 121
+                        },
+                        "2019": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 19 callers",
+                          "index": 122
+                        },
+                        "2020": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 20 callers",
+                          "index": 123
+                        },
+                        "2021": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 21 callers",
+                          "index": 124
+                        },
+                        "2022": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 22 callers",
+                          "index": 125
+                        },
+                        "2023": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 23 callers",
+                          "index": 126
+                        },
+                        "2024": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 24 callers",
+                          "index": 127
+                        },
+                        "2025": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 25 callers",
+                          "index": 128
+                        },
+                        "2026": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 26 callers",
+                          "index": 129
+                        },
+                        "2027": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 27 callers",
+                          "index": 130
+                        },
+                        "2028": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 28 callers",
+                          "index": 131
+                        },
+                        "2029": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 29 callers",
+                          "index": 132
+                        },
+                        "2030": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 30 callers",
+                          "index": 133
+                        },
+                        "2031": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 31 callers",
+                          "index": 134
+                        },
+                        "2032": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 32 callers",
+                          "index": 135
+                        },
+                        "2033": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 33 callers",
+                          "index": 136
+                        },
+                        "2034": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 34 callers",
+                          "index": 137
+                        },
+                        "2035": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 35 callers",
+                          "index": 138
+                        },
+                        "2036": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 36 callers",
+                          "index": 139
+                        },
+                        "2037": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 37 callers",
+                          "index": 140
+                        },
+                        "2038": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 38 callers",
+                          "index": 141
+                        },
+                        "2039": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 39 callers",
+                          "index": 142
+                        },
+                        "2040": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 40 callers",
+                          "index": 143
+                        },
+                        "2041": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 41 callers",
+                          "index": 144
+                        },
+                        "2042": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 42 callers",
+                          "index": 145
+                        },
+                        "2043": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 43 callers",
+                          "index": 146
+                        },
+                        "2044": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 44 callers",
+                          "index": 147
+                        },
+                        "2045": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 45 callers",
+                          "index": 148
+                        },
+                        "2046": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 46 callers",
+                          "index": 149
+                        },
+                        "2047": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 47 callers",
+                          "index": 150
+                        },
+                        "2048": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 48 callers",
+                          "index": 151
+                        },
+                        "2049": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 49 callers",
+                          "index": 152
+                        },
+                        "2050": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 50 callers",
+                          "index": 153
+                        },
+                        "3000": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 0 callers",
+                          "index": 154
+                        },
+                        "3001": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 1 caller",
+                          "index": 155
+                        },
+                        "3002": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 2 callers",
+                          "index": 156
+                        },
+                        "3003": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 3 callers",
+                          "index": 157
+                        },
+                        "3004": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 4 callers",
+                          "index": 158
+                        },
+                        "3005": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 5 callers",
+                          "index": 159
+                        },
+                        "3006": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 6 callers",
+                          "index": 160
+                        },
+                        "3007": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 7 callers",
+                          "index": 161
+                        },
+                        "3008": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 8 callers",
+                          "index": 162
+                        },
+                        "3009": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 9 callers",
+                          "index": 163
+                        },
+                        "3010": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 10 callers",
+                          "index": 164
+                        },
+                        "3011": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 11 callers",
+                          "index": 165
+                        },
+                        "3012": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 12 callers",
+                          "index": 166
+                        },
+                        "3013": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 13 callers",
+                          "index": 167
+                        },
+                        "3014": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 14 callers",
+                          "index": 168
+                        },
+                        "3015": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 15 callers",
+                          "index": 169
+                        },
+                        "3016": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 16 callers",
+                          "index": 170
+                        },
+                        "3017": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 17 callers",
+                          "index": 171
+                        },
+                        "3018": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 18 callers",
+                          "index": 172
+                        },
+                        "3019": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 19 callers",
+                          "index": 173
+                        },
+                        "3020": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 20 callers",
+                          "index": 174
+                        },
+                        "3021": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 21 callers",
+                          "index": 175
+                        },
+                        "3022": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 22 callers",
+                          "index": 176
+                        },
+                        "3023": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 23 callers",
+                          "index": 177
+                        },
+                        "3024": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 24 callers",
+                          "index": 178
+                        },
+                        "3025": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 25 callers",
+                          "index": 179
+                        },
+                        "3026": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 26 callers",
+                          "index": 180
+                        },
+                        "3027": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 27 callers",
+                          "index": 181
+                        },
+                        "3028": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 28 callers",
+                          "index": 182
+                        },
+                        "3029": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 29 callers",
+                          "index": 183
+                        },
+                        "3030": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 30 callers",
+                          "index": 184
+                        },
+                        "3031": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 31 callers",
+                          "index": 185
+                        },
+                        "3032": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 32 callers",
+                          "index": 186
+                        },
+                        "3033": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 33 callers",
+                          "index": 187
+                        },
+                        "3034": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 34 callers",
+                          "index": 188
+                        },
+                        "3035": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 35 callers",
+                          "index": 189
+                        },
+                        "3036": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 36 callers",
+                          "index": 190
+                        },
+                        "3037": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 37 callers",
+                          "index": 191
+                        },
+                        "3038": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 38 callers",
+                          "index": 192
+                        },
+                        "3039": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 39 callers",
+                          "index": 193
+                        },
+                        "3040": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 40 callers",
+                          "index": 194
+                        },
+                        "3041": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 41 callers",
+                          "index": 195
+                        },
+                        "3042": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 42 callers",
+                          "index": 196
+                        },
+                        "3043": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 43 callers",
+                          "index": 197
+                        },
+                        "3044": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 44 callers",
+                          "index": 198
+                        },
+                        "3045": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 45 callers",
+                          "index": 199
+                        },
+                        "3046": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 46 callers",
+                          "index": 200
+                        },
+                        "3047": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 47 callers",
+                          "index": 201
+                        },
+                        "3048": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 48 callers",
+                          "index": 202
+                        },
+                        "3049": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 49 callers",
+                          "index": 203
+                        },
+                        "3050": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 50 callers",
+                          "index": 204
+                        },
+                        "4000": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 0 callers",
+                          "index": 205
+                        },
+                        "4001": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 1 caller",
+                          "index": 206
+                        },
+                        "4002": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 2 callers",
+                          "index": 207
+                        },
+                        "4003": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 3 callers",
+                          "index": 208
+                        },
+                        "4004": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 4 callers",
+                          "index": 209
+                        },
+                        "4005": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 5 callers",
+                          "index": 210
+                        },
+                        "4006": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 6 callers",
+                          "index": 211
+                        },
+                        "4007": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 7 callers",
+                          "index": 212
+                        },
+                        "4008": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 8 callers",
+                          "index": 213
+                        },
+                        "4009": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 9 callers",
+                          "index": 214
+                        },
+                        "4010": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 10 callers",
+                          "index": 215
+                        },
+                        "4011": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 11 callers",
+                          "index": 216
+                        },
+                        "4012": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 12 callers",
+                          "index": 217
+                        },
+                        "4013": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 13 callers",
+                          "index": 218
+                        },
+                        "4014": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 14 callers",
+                          "index": 219
+                        },
+                        "4015": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 15 callers",
+                          "index": 220
+                        },
+                        "4016": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 16 callers",
+                          "index": 221
+                        },
+                        "4017": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 17 callers",
+                          "index": 222
+                        },
+                        "4018": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 18 callers",
+                          "index": 223
+                        },
+                        "4019": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 19 callers",
+                          "index": 224
+                        },
+                        "4020": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 20 callers",
+                          "index": 225
+                        },
+                        "4021": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 21 callers",
+                          "index": 226
+                        },
+                        "4022": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 22 callers",
+                          "index": 227
+                        },
+                        "4023": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 23 callers",
+                          "index": 228
+                        },
+                        "4024": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 24 callers",
+                          "index": 229
+                        },
+                        "4025": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 25 callers",
+                          "index": 230
+                        },
+                        "4026": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 26 callers",
+                          "index": 231
+                        },
+                        "4027": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 27 callers",
+                          "index": 232
+                        },
+                        "4028": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 28 callers",
+                          "index": 233
+                        },
+                        "4029": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 29 callers",
+                          "index": 234
+                        },
+                        "4030": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 30 callers",
+                          "index": 235
+                        },
+                        "4031": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 31 callers",
+                          "index": 236
+                        },
+                        "4032": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 32 callers",
+                          "index": 237
+                        },
+                        "4033": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 33 callers",
+                          "index": 238
+                        },
+                        "4034": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 34 callers",
+                          "index": 239
+                        },
+                        "4035": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 35 callers",
+                          "index": 240
+                        },
+                        "4036": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 36 callers",
+                          "index": 241
+                        },
+                        "4037": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 37 callers",
+                          "index": 242
+                        },
+                        "4038": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 38 callers",
+                          "index": 243
+                        },
+                        "4039": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 39 callers",
+                          "index": 244
+                        },
+                        "4040": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 40 callers",
+                          "index": 245
+                        },
+                        "4041": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 41 callers",
+                          "index": 246
+                        },
+                        "4042": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 42 callers",
+                          "index": 247
+                        },
+                        "4043": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 43 callers",
+                          "index": 248
+                        },
+                        "4044": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 44 callers",
+                          "index": 249
+                        },
+                        "4045": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 45 callers",
+                          "index": 250
+                        },
+                        "4046": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 46 callers",
+                          "index": 251
+                        },
+                        "4047": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 47 callers",
+                          "index": 252
+                        },
+                        "4048": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 48 callers",
+                          "index": 253
+                        },
+                        "4049": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 49 callers",
+                          "index": 254
+                        },
+                        "4050": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 50 callers",
+                          "index": 255
+                        },
+                        "5000": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 0 callers",
+                          "index": 256
+                        },
+                        "5001": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 1 caller",
+                          "index": 257
+                        },
+                        "5002": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 2 callers",
+                          "index": 258
+                        },
+                        "5003": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 3 callers",
+                          "index": 259
+                        },
+                        "5004": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 4 callers",
+                          "index": 260
+                        },
+                        "5005": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 5 callers",
+                          "index": 261
+                        },
+                        "5006": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 6 callers",
+                          "index": 262
+                        },
+                        "5007": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 7 callers",
+                          "index": 263
+                        },
+                        "5008": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 8 callers",
+                          "index": 264
+                        },
+                        "5009": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 9 callers",
+                          "index": 265
+                        },
+                        "5010": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 10 callers",
+                          "index": 266
+                        },
+                        "5011": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 11 callers",
+                          "index": 267
+                        },
+                        "5012": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 12 callers",
+                          "index": 268
+                        },
+                        "5013": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 13 callers",
+                          "index": 269
+                        },
+                        "5014": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 14 callers",
+                          "index": 270
+                        },
+                        "5015": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 15 callers",
+                          "index": 271
+                        },
+                        "5016": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 16 callers",
+                          "index": 272
+                        },
+                        "5017": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 17 callers",
+                          "index": 273
+                        },
+                        "5018": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 18 callers",
+                          "index": 274
+                        },
+                        "5019": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 19 callers",
+                          "index": 275
+                        },
+                        "5020": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 20 callers",
+                          "index": 276
+                        },
+                        "5021": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 21 callers",
+                          "index": 277
+                        },
+                        "5022": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 22 callers",
+                          "index": 278
+                        },
+                        "5023": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 23 callers",
+                          "index": 279
+                        },
+                        "5024": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 24 callers",
+                          "index": 280
+                        },
+                        "5025": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 25 callers",
+                          "index": 281
+                        },
+                        "5026": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 26 callers",
+                          "index": 282
+                        },
+                        "5027": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 27 callers",
+                          "index": 283
+                        },
+                        "5028": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 28 callers",
+                          "index": 284
+                        },
+                        "5029": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 29 callers",
+                          "index": 285
+                        },
+                        "5030": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 30 callers",
+                          "index": 286
+                        },
+                        "5031": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 31 callers",
+                          "index": 287
+                        },
+                        "5032": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 32 callers",
+                          "index": 288
+                        },
+                        "5033": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 33 callers",
+                          "index": 289
+                        },
+                        "5034": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 34 callers",
+                          "index": 290
+                        },
+                        "5035": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 35 callers",
+                          "index": 291
+                        },
+                        "5036": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 36 callers",
+                          "index": 292
+                        },
+                        "5037": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 37 callers",
+                          "index": 293
+                        },
+                        "5038": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 38 callers",
+                          "index": 294
+                        },
+                        "5039": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 39 callers",
+                          "index": 295
+                        },
+                        "5040": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 40 callers",
+                          "index": 296
+                        },
+                        "5041": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 41 callers",
+                          "index": 297
+                        },
+                        "5042": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 42 callers",
+                          "index": 298
+                        },
+                        "5043": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 43 callers",
+                          "index": 299
+                        },
+                        "5044": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 44 callers",
+                          "index": 300
+                        },
+                        "5045": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 45 callers",
+                          "index": 301
+                        },
+                        "5046": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 46 callers",
+                          "index": 302
+                        },
+                        "5047": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 47 callers",
+                          "index": 303
+                        },
+                        "5048": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 48 callers",
+                          "index": 304
+                        },
+                        "5049": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 49 callers",
+                          "index": 305
+                        },
+                        "5050": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 50 callers",
+                          "index": 306
+                        },
+                        "6000": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 0 callers",
+                          "index": 307
+                        },
+                        "6001": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 1 caller",
+                          "index": 308
+                        },
+                        "6002": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 2 callers",
+                          "index": 309
+                        },
+                        "6003": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 3 callers",
+                          "index": 310
+                        },
+                        "6004": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 4 callers",
+                          "index": 311
+                        },
+                        "6005": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 5 callers",
+                          "index": 312
+                        },
+                        "6006": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 6 callers",
+                          "index": 313
+                        },
+                        "6007": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 7 callers",
+                          "index": 314
+                        },
+                        "6008": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 8 callers",
+                          "index": 315
+                        },
+                        "6009": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 9 callers",
+                          "index": 316
+                        },
+                        "6010": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 10 callers",
+                          "index": 317
+                        },
+                        "6011": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 11 callers",
+                          "index": 318
+                        },
+                        "6012": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 12 callers",
+                          "index": 319
+                        },
+                        "6013": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 13 callers",
+                          "index": 320
+                        },
+                        "6014": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 14 callers",
+                          "index": 321
+                        },
+                        "6015": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 15 callers",
+                          "index": 322
+                        },
+                        "6016": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 16 callers",
+                          "index": 323
+                        },
+                        "6017": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 17 callers",
+                          "index": 324
+                        },
+                        "6018": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 18 callers",
+                          "index": 325
+                        },
+                        "6019": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 19 callers",
+                          "index": 326
+                        },
+                        "6020": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 20 callers",
+                          "index": 327
+                        },
+                        "6021": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 21 callers",
+                          "index": 328
+                        },
+                        "6022": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 22 callers",
+                          "index": 329
+                        },
+                        "6023": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 23 callers",
+                          "index": 330
+                        },
+                        "6024": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 24 callers",
+                          "index": 331
+                        },
+                        "6025": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 25 callers",
+                          "index": 332
+                        },
+                        "6026": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 26 callers",
+                          "index": 333
+                        },
+                        "6027": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 27 callers",
+                          "index": 334
+                        },
+                        "6028": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 28 callers",
+                          "index": 335
+                        },
+                        "6029": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 29 callers",
+                          "index": 336
+                        },
+                        "6030": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 30 callers",
+                          "index": 337
+                        },
+                        "6031": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 31 callers",
+                          "index": 338
+                        },
+                        "6032": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 32 callers",
+                          "index": 339
+                        },
+                        "6033": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 33 callers",
+                          "index": 340
+                        },
+                        "6034": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 34 callers",
+                          "index": 341
+                        },
+                        "6035": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 35 callers",
+                          "index": 342
+                        },
+                        "6036": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 36 callers",
+                          "index": 343
+                        },
+                        "6037": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 37 callers",
+                          "index": 344
+                        },
+                        "6038": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 38 callers",
+                          "index": 345
+                        },
+                        "6039": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 39 callers",
+                          "index": 346
+                        },
+                        "6040": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 40 callers",
+                          "index": 347
+                        },
+                        "6041": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 41 callers",
+                          "index": 348
+                        },
+                        "6042": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 42 callers",
+                          "index": 349
+                        },
+                        "6043": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 43 callers",
+                          "index": 350
+                        },
+                        "6044": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 44 callers",
+                          "index": 351
+                        },
+                        "6045": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 45 callers",
+                          "index": 352
+                        },
+                        "6046": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 46 callers",
+                          "index": 353
+                        },
+                        "6047": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 47 callers",
+                          "index": 354
+                        },
+                        "6048": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 48 callers",
+                          "index": 355
+                        },
+                        "6049": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 49 callers",
+                          "index": 356
+                        },
+                        "6050": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 50 callers",
+                          "index": 357
+                        },
+                        "7000": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 0 callers",
+                          "index": 358
+                        },
+                        "7001": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 1 caller",
+                          "index": 359
+                        },
+                        "7002": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 2 callers",
+                          "index": 360
+                        },
+                        "7003": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 3 callers",
+                          "index": 361
+                        },
+                        "7004": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 4 callers",
+                          "index": 362
+                        },
+                        "7005": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 5 callers",
+                          "index": 363
+                        },
+                        "7006": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 6 callers",
+                          "index": 364
+                        },
+                        "7007": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 7 callers",
+                          "index": 365
+                        },
+                        "7008": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 8 callers",
+                          "index": 366
+                        },
+                        "7009": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 9 callers",
+                          "index": 367
+                        },
+                        "7010": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 10 callers",
+                          "index": 368
+                        },
+                        "7011": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 11 callers",
+                          "index": 369
+                        },
+                        "7012": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 12 callers",
+                          "index": 370
+                        },
+                        "7013": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 13 callers",
+                          "index": 371
+                        },
+                        "7014": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 14 callers",
+                          "index": 372
+                        },
+                        "7015": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 15 callers",
+                          "index": 373
+                        },
+                        "7016": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 16 callers",
+                          "index": 374
+                        },
+                        "7017": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 17 callers",
+                          "index": 375
+                        },
+                        "7018": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 18 callers",
+                          "index": 376
+                        },
+                        "7019": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 19 callers",
+                          "index": 377
+                        },
+                        "7020": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 20 callers",
+                          "index": 378
+                        },
+                        "7021": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 21 callers",
+                          "index": 379
+                        },
+                        "7022": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 22 callers",
+                          "index": 380
+                        },
+                        "7023": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 23 callers",
+                          "index": 381
+                        },
+                        "7024": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 24 callers",
+                          "index": 382
+                        },
+                        "7025": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 25 callers",
+                          "index": 383
+                        },
+                        "7026": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 26 callers",
+                          "index": 384
+                        },
+                        "7027": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 27 callers",
+                          "index": 385
+                        },
+                        "7028": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 28 callers",
+                          "index": 386
+                        },
+                        "7029": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 29 callers",
+                          "index": 387
+                        },
+                        "7030": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 30 callers",
+                          "index": 388
+                        },
+                        "7031": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 31 callers",
+                          "index": 389
+                        },
+                        "7032": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 32 callers",
+                          "index": 390
+                        },
+                        "7033": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 33 callers",
+                          "index": 391
+                        },
+                        "7034": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 34 callers",
+                          "index": 392
+                        },
+                        "7035": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 35 callers",
+                          "index": 393
+                        },
+                        "7036": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 36 callers",
+                          "index": 394
+                        },
+                        "7037": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 37 callers",
+                          "index": 395
+                        },
+                        "7038": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 38 callers",
+                          "index": 396
+                        },
+                        "7039": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 39 callers",
+                          "index": 397
+                        },
+                        "7040": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 40 callers",
+                          "index": 398
+                        },
+                        "7041": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 41 callers",
+                          "index": 399
+                        },
+                        "7042": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 42 callers",
+                          "index": 400
+                        },
+                        "7043": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 43 callers",
+                          "index": 401
+                        },
+                        "7044": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 44 callers",
+                          "index": 402
+                        },
+                        "7045": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 45 callers",
+                          "index": 403
+                        },
+                        "7046": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 46 callers",
+                          "index": 404
+                        },
+                        "7047": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 47 callers",
+                          "index": 405
+                        },
+                        "7048": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 48 callers",
+                          "index": 406
+                        },
+                        "7049": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 49 callers",
+                          "index": 407
+                        },
+                        "7050": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 50 callers",
+                          "index": 408
+                        },
+                        "8000": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 0 callers",
+                          "index": 409
+                        },
+                        "8001": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 1 caller",
+                          "index": 410
+                        },
+                        "8002": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 2 callers",
+                          "index": 411
+                        },
+                        "8003": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 3 callers",
+                          "index": 412
+                        },
+                        "8004": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 4 callers",
+                          "index": 413
+                        },
+                        "8005": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 5 callers",
+                          "index": 414
+                        },
+                        "8006": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 6 callers",
+                          "index": 415
+                        },
+                        "8007": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 7 callers",
+                          "index": 416
+                        },
+                        "8008": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 8 callers",
+                          "index": 417
+                        },
+                        "8009": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 9 callers",
+                          "index": 418
+                        },
+                        "8010": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 10 callers",
+                          "index": 419
+                        },
+                        "8011": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 11 callers",
+                          "index": 420
+                        },
+                        "8012": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 12 callers",
+                          "index": 421
+                        },
+                        "8013": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 13 callers",
+                          "index": 422
+                        },
+                        "8014": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 14 callers",
+                          "index": 423
+                        },
+                        "8015": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 15 callers",
+                          "index": 424
+                        },
+                        "8016": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 16 callers",
+                          "index": 425
+                        },
+                        "8017": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 17 callers",
+                          "index": 426
+                        },
+                        "8018": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 18 callers",
+                          "index": 427
+                        },
+                        "8019": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 19 callers",
+                          "index": 428
+                        },
+                        "8020": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 20 callers",
+                          "index": 429
+                        },
+                        "8021": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 21 callers",
+                          "index": 430
+                        },
+                        "8022": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 22 callers",
+                          "index": 431
+                        },
+                        "8023": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 23 callers",
+                          "index": 432
+                        },
+                        "8024": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 24 callers",
+                          "index": 433
+                        },
+                        "8025": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 25 callers",
+                          "index": 434
+                        },
+                        "8026": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 26 callers",
+                          "index": 435
+                        },
+                        "8027": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 27 callers",
+                          "index": 436
+                        },
+                        "8028": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 28 callers",
+                          "index": 437
+                        },
+                        "8029": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 29 callers",
+                          "index": 438
+                        },
+                        "8030": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 30 callers",
+                          "index": 439
+                        },
+                        "8031": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 31 callers",
+                          "index": 440
+                        },
+                        "8032": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 32 callers",
+                          "index": 441
+                        },
+                        "8033": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 33 callers",
+                          "index": 442
+                        },
+                        "8034": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 34 callers",
+                          "index": 443
+                        },
+                        "8035": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 35 callers",
+                          "index": 444
+                        },
+                        "8036": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 36 callers",
+                          "index": 445
+                        },
+                        "8037": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 37 callers",
+                          "index": 446
+                        },
+                        "8038": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 38 callers",
+                          "index": 447
+                        },
+                        "8039": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 39 callers",
+                          "index": 448
+                        },
+                        "8040": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 40 callers",
+                          "index": 449
+                        },
+                        "8041": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 41 callers",
+                          "index": 450
+                        },
+                        "8042": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 42 callers",
+                          "index": 451
+                        },
+                        "8043": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 43 callers",
+                          "index": 452
+                        },
+                        "8044": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 44 callers",
+                          "index": 453
+                        },
+                        "8045": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 45 callers",
+                          "index": 454
+                        },
+                        "8046": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 46 callers",
+                          "index": 455
+                        },
+                        "8047": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 47 callers",
+                          "index": 456
+                        },
+                        "8048": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 48 callers",
+                          "index": 457
+                        },
+                        "8049": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 49 callers",
+                          "index": 458
+                        },
+                        "8050": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 50 callers",
+                          "index": 459
+                        },
+                        "9000": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 0 callers",
+                          "index": 460
+                        },
+                        "9001": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 1 caller",
+                          "index": 461
+                        },
+                        "9002": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 2 callers",
+                          "index": 462
+                        },
+                        "9003": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 3 callers",
+                          "index": 463
+                        },
+                        "9004": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 4 callers",
+                          "index": 464
+                        },
+                        "9005": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 5 callers",
+                          "index": 465
+                        },
+                        "9006": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 6 callers",
+                          "index": 466
+                        },
+                        "9007": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 7 callers",
+                          "index": 467
+                        },
+                        "9008": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 8 callers",
+                          "index": 468
+                        },
+                        "9009": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 9 callers",
+                          "index": 469
+                        },
+                        "9010": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 10 callers",
+                          "index": 470
+                        },
+                        "9011": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 11 callers",
+                          "index": 471
+                        },
+                        "9012": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 12 callers",
+                          "index": 472
+                        },
+                        "9013": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 13 callers",
+                          "index": 473
+                        },
+                        "9014": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 14 callers",
+                          "index": 474
+                        },
+                        "9015": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 15 callers",
+                          "index": 475
+                        },
+                        "9016": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 16 callers",
+                          "index": 476
+                        },
+                        "9017": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 17 callers",
+                          "index": 477
+                        },
+                        "9018": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 18 callers",
+                          "index": 478
+                        },
+                        "9019": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 19 callers",
+                          "index": 479
+                        },
+                        "9020": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 20 callers",
+                          "index": 480
+                        },
+                        "9021": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 21 callers",
+                          "index": 481
+                        },
+                        "9022": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 22 callers",
+                          "index": 482
+                        },
+                        "9023": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 23 callers",
+                          "index": 483
+                        },
+                        "9024": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 24 callers",
+                          "index": 484
+                        },
+                        "9025": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 25 callers",
+                          "index": 485
+                        },
+                        "9026": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 26 callers",
+                          "index": 486
+                        },
+                        "9027": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 27 callers",
+                          "index": 487
+                        },
+                        "9028": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 28 callers",
+                          "index": 488
+                        },
+                        "9029": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 29 callers",
+                          "index": 489
+                        },
+                        "9030": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 30 callers",
+                          "index": 490
+                        },
+                        "9031": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 31 callers",
+                          "index": 491
+                        },
+                        "9032": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 32 callers",
+                          "index": 492
+                        },
+                        "9033": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 33 callers",
+                          "index": 493
+                        },
+                        "9034": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 34 callers",
+                          "index": 494
+                        },
+                        "9035": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 35 callers",
+                          "index": 495
+                        },
+                        "9036": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 36 callers",
+                          "index": 496
+                        },
+                        "9037": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 37 callers",
+                          "index": 497
+                        },
+                        "9038": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 38 callers",
+                          "index": 498
+                        },
+                        "9039": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 39 callers",
+                          "index": 499
+                        },
+                        "9040": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 40 callers",
+                          "index": 500
+                        },
+                        "9041": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 41 callers",
+                          "index": 501
+                        },
+                        "9042": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 42 callers",
+                          "index": 502
+                        },
+                        "9043": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 43 callers",
+                          "index": 503
+                        },
+                        "9044": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 44 callers",
+                          "index": 504
+                        },
+                        "9045": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 45 callers",
+                          "index": 505
+                        },
+                        "9046": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 46 callers",
+                          "index": 506
+                        },
+                        "9047": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 47 callers",
+                          "index": 507
+                        },
+                        "9048": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 48 callers",
+                          "index": 508
+                        },
+                        "9049": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 49 callers",
+                          "index": 509
+                        },
+                        "9050": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 50 callers",
+                          "index": 510
+                        },
+                        "10000": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 0 callers",
+                          "index": 511
+                        },
+                        "10001": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 1 caller",
+                          "index": 512
+                        },
+                        "10002": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 2 callers",
+                          "index": 513
+                        },
+                        "10003": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 3 callers",
+                          "index": 514
+                        },
+                        "10004": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 4 callers",
+                          "index": 515
+                        },
+                        "10005": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 5 callers",
+                          "index": 516
+                        },
+                        "10006": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 6 callers",
+                          "index": 517
+                        },
+                        "10007": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 7 callers",
+                          "index": 518
+                        },
+                        "10008": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 8 callers",
+                          "index": 519
+                        },
+                        "10009": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 9 callers",
+                          "index": 520
+                        },
+                        "10010": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 10 callers",
+                          "index": 521
+                        },
+                        "10011": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 11 callers",
+                          "index": 522
+                        },
+                        "10012": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 12 callers",
+                          "index": 523
+                        },
+                        "10013": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 13 callers",
+                          "index": 524
+                        },
+                        "10014": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 14 callers",
+                          "index": 525
+                        },
+                        "10015": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 15 callers",
+                          "index": 526
+                        },
+                        "10016": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 16 callers",
+                          "index": 527
+                        },
+                        "10017": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 17 callers",
+                          "index": 528
+                        },
+                        "10018": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 18 callers",
+                          "index": 529
+                        },
+                        "10019": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 19 callers",
+                          "index": 530
+                        },
+                        "10020": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 20 callers",
+                          "index": 531
+                        },
+                        "10021": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 21 callers",
+                          "index": 532
+                        },
+                        "10022": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 22 callers",
+                          "index": 533
+                        },
+                        "10023": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 23 callers",
+                          "index": 534
+                        },
+                        "10024": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 24 callers",
+                          "index": 535
+                        },
+                        "10025": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 25 callers",
+                          "index": 536
+                        },
+                        "10026": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 26 callers",
+                          "index": 537
+                        },
+                        "10027": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 27 callers",
+                          "index": 538
+                        },
+                        "10028": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 28 callers",
+                          "index": 539
+                        },
+                        "10029": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 29 callers",
+                          "index": 540
+                        },
+                        "10030": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 30 callers",
+                          "index": 541
+                        },
+                        "10031": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 31 callers",
+                          "index": 542
+                        },
+                        "10032": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 32 callers",
+                          "index": 543
+                        },
+                        "10033": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 33 callers",
+                          "index": 544
+                        },
+                        "10034": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 34 callers",
+                          "index": 545
+                        },
+                        "10035": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 35 callers",
+                          "index": 546
+                        },
+                        "10036": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 36 callers",
+                          "index": 547
+                        },
+                        "10037": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 37 callers",
+                          "index": 548
+                        },
+                        "10038": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 38 callers",
+                          "index": 549
+                        },
+                        "10039": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 39 callers",
+                          "index": 550
+                        },
+                        "10040": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 40 callers",
+                          "index": 551
+                        },
+                        "10041": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 41 callers",
+                          "index": 552
+                        },
+                        "10042": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 42 callers",
+                          "index": 553
+                        },
+                        "10043": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 43 callers",
+                          "index": 554
+                        },
+                        "10044": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 44 callers",
+                          "index": 555
+                        },
+                        "10045": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 45 callers",
+                          "index": 556
+                        },
+                        "10046": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 46 callers",
+                          "index": 557
+                        },
+                        "10047": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 47 callers",
+                          "index": 558
+                        },
+                        "10048": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 48 callers",
+                          "index": 559
+                        },
+                        "10049": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 49 callers",
+                          "index": 560
+                        },
+                        "10050": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 50 callers",
+                          "index": 561
+                        },
+                        "11000": {
+                          "color": "#f36453",
+                          "text": "11 bots · 0 callers",
+                          "index": 562
+                        },
+                        "11001": {
+                          "color": "#f36453",
+                          "text": "11 bots · 1 caller",
+                          "index": 563
+                        },
+                        "11002": {
+                          "color": "#f36453",
+                          "text": "11 bots · 2 callers",
+                          "index": 564
+                        },
+                        "11003": {
+                          "color": "#f36453",
+                          "text": "11 bots · 3 callers",
+                          "index": 565
+                        },
+                        "11004": {
+                          "color": "#f36453",
+                          "text": "11 bots · 4 callers",
+                          "index": 566
+                        },
+                        "11005": {
+                          "color": "#f36453",
+                          "text": "11 bots · 5 callers",
+                          "index": 567
+                        },
+                        "11006": {
+                          "color": "#f36453",
+                          "text": "11 bots · 6 callers",
+                          "index": 568
+                        },
+                        "11007": {
+                          "color": "#f36453",
+                          "text": "11 bots · 7 callers",
+                          "index": 569
+                        },
+                        "11008": {
+                          "color": "#f36453",
+                          "text": "11 bots · 8 callers",
+                          "index": 570
+                        },
+                        "11009": {
+                          "color": "#f36453",
+                          "text": "11 bots · 9 callers",
+                          "index": 571
+                        },
+                        "11010": {
+                          "color": "#f36453",
+                          "text": "11 bots · 10 callers",
+                          "index": 572
+                        },
+                        "11011": {
+                          "color": "#f36453",
+                          "text": "11 bots · 11 callers",
+                          "index": 573
+                        },
+                        "11012": {
+                          "color": "#f36453",
+                          "text": "11 bots · 12 callers",
+                          "index": 574
+                        },
+                        "11013": {
+                          "color": "#f36453",
+                          "text": "11 bots · 13 callers",
+                          "index": 575
+                        },
+                        "11014": {
+                          "color": "#f36453",
+                          "text": "11 bots · 14 callers",
+                          "index": 576
+                        },
+                        "11015": {
+                          "color": "#f36453",
+                          "text": "11 bots · 15 callers",
+                          "index": 577
+                        },
+                        "11016": {
+                          "color": "#f36453",
+                          "text": "11 bots · 16 callers",
+                          "index": 578
+                        },
+                        "11017": {
+                          "color": "#f36453",
+                          "text": "11 bots · 17 callers",
+                          "index": 579
+                        },
+                        "11018": {
+                          "color": "#f36453",
+                          "text": "11 bots · 18 callers",
+                          "index": 580
+                        },
+                        "11019": {
+                          "color": "#f36453",
+                          "text": "11 bots · 19 callers",
+                          "index": 581
+                        },
+                        "11020": {
+                          "color": "#f36453",
+                          "text": "11 bots · 20 callers",
+                          "index": 582
+                        },
+                        "11021": {
+                          "color": "#f36453",
+                          "text": "11 bots · 21 callers",
+                          "index": 583
+                        },
+                        "11022": {
+                          "color": "#f36453",
+                          "text": "11 bots · 22 callers",
+                          "index": 584
+                        },
+                        "11023": {
+                          "color": "#f36453",
+                          "text": "11 bots · 23 callers",
+                          "index": 585
+                        },
+                        "11024": {
+                          "color": "#f36453",
+                          "text": "11 bots · 24 callers",
+                          "index": 586
+                        },
+                        "11025": {
+                          "color": "#f36453",
+                          "text": "11 bots · 25 callers",
+                          "index": 587
+                        },
+                        "11026": {
+                          "color": "#f36453",
+                          "text": "11 bots · 26 callers",
+                          "index": 588
+                        },
+                        "11027": {
+                          "color": "#f36453",
+                          "text": "11 bots · 27 callers",
+                          "index": 589
+                        },
+                        "11028": {
+                          "color": "#f36453",
+                          "text": "11 bots · 28 callers",
+                          "index": 590
+                        },
+                        "11029": {
+                          "color": "#f36453",
+                          "text": "11 bots · 29 callers",
+                          "index": 591
+                        },
+                        "11030": {
+                          "color": "#f36453",
+                          "text": "11 bots · 30 callers",
+                          "index": 592
+                        },
+                        "11031": {
+                          "color": "#f36453",
+                          "text": "11 bots · 31 callers",
+                          "index": 593
+                        },
+                        "11032": {
+                          "color": "#f36453",
+                          "text": "11 bots · 32 callers",
+                          "index": 594
+                        },
+                        "11033": {
+                          "color": "#f36453",
+                          "text": "11 bots · 33 callers",
+                          "index": 595
+                        },
+                        "11034": {
+                          "color": "#f36453",
+                          "text": "11 bots · 34 callers",
+                          "index": 596
+                        },
+                        "11035": {
+                          "color": "#f36453",
+                          "text": "11 bots · 35 callers",
+                          "index": 597
+                        },
+                        "11036": {
+                          "color": "#f36453",
+                          "text": "11 bots · 36 callers",
+                          "index": 598
+                        },
+                        "11037": {
+                          "color": "#f36453",
+                          "text": "11 bots · 37 callers",
+                          "index": 599
+                        },
+                        "11038": {
+                          "color": "#f36453",
+                          "text": "11 bots · 38 callers",
+                          "index": 600
+                        },
+                        "11039": {
+                          "color": "#f36453",
+                          "text": "11 bots · 39 callers",
+                          "index": 601
+                        },
+                        "11040": {
+                          "color": "#f36453",
+                          "text": "11 bots · 40 callers",
+                          "index": 602
+                        },
+                        "11041": {
+                          "color": "#f36453",
+                          "text": "11 bots · 41 callers",
+                          "index": 603
+                        },
+                        "11042": {
+                          "color": "#f36453",
+                          "text": "11 bots · 42 callers",
+                          "index": 604
+                        },
+                        "11043": {
+                          "color": "#f36453",
+                          "text": "11 bots · 43 callers",
+                          "index": 605
+                        },
+                        "11044": {
+                          "color": "#f36453",
+                          "text": "11 bots · 44 callers",
+                          "index": 606
+                        },
+                        "11045": {
+                          "color": "#f36453",
+                          "text": "11 bots · 45 callers",
+                          "index": 607
+                        },
+                        "11046": {
+                          "color": "#f36453",
+                          "text": "11 bots · 46 callers",
+                          "index": 608
+                        },
+                        "11047": {
+                          "color": "#f36453",
+                          "text": "11 bots · 47 callers",
+                          "index": 609
+                        },
+                        "11048": {
+                          "color": "#f36453",
+                          "text": "11 bots · 48 callers",
+                          "index": 610
+                        },
+                        "11049": {
+                          "color": "#f36453",
+                          "text": "11 bots · 49 callers",
+                          "index": 611
+                        },
+                        "11050": {
+                          "color": "#f36453",
+                          "text": "11 bots · 50 callers",
+                          "index": 612
+                        },
+                        "12000": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 0 callers",
+                          "index": 613
+                        },
+                        "12001": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 1 caller",
+                          "index": 614
+                        },
+                        "12002": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 2 callers",
+                          "index": 615
+                        },
+                        "12003": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 3 callers",
+                          "index": 616
+                        },
+                        "12004": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 4 callers",
+                          "index": 617
+                        },
+                        "12005": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 5 callers",
+                          "index": 618
+                        },
+                        "12006": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 6 callers",
+                          "index": 619
+                        },
+                        "12007": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 7 callers",
+                          "index": 620
+                        },
+                        "12008": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 8 callers",
+                          "index": 621
+                        },
+                        "12009": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 9 callers",
+                          "index": 622
+                        },
+                        "12010": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 10 callers",
+                          "index": 623
+                        },
+                        "12011": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 11 callers",
+                          "index": 624
+                        },
+                        "12012": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 12 callers",
+                          "index": 625
+                        },
+                        "12013": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 13 callers",
+                          "index": 626
+                        },
+                        "12014": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 14 callers",
+                          "index": 627
+                        },
+                        "12015": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 15 callers",
+                          "index": 628
+                        },
+                        "12016": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 16 callers",
+                          "index": 629
+                        },
+                        "12017": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 17 callers",
+                          "index": 630
+                        },
+                        "12018": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 18 callers",
+                          "index": 631
+                        },
+                        "12019": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 19 callers",
+                          "index": 632
+                        },
+                        "12020": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 20 callers",
+                          "index": 633
+                        },
+                        "12021": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 21 callers",
+                          "index": 634
+                        },
+                        "12022": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 22 callers",
+                          "index": 635
+                        },
+                        "12023": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 23 callers",
+                          "index": 636
+                        },
+                        "12024": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 24 callers",
+                          "index": 637
+                        },
+                        "12025": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 25 callers",
+                          "index": 638
+                        },
+                        "12026": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 26 callers",
+                          "index": 639
+                        },
+                        "12027": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 27 callers",
+                          "index": 640
+                        },
+                        "12028": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 28 callers",
+                          "index": 641
+                        },
+                        "12029": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 29 callers",
+                          "index": 642
+                        },
+                        "12030": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 30 callers",
+                          "index": 643
+                        },
+                        "12031": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 31 callers",
+                          "index": 644
+                        },
+                        "12032": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 32 callers",
+                          "index": 645
+                        },
+                        "12033": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 33 callers",
+                          "index": 646
+                        },
+                        "12034": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 34 callers",
+                          "index": 647
+                        },
+                        "12035": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 35 callers",
+                          "index": 648
+                        },
+                        "12036": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 36 callers",
+                          "index": 649
+                        },
+                        "12037": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 37 callers",
+                          "index": 650
+                        },
+                        "12038": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 38 callers",
+                          "index": 651
+                        },
+                        "12039": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 39 callers",
+                          "index": 652
+                        },
+                        "12040": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 40 callers",
+                          "index": 653
+                        },
+                        "12041": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 41 callers",
+                          "index": 654
+                        },
+                        "12042": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 42 callers",
+                          "index": 655
+                        },
+                        "12043": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 43 callers",
+                          "index": 656
+                        },
+                        "12044": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 44 callers",
+                          "index": 657
+                        },
+                        "12045": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 45 callers",
+                          "index": 658
+                        },
+                        "12046": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 46 callers",
+                          "index": 659
+                        },
+                        "12047": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 47 callers",
+                          "index": 660
+                        },
+                        "12048": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 48 callers",
+                          "index": 661
+                        },
+                        "12049": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 49 callers",
+                          "index": 662
+                        },
+                        "12050": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 50 callers",
+                          "index": 663
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 51,
+                        "to": 999,
+                        "result": {
+                          "color": "#8e8e8e",
+                          "text": "0 bots · 50+ callers",
+                          "index": 664
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 1051,
+                        "to": 1999,
+                        "result": {
+                          "color": "#73bf69",
+                          "text": "1 bot · 50+ callers",
+                          "index": 665
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 2051,
+                        "to": 2999,
+                        "result": {
+                          "color": "#8cc55e",
+                          "text": "2 bots · 50+ callers",
+                          "index": 666
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 3051,
+                        "to": 3999,
+                        "result": {
+                          "color": "#a4ca52",
+                          "text": "3 bots · 50+ callers",
+                          "index": 667
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 4051,
+                        "to": 4999,
+                        "result": {
+                          "color": "#bdd047",
+                          "text": "4 bots · 50+ callers",
+                          "index": 668
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 5051,
+                        "to": 5999,
+                        "result": {
+                          "color": "#d5d63b",
+                          "text": "5 bots · 50+ callers",
+                          "index": 669
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 6051,
+                        "to": 6999,
+                        "result": {
+                          "color": "#eedb30",
+                          "text": "6 bots · 50+ callers",
+                          "index": 670
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 7051,
+                        "to": 7999,
+                        "result": {
+                          "color": "#f9d02f",
+                          "text": "7 bots · 50+ callers",
+                          "index": 671
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 8051,
+                        "to": 8999,
+                        "result": {
+                          "color": "#f8b538",
+                          "text": "8 bots · 50+ callers",
+                          "index": 672
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 9051,
+                        "to": 9999,
+                        "result": {
+                          "color": "#f69a41",
+                          "text": "9 bots · 50+ callers",
+                          "index": 673
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 10051,
+                        "to": 10999,
+                        "result": {
+                          "color": "#f57f4a",
+                          "text": "10 bots · 50+ callers",
+                          "index": 674
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 11051,
+                        "to": 11999,
+                        "result": {
+                          "color": "#f36453",
+                          "text": "11 bots · 50+ callers",
+                          "index": 675
+                        }
+                      }
+                    },
+                    {
+                      "type": "range",
+                      "options": {
+                        "from": 12051,
+                        "to": 12999,
+                        "result": {
+                          "color": "#f2495c",
+                          "text": "12 bots · 50+ callers",
+                          "index": 676
+                        }
+                      }
+                    }
+                  ],
+                  "unit": "none",
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  }
+                },
+                "overrides": []
+              },
+              "options": {
+                "alignValue": "center",
+                "mergeValues": true,
+                "rowHeight": 0.85,
+                "showValue": "always",
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": false
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.1.0-24779284961"
+          }
+        }
       }
     },
     "layout": {
@@ -7989,8 +11382,8 @@
                 "name": "panel-1"
               },
               "height": 5,
-              "width": 2,
-              "x": 6,
+              "width": 3,
+              "x": 3,
               "y": 0
             }
           },
@@ -8003,7 +11396,7 @@
               },
               "height": 5,
               "width": 4,
-              "x": 8,
+              "x": 6,
               "y": 0
             }
           },
@@ -8015,8 +11408,8 @@
                 "name": "panel-5"
               },
               "height": 5,
-              "width": 2,
-              "x": 12,
+              "width": 3,
+              "x": 10,
               "y": 0
             }
           },
@@ -8027,10 +11420,10 @@
                 "kind": "ElementReference",
                 "name": "panel-38"
               },
-              "height": 5,
-              "width": 3,
-              "x": 21,
-              "y": 0
+              "height": 8,
+              "width": 9,
+              "x": 15,
+              "y": 13
             }
           },
           {
@@ -8041,8 +11434,8 @@
                 "name": "panel-6"
               },
               "height": 5,
-              "width": 2,
-              "x": 14,
+              "width": 3,
+              "x": 13,
               "y": 0
             }
           },
@@ -8069,20 +11462,7 @@
               "height": 8,
               "width": 8,
               "x": 0,
-              "y": 37
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "panel-7"
-              },
-              "height": 8,
-              "width": 6,
-              "x": 6,
-              "y": 5
+              "y": 90
             }
           },
           {
@@ -8095,7 +11475,7 @@
               "height": 8,
               "width": 8,
               "x": 8,
-              "y": 37
+              "y": 90
             }
           },
           {
@@ -8108,7 +11488,7 @@
               "height": 8,
               "width": 8,
               "x": 16,
-              "y": 37
+              "y": 90
             }
           },
           {
@@ -8121,7 +11501,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 45
+              "y": 98
             }
           },
           {
@@ -8134,7 +11514,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 45
+              "y": 98
             }
           },
           {
@@ -8147,7 +11527,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 53
+              "y": 106
             }
           },
           {
@@ -8160,7 +11540,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 53
+              "y": 106
             }
           },
           {
@@ -8173,7 +11553,7 @@
               "height": 8,
               "width": 6,
               "x": 0,
-              "y": 61
+              "y": 114
             }
           },
           {
@@ -8186,7 +11566,7 @@
               "height": 8,
               "width": 6,
               "x": 6,
-              "y": 61
+              "y": 114
             }
           },
           {
@@ -8199,7 +11579,7 @@
               "height": 8,
               "width": 6,
               "x": 12,
-              "y": 61
+              "y": 114
             }
           },
           {
@@ -8225,7 +11605,7 @@
               "height": 8,
               "width": 6,
               "x": 12,
-              "y": 13
+              "y": 21
             }
           },
           {
@@ -8251,7 +11631,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 69
+              "y": 29
             }
           },
           {
@@ -8264,7 +11644,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 69
+              "y": 29
             }
           },
           {
@@ -8277,7 +11657,7 @@
               "height": 8,
               "width": 6,
               "x": 6,
-              "y": 13
+              "y": 21
             }
           },
           {
@@ -8290,19 +11670,6 @@
               "height": 4,
               "width": 6,
               "x": 0,
-              "y": 21
-            }
-          },
-          {
-            "kind": "GridLayoutItem",
-            "spec": {
-              "element": {
-                "kind": "ElementReference",
-                "name": "panel-23"
-              },
-              "height": 8,
-              "width": 18,
-              "x": 6,
               "y": 21
             }
           },
@@ -8329,7 +11696,7 @@
               "height": 8,
               "width": 6,
               "x": 18,
-              "y": 13
+              "y": 21
             }
           },
           {
@@ -8342,7 +11709,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 29
+              "y": 175
             }
           },
           {
@@ -8355,7 +11722,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 29
+              "y": 175
             }
           },
           {
@@ -8366,8 +11733,8 @@
                 "name": "panel-33"
               },
               "height": 5,
-              "width": 2,
-              "x": 16,
+              "width": 3,
+              "x": 0,
               "y": 0
             }
           },
@@ -8378,10 +11745,10 @@
                 "kind": "ElementReference",
                 "name": "panel-34"
               },
-              "height": 5,
-              "width": 3,
-              "x": 18,
-              "y": 0
+              "height": 8,
+              "width": 9,
+              "x": 6,
+              "y": 13
             }
           },
           {
@@ -8394,7 +11761,7 @@
               "height": 8,
               "width": 24,
               "x": 0,
-              "y": 77
+              "y": 47
             }
           },
           {
@@ -8407,7 +11774,7 @@
               "height": 8,
               "width": 24,
               "x": 0,
-              "y": 85
+              "y": 55
             }
           },
           {
@@ -8420,7 +11787,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 96
+              "y": 66
             }
           },
           {
@@ -8433,7 +11800,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 96
+              "y": 66
             }
           },
           {
@@ -8446,7 +11813,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 104
+              "y": 74
             }
           },
           {
@@ -8459,7 +11826,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 104
+              "y": 74
             }
           },
           {
@@ -8472,7 +11839,7 @@
               "height": 8,
               "width": 8,
               "x": 0,
-              "y": 120
+              "y": 122
             }
           },
           {
@@ -8485,7 +11852,7 @@
               "height": 8,
               "width": 8,
               "x": 8,
-              "y": 120
+              "y": 122
             }
           },
           {
@@ -8498,7 +11865,7 @@
               "height": 8,
               "width": 8,
               "x": 16,
-              "y": 120
+              "y": 122
             }
           },
           {
@@ -8511,7 +11878,7 @@
               "height": 8,
               "width": 6,
               "x": 12,
-              "y": 136
+              "y": 138
             }
           },
           {
@@ -8524,7 +11891,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 128
+              "y": 130
             }
           },
           {
@@ -8537,7 +11904,7 @@
               "height": 3,
               "width": 24,
               "x": 0,
-              "y": 173
+              "y": 183
             }
           },
           {
@@ -8550,7 +11917,7 @@
               "height": 8,
               "width": 6,
               "x": 0,
-              "y": 136
+              "y": 138
             }
           },
           {
@@ -8563,7 +11930,7 @@
               "height": 8,
               "width": 6,
               "x": 6,
-              "y": 136
+              "y": 138
             }
           },
           {
@@ -8576,7 +11943,7 @@
               "height": 9,
               "width": 24,
               "x": 0,
-              "y": 164
+              "y": 166
             }
           },
           {
@@ -8589,7 +11956,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 144
+              "y": 146
             }
           },
           {
@@ -8602,7 +11969,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 144
+              "y": 146
             }
           },
           {
@@ -8615,7 +11982,7 @@
               "height": 12,
               "width": 12,
               "x": 0,
-              "y": 152
+              "y": 154
             }
           },
           {
@@ -8628,7 +11995,7 @@
               "height": 12,
               "width": 12,
               "x": 12,
-              "y": 152
+              "y": 154
             }
           },
           {
@@ -8639,8 +12006,8 @@
                 "name": "panel-57"
               },
               "height": 5,
-              "width": 3,
-              "x": 0,
+              "width": 4,
+              "x": 16,
               "y": 0
             }
           },
@@ -8652,8 +12019,8 @@
                 "name": "panel-58"
               },
               "height": 5,
-              "width": 3,
-              "x": 3,
+              "width": 4,
+              "x": 20,
               "y": 0
             }
           },
@@ -8687,7 +12054,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 18,
-              "y": 61,
+              "y": 114,
               "width": 6,
               "height": 8,
               "element": {
@@ -8700,7 +12067,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 128,
+              "y": 130,
               "width": 12,
               "height": 8,
               "element": {
@@ -8713,7 +12080,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 18,
-              "y": 136,
+              "y": 138,
               "width": 6,
               "height": 8,
               "element": {
@@ -8726,7 +12093,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 0,
-              "y": 112,
+              "y": 82,
               "width": 12,
               "height": 8,
               "element": {
@@ -8739,7 +12106,7 @@
             "kind": "GridLayoutItem",
             "spec": {
               "x": 12,
-              "y": 112,
+              "y": 82,
               "width": 12,
               "height": 8,
               "element": {
@@ -8756,9 +12123,22 @@
                 "name": "panel-66"
               },
               "height": 8,
-              "width": 12,
+              "width": 6,
+              "x": 6,
+              "y": 5
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-67"
+              },
+              "height": 10,
+              "width": 24,
               "x": 0,
-              "y": 176
+              "y": 37
             }
           }
         ]

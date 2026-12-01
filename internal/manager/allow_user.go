@@ -15,6 +15,7 @@ import (
 	"github.com/sealbro/go-discord-caller/internal/store"
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/metric"
 )
 
 // AllowFilter decides per frame whose audio a session captures: the members
@@ -264,4 +265,20 @@ func (m *Service) PriorityModeForNextRaid(guildID snowflake.ID, on bool) {
 // the next raid falls back to the /setup default.
 func (m *Service) ForgetPriorityModeRequest(guildID snowflake.ID) {
 	m.pendingPriorityMode.Delete(guildID)
+}
+
+// observePriorityMode is an OTel observable callback that emits
+// gdc_session_priority_mode for every guild with a running raid.
+func (m *Service) observePriorityMode(_ context.Context, o metric.Observer) error {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	for guildID, st := range m.statuses {
+		if st.Session == nil {
+			continue
+		}
+		if f, ok := st.Session.AllowFilter.(*AllowFilter); ok && f != nil {
+			m.metrics.Session.ObservePriorityMode(o, guildID, f.PriorityMode())
+		}
+	}
+	return nil
 }

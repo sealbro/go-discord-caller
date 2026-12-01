@@ -7,6 +7,8 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
+	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
+	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 )
 
 const (
@@ -347,5 +349,60 @@ func TestPriorityMode_StatusFlagsACaptureRoleWithoutPrioritySpeaker(t *testing.T
 				t.Fatalf("CaptureRoleLacksPriority = %v, want %v", got, tt.want)
 			}
 		})
+	}
+}
+
+// priorityModeGauge collects gdc.session.priority_mode by guild ID.
+func priorityModeGauge(t *testing.T, reader *sdkmetric.ManualReader) map[string]int64 {
+	t.Helper()
+	var rm metricdata.ResourceMetrics
+	if err := reader.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("collect: %v", err)
+	}
+	got := map[string]int64{}
+	for _, sm := range rm.ScopeMetrics {
+		for _, md := range sm.Metrics {
+			if md.Name != "gdc.session.priority_mode" {
+				continue
+			}
+			for _, dp := range md.Data.(metricdata.Gauge[int64]).DataPoints {
+				g, _ := dp.Attributes.Value("guild_id")
+				got[g.AsString()] = dp.Value
+			}
+		}
+	}
+	return got
+}
+
+// The gauge follows the running raid, including a switch made from /status,
+// and disappears when the raid ends.
+func TestPriorityMode_GaugeFollowsTheRunningRaid(t *testing.T) {
+	f := withCallerRole(newCallerRoleFixture(t))
+	reader := withRecordedMetrics(t, f)
+	if err := f.m.metrics.Session.RegisterPriorityMode(f.m.observePriorityMode); err != nil {
+		t.Fatalf("register: %v", err)
+	}
+	guildKey := testGuildID.String()
+
+	if got := priorityModeGauge(t, reader); len(got) != 0 {
+		t.Fatalf("gauge before any raid = %v, want no series", got)
+	}
+	_, cancel, err := startHostRaid(t, f)
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	defer cancel()
+	if got, ok := priorityModeGauge(t, reader)[guildKey]; !ok || got != 0 {
+		t.Fatalf("raid without priority mode: gauge = %v (present %v), want 0", got, ok)
+	}
+	f.m.SetPriorityMode(testGuildID, true)
+	if got := priorityModeGauge(t, reader)[guildKey]; got != 1 {
+		t.Fatalf("after switching priority mode on: gauge = %v, want 1", got)
+	}
+	if err := f.m.StopVoiceRaid(context.Background(), testGuildID); err != nil {
+		t.Fatalf("stop: %v", err)
+	}
+	if got := priorityModeGauge(t, reader); len(got) != 0 {
+		t.Fatalf("gauge after the raid ended = %v, want no series", got)
 	}
 }

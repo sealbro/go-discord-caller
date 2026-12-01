@@ -12,6 +12,7 @@ import (
 
 // SessionMetrics tracks voice raid session lifecycle and fanout health.
 type SessionMetrics struct {
+	meter            metric.Meter // retained for RegisterPriorityMode
 	starts           metric.Int64Counter
 	stops            metric.Int64Counter
 	speakers         metric.Int64Gauge
@@ -19,6 +20,7 @@ type SessionMetrics struct {
 	dropped          metric.Int64Counter
 	routeTransitions metric.Int64Counter
 	priorityCheck    metric.Int64Counter
+	priorityMode     metric.Int64ObservableGauge
 	botJoin          metric.Float64Histogram
 	botRejoin        metric.Float64Histogram
 
@@ -26,6 +28,12 @@ type SessionMetrics struct {
 }
 
 func (s *SessionMetrics) init(meter metric.Meter) (err error) {
+	s.meter = meter
+	if s.priorityMode, err = meter.Int64ObservableGauge("gdc.session.priority_mode",
+		metric.WithDescription("1 while a guild's running raid is in priority mode, 0 while it runs without; absent when no raid runs. Labels: guild_id."),
+	); err != nil {
+		return
+	}
 	if s.starts, err = meter.Int64Counter("gdc.voice.session.start.total",
 		metric.WithDescription("Voice raid starts"),
 	); err != nil {
@@ -210,4 +218,21 @@ func (s *SessionMetrics) SpeakerFrameDropper(guildID snowflake.ID, path DropPath
 		attribute.String("bot_id", botID.String()),
 	)}
 	return func() { s.dropped.Add(context.Background(), 1, opts...) }
+}
+
+// RegisterPriorityMode registers cb as the observable callback for the
+// priority-mode gauge.
+func (s *SessionMetrics) RegisterPriorityMode(cb metric.Callback) error {
+	_, err := s.meter.RegisterCallback(cb, s.priorityMode)
+	return err
+}
+
+// ObservePriorityMode emits whether guildID's running raid is in priority mode
+// via o. Call inside the callback registered with RegisterPriorityMode.
+func (s *SessionMetrics) ObservePriorityMode(o metric.Observer, guildID snowflake.ID, on bool) {
+	var v int64
+	if on {
+		v = 1
+	}
+	o.ObserveInt64(s.priorityMode, v, metric.WithAttributes(attribute.String("guild_id", guildID.String())))
 }

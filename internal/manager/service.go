@@ -228,6 +228,9 @@ func (m *Service) StartMetrics() {
 	if err := m.metrics.Bot.RegisterVoiceCallers(m.observeVoiceCallers); err != nil {
 		slog.Error("manager: failed to register voice_callers metric callback", slog.Any("err", err))
 	}
+	if err := m.metrics.Session.RegisterPriorityMode(m.observePriorityMode); err != nil {
+		slog.Error("manager: failed to register priority_mode metric callback", slog.Any("err", err))
+	}
 }
 
 // observeGuilds is an OTel observable callback that emits gdc_discord_guild for

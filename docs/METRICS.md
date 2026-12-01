@@ -94,6 +94,7 @@ the opus pipeline via `FrameDropper`.
 | `gdc.opus.source.frames.lost.total` | Counter       | `gdc_opus_source_frames_lost_total` | `guild_id` | Frames fed through the voice receiver that evicted an older frame from at least one mixer input, counted once per frame; relay-fed inputs are not included. `path="mixer"` above counts each destination's eviction separately, so with several destination channels it overstates how much speech was lost; use this one for that. |
 | `gdc.session.route_transitions.total` | Counter     | `gdc_session_route_transitions_total` | `guild_id`, `from`, `to` | Auto-router source-mode transitions. `from`/`to`: `off` / `copy` / `mix`. |
 | `gdc.session.priority_check.total` | Counter     | `gdc_session_priority_check_total` | `guild_id`, `role_priority_speaker`, `priority_mode` | One per raid setup with a capture role: whether that role has the Priority Speaker permission (`yes` / `no` / `unknown` when not cached) and whether priority mode is on. |
+| `gdc.session.priority_mode` | ObservableGauge | `gdc_session_priority_mode` | `guild_id` | `1` while the guild's running raid is in priority mode, `0` while it runs without; absent when no raid runs. Read from the raid at each collection, so a `/status` switch shows within one scrape. |
 
 ---
 

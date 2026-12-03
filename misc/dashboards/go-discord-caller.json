@@ -101,7 +101,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})) or vector(0)",
+                        "expr": "sum(max by (guild_id) (sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}))) or vector(0)",
                         "instant": true,
                         "legendFormat": "Active",
                         "range": false
@@ -119,7 +119,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "count(count by (guild_id, origin_prometheus) (gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})) or vector(0)",
+                        "expr": "count(count by (guild_id) (gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})) or vector(0)",
                         "instant": true,
                         "legendFormat": "Guilds",
                         "range": false
@@ -1345,7 +1345,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(max_over_time(gdc_session_speakers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval]) * on(guild_id, origin_prometheus) group_left(mode) max by (guild_id, origin_prometheus, mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} == 1)) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)",
+                        "expr": "(max by (guild_id) (max_over_time(gdc_session_speakers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * on(guild_id) group_left(mode) max by (guild_id, mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} == 1)) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)",
                         "instant": false,
                         "legendFormat": "{{guild_name}} · {{mode}}",
                         "range": true
@@ -1648,7 +1648,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "increase(gdc_fanout_frames_dropped_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__interval]) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)",
+                        "expr": "sum without (origin_prometheus, otel_scope_name, job) (increase(gdc_fanout_frames_dropped_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__interval])) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)",
                         "instant": false,
                         "legendFormat": "{{path}} – {{guild_name}}",
                         "range": true
@@ -2118,7 +2118,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"} > 0) * on(bot_id) group_left(bot_name) clamp_max(topk by (bot_id) (1, timestamp(gdc_discord_bot{origin_prometheus=~\"$origin_prometheus\"})), 1)",
+                        "expr": "max by (bot_id) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"} > 0) * on(bot_id) group_left(bot_name) clamp_max(topk by (bot_id) (1, timestamp(gdc_discord_bot{origin_prometheus=~\"$origin_prometheus\"})), 1)",
                         "instant": false,
                         "legendFormat": "{{bot_name}}",
                         "range": true
@@ -3042,7 +3042,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}",
+                        "expr": "max by (guild_id, guild_name, origin_prometheus) (gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} and on(guild_id, origin_prometheus) topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3061,7 +3061,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "gdc_session_speakers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}",
+                        "expr": "max by (guild_id) (gdc_session_speakers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "🤖 Bots in Raid",
@@ -3080,7 +3080,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "label_replace(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1) * on(guild_id, origin_prometheus) group_left(session_mode_src) label_replace(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} == 1, \"session_mode_src\", \"$1\", \"mode\", \"(.*)\"), \"session_label\", \"Active ($1)\", \"session_mode_src\", \"(.*)\")",
+                        "expr": "max by (guild_id, session_label) (label_replace(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1) * on(guild_id, origin_prometheus) group_left(session_mode_src) label_replace(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} == 1, \"session_mode_src\", \"$1\", \"mode\", \"(.*)\"), \"session_label\", \"Active ($1)\", \"session_mode_src\", \"(.*)\"))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "Active Session",
@@ -3099,7 +3099,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})",
+                        "expr": "max by (guild_id) (sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "👤 Callers",
@@ -3588,7 +3588,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(sum by (guild_id, origin_prometheus) (increase(gdc_voice_session_start_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[7d])) and on(guild_id, origin_prometheus) topk(10, sum by (guild_id, origin_prometheus) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m])))) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)",
+                        "expr": "(sum by (guild_id) (increase(gdc_voice_session_start_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[7d])) and on(guild_id) topk(10, sum by (guild_id) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m])))) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3607,7 +3607,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(round((sum by (guild_id, origin_prometheus) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m])) * 60 and on(guild_id, origin_prometheus) topk(10, sum by (guild_id, origin_prometheus) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m]))) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)) / 3600) * 3600 and (sum by (guild_id, origin_prometheus) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m])) * 60 and on(guild_id, origin_prometheus) topk(10, sum by (guild_id, origin_prometheus) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m]))) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)) >= 3600) or round((sum by (guild_id, origin_prometheus) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m])) * 60 and on(guild_id, origin_prometheus) topk(10, sum by (guild_id, origin_prometheus) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m]))) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)) / 60) * 60",
+                        "expr": "(round((sum by (guild_id) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m])) * 60 and on(guild_id) topk(10, sum by (guild_id) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m]))) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)) / 3600) * 3600 and (sum by (guild_id) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m])) * 60 and on(guild_id) topk(10, sum by (guild_id) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m]))) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)) >= 3600) or round((sum by (guild_id) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m])) * 60 and on(guild_id) topk(10, sum by (guild_id) (sum_over_time(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1)[7d:1m]))) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)) / 60) * 60",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "__auto",
@@ -3792,7 +3792,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max_over_time((sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}))[1h:1m]) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)",
+                        "expr": "max_over_time((max by (guild_id) (sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})))[1h:1m]) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})), 1)",
                         "instant": false,
                         "legendFormat": "{{guild_name}}",
                         "range": true,
@@ -4020,7 +4020,7 @@
                       "spec": {
                         "expr": "gdc_process_memory_usage_bytes{origin_prometheus=~\"$origin_prometheus\"}",
                         "instant": false,
-                        "legendFormat": "RSS",
+                        "legendFormat": "RSS · {{origin_prometheus}}",
                         "range": true
                       },
                       "version": "v0"
@@ -4036,9 +4036,9 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(go_memory_used_bytes{origin_prometheus=~\"$origin_prometheus\"})",
+                        "expr": "sum by (origin_prometheus) (go_memory_used_bytes{origin_prometheus=~\"$origin_prometheus\"})",
                         "instant": false,
-                        "legendFormat": "Go memory used",
+                        "legendFormat": "Go memory used · {{origin_prometheus}}",
                         "range": true
                       },
                       "version": "v0"
@@ -4056,7 +4056,7 @@
                       "spec": {
                         "expr": "go_memory_gc_goal_bytes{origin_prometheus=~\"$origin_prometheus\"}",
                         "instant": false,
-                        "legendFormat": "GC goal",
+                        "legendFormat": "GC goal · {{origin_prometheus}}",
                         "range": true
                       },
                       "version": "v0"
@@ -4074,7 +4074,7 @@
                       "spec": {
                         "expr": "go_memory_limit_bytes{origin_prometheus=~\"$origin_prometheus\"}",
                         "instant": false,
-                        "legendFormat": "Go memory limit",
+                        "legendFormat": "Go memory limit · {{origin_prometheus}}",
                         "range": true
                       },
                       "version": "v0"
@@ -4189,7 +4189,7 @@
                       "spec": {
                         "expr": "rate(gdc_process_cpu_time_seconds_total{origin_prometheus=~\"$origin_prometheus\"}[$__rate_interval])",
                         "instant": false,
-                        "legendFormat": "CPU",
+                        "legendFormat": "CPU · {{origin_prometheus}}",
                         "range": true
                       },
                       "version": "v0"
@@ -4304,7 +4304,7 @@
                       "spec": {
                         "expr": "go_goroutine_count{origin_prometheus=~\"$origin_prometheus\"}",
                         "instant": false,
-                        "legendFormat": "Goroutines",
+                        "legendFormat": "Goroutines · {{origin_prometheus}}",
                         "range": true
                       },
                       "version": "v0"
@@ -4419,7 +4419,7 @@
                       "spec": {
                         "expr": "rate(go_memory_allocated_bytes_total{origin_prometheus=~\"$origin_prometheus\"}[$__rate_interval])",
                         "instant": false,
-                        "legendFormat": "Allocated",
+                        "legendFormat": "Allocated · {{origin_prometheus}}",
                         "range": true
                       },
                       "version": "v0"
@@ -6434,7 +6434,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max(count_over_time(((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1))[14d:5m])) / (14*24*12)",
+                        "expr": "count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[14d:5m]) / (14*24*12)",
                         "instant": true,
                         "legendFormat": "availability",
                         "range": false
@@ -6521,7 +6521,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "1 - (1 - max(count_over_time(((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1))[14d:5m])) / (14*24*12)) / 0.01",
+                        "expr": "1 - (1 - count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[14d:5m]) / (14*24*12)) / 0.01",
                         "instant": true,
                         "legendFormat": "budget left",
                         "range": false
@@ -6608,7 +6608,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max(count_over_time(((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1))[1h:5m])) / 12",
+                        "expr": "count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[1h:5m]) / 12",
                         "instant": false,
                         "legendFormat": "1h",
                         "range": true
@@ -6626,7 +6626,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max(count_over_time(((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1))[6h:5m])) / 72",
+                        "expr": "count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[6h:5m]) / 72",
                         "instant": false,
                         "legendFormat": "6h",
                         "range": true
@@ -6644,7 +6644,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max(count_over_time(((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1))[24h:5m])) / 288",
+                        "expr": "count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[24h:5m]) / 288",
                         "instant": false,
                         "legendFormat": "24h",
                         "range": true
@@ -6766,7 +6766,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(1 - max(count_over_time(((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1))[1h:5m])) / 12) / 0.01",
+                        "expr": "(1 - count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[1h:5m]) / 12) / 0.01",
                         "instant": false,
                         "legendFormat": "1h burn",
                         "range": true
@@ -6784,7 +6784,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(1 - max(count_over_time(((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1))[6h:5m])) / 72) / 0.01",
+                        "expr": "(1 - count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[6h:5m]) / 72) / 0.01",
                         "instant": false,
                         "legendFormat": "6h burn",
                         "range": true
@@ -7784,7 +7784,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(((1000 * (max by (guild_id, origin_prometheus) (max_over_time(gdc_session_speakers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) or on(guild_id, origin_prometheus) (max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * 0)) + on(guild_id, origin_prometheus) (sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}) or on(guild_id, origin_prometheus) (max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * 0))) * on(guild_id, origin_prometheus) group_right() ((max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)) * on(guild_id, origin_prometheus) group_left(raids) count_values by (guild_id, origin_prometheus) (\"raids\", clamp_min(round(sum by (guild_id, origin_prometheus) (increase(gdc_voice_session_start_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end()))), 1)))) + ((max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * on(guild_id, origin_prometheus) group_left(guild_name) clamp_max(topk by (guild_id, origin_prometheus) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)) * on(guild_id, origin_prometheus) group_left(raids) count_values by (guild_id, origin_prometheus) (\"raids\", clamp_min(round(sum by (guild_id, origin_prometheus) (increase(gdc_voice_session_start_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end()))), 1))) - 1) and on(guild_id, origin_prometheus) (max by (guild_id, origin_prometheus) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end())) > 0)",
+                        "expr": "(((1000 * (max by (guild_id) (max_over_time(gdc_session_speakers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) or on(guild_id) (max by (guild_id) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * 0)) + on(guild_id) (max by (guild_id) (sum by (guild_id, origin_prometheus) (gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})) or on(guild_id) (max by (guild_id) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * 0))) * on(guild_id) group_right() ((max by (guild_id) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)) * on(guild_id) group_left(raids) count_values by (guild_id) (\"raids\", clamp_min(round(sum by (guild_id) (increase(gdc_voice_session_start_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end()))), 1)))) + ((max by (guild_id) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) * on(guild_id) group_left(guild_name) clamp_max(topk by (guild_id) (1, timestamp(gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\"})), 1)) * on(guild_id) group_left(raids) count_values by (guild_id) (\"raids\", clamp_min(round(sum by (guild_id) (increase(gdc_voice_session_start_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end()))), 1))) - 1) and on(guild_id) (max by (guild_id) (max_over_time(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range] @ end())) > 0)",
                         "instant": false,
                         "legendFormat": "{{guild_name}} · raids: {{raids}}",
                         "range": true

@@ -16,19 +16,18 @@ import (
 	"go.opentelemetry.io/otel/metric/noop"
 )
 
-// Two /start commands can be in flight at once: handleStartVoiceRaid checks
-// HasActiveSession and then does the work in a goroutine, and the gap between
-// the two is the whole speaker-join sequence.
-//
-// commitSession re-checks under the lock, so only one raid is committed — but
-// the loser then cleans up, and every resource it cleans up is shared per
-// guild, not per session: the owner bot's voice conn, the speaker bots' voice
-// conns, and the guild's entry in the ally session registry (the relay code is
-// persistent per guild, so both raids create an ally session under the same
-// code). The loser's cleanup therefore disconnects the winner's bots and
-// unregisters its relay code, leaving a raid that reports itself active with
-// nobody in voice and a code no guest can join.
-func TestConcurrentStartVoiceRaid_LoserCleanupMustNotTearDownWinner(t *testing.T) {
+// concurrentStartFixture is a guild with one speaker in which two raid starts
+// are both held at the owner's voice join, past setupSpeakers, so that both
+// are in flight before either commits.
+type concurrentStartFixture struct {
+	m           *Service
+	ownerConn   *fakeVoiceConn
+	speakerConn *fakeVoiceConn
+	gate        *meetingPoint
+}
+
+func newConcurrentStartFixture(t *testing.T) *concurrentStartFixture {
+	t.Helper()
 	const (
 		ownerChannelID   = snowflake.ID(900)
 		speakerID        = snowflake.ID(500)
@@ -75,9 +74,12 @@ func TestConcurrentStartVoiceRaid_LoserCleanupMustNotTearDownWinner(t *testing.T
 	}
 	empty := map[snowflake.ID]guild.AutoRouter{}
 	m.activeRouters.Store(&empty)
+	return &concurrentStartFixture{m: m, ownerConn: ownerConn, speakerConn: speakerConn, gate: gate}
+}
 
-	codes := make([]ally.Code, 2)
-	errs := make([]error, 2)
+// startTwice runs two overlapping starts, the i-th with opts[i], and returns
+// each one's error.
+func (f *concurrentStartFixture) startTwice(opts [2][]StartOption) (codes [2]ally.Code, errs [2]error) {
 	var wg sync.WaitGroup
 	wg.Add(2)
 	for i := range 2 {
@@ -85,11 +87,30 @@ func TestConcurrentStartVoiceRaid_LoserCleanupMustNotTearDownWinner(t *testing.T
 			defer wg.Done()
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
-			codes[i], errs[i] = m.StartVoiceRaid(ctx, testGuildID, cancel, guild.RaidModeOneCaller)
-			gate.gaveUp()
+			codes[i], errs[i] = f.m.StartVoiceRaid(ctx, testGuildID, cancel, guild.RaidModeOneCaller, opts[i]...)
+			f.gate.gaveUp()
 		}()
 	}
 	wg.Wait()
+	return codes, errs
+}
+
+// Two /start commands can be in flight at once: handleStartVoiceRaid checks
+// HasActiveSession and then does the work in a goroutine, and the gap between
+// the two is the whole speaker-join sequence.
+//
+// commitSession re-checks under the lock, so only one raid is committed — but
+// the loser then cleans up, and every resource it cleans up is shared per
+// guild, not per session: the owner bot's voice conn, the speaker bots' voice
+// conns, and the guild's entry in the ally session registry (the relay code is
+// persistent per guild, so both raids create an ally session under the same
+// code). The loser's cleanup therefore disconnects the winner's bots and
+// unregisters its relay code, leaving a raid that reports itself active with
+// nobody in voice and a code no guest can join.
+func TestConcurrentStartVoiceRaid_LoserCleanupMustNotTearDownWinner(t *testing.T) {
+	f := newConcurrentStartFixture(t)
+	m, ownerConn, speakerConn := f.m, f.ownerConn, f.speakerConn
+	codes, errs := f.startTwice([2][]StartOption{})
 
 	winners := 0
 	var winningCode ally.Code

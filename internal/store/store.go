@@ -63,6 +63,12 @@ type Store interface {
 	// guildID. Speakers are enabled unless explicitly disabled.
 	IsSpeakerEnabled(guildID, userID snowflake.ID) bool
 
+	// SetPriorityModeDefault records whether raids in guildID start in
+	// priority mode when /start does not say.
+	SetPriorityModeDefault(guildID snowflake.ID, on bool)
+	// PriorityModeDefault reports guildID's default; off unless set.
+	PriorityModeDefault(guildID snowflake.ID) bool
+
 	// Close flushes any pending writes and releases resources.
 	Close()
 }
@@ -92,11 +98,12 @@ func uniqueAllyCode(existing map[snowflake.ID]string) string {
 // InMemoryStore is a thread-safe in-memory implementation of Store.
 type InMemoryStore struct {
 	mu         sync.RWMutex
-	channels   map[botKey]snowflake.ID  // (userID, guildID) -> channelID
-	roles      map[roleKey]snowflake.ID // (guildID, roleType) -> roleID
-	relayCodes map[snowflake.ID]string  // guildID -> relay code
-	locales    map[snowflake.ID]string  // guildID -> pinned bot locale
-	disabled   map[botKey]struct{}      // speakers excluded from raids
+	channels   map[botKey]snowflake.ID   // (userID, guildID) -> channelID
+	roles      map[roleKey]snowflake.ID  // (guildID, roleType) -> roleID
+	relayCodes map[snowflake.ID]string   // guildID -> relay code
+	locales    map[snowflake.ID]string   // guildID -> pinned bot locale
+	disabled   map[botKey]struct{}       // speakers excluded from raids
+	priority   map[snowflake.ID]struct{} // guilds whose raids start in priority mode
 }
 
 func NewInMemoryStore() *InMemoryStore {
@@ -106,6 +113,7 @@ func NewInMemoryStore() *InMemoryStore {
 		relayCodes: make(map[snowflake.ID]string),
 		locales:    make(map[snowflake.ID]string),
 		disabled:   make(map[botKey]struct{}),
+		priority:   make(map[snowflake.ID]struct{}),
 	}
 }
 
@@ -215,3 +223,20 @@ func (s *InMemoryStore) IsSpeakerEnabled(guildID, userID snowflake.ID) bool {
 }
 
 func (s *InMemoryStore) Close() {}
+
+func (s *InMemoryStore) SetPriorityModeDefault(guildID snowflake.ID, on bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if on {
+		s.priority[guildID] = struct{}{}
+	} else {
+		delete(s.priority, guildID)
+	}
+}
+
+func (s *InMemoryStore) PriorityModeDefault(guildID snowflake.ID) bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	_, on := s.priority[guildID]
+	return on
+}

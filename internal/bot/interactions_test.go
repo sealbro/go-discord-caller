@@ -1022,6 +1022,7 @@ func TestSetupComponentsRequireAdministrator(t *testing.T) {
 		"toggle speaker":     componentPayload("%s", fmt.Sprintf("/speakers/toggle/%s/0", speakerA), componentBtn, ""),
 		"add speaker":        componentPayload("%s", "/speakers/add", componentBtn, ""),
 		"reset ally code":    componentPayload("%s", "/setup/reset-ally-code", componentBtn, ""),
+		"priority default":   componentPayload("%s", "/setup/priority-default", componentBtn, ""),
 		"bind caller role":   componentPayload("%s", "/setup/bind-role", componentRole, roleSelectData(selectedRole)),
 		"bind manager role":  componentPayload("%s", "/setup/bind-manager-role", componentRole, roleSelectData(selectedRole)),
 		"bind locale":        componentPayload("%s", "/setup/locale", componentText, `"values":["de"]`),

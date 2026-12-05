@@ -12,12 +12,15 @@ import (
 
 // SessionMetrics tracks voice raid session lifecycle and fanout health.
 type SessionMetrics struct {
+	meter            metric.Meter // retained for RegisterPriorityMode
 	starts           metric.Int64Counter
 	stops            metric.Int64Counter
 	speakers         metric.Int64Gauge
 	mode             metric.Int64Gauge
 	dropped          metric.Int64Counter
 	routeTransitions metric.Int64Counter
+	priorityCheck    metric.Int64Counter
+	priorityMode     metric.Int64ObservableGauge
 	botJoin          metric.Float64Histogram
 	botRejoin        metric.Float64Histogram
 
@@ -25,6 +28,12 @@ type SessionMetrics struct {
 }
 
 func (s *SessionMetrics) init(meter metric.Meter) (err error) {
+	s.meter = meter
+	if s.priorityMode, err = meter.Int64ObservableGauge("gdc.session.priority_mode",
+		metric.WithDescription("1 while a guild's running raid is in priority mode, 0 while it runs without; absent when no raid runs. Labels: guild_id."),
+	); err != nil {
+		return
+	}
 	if s.starts, err = meter.Int64Counter("gdc.voice.session.start.total",
 		metric.WithDescription("Voice raid starts"),
 	); err != nil {
@@ -52,6 +61,11 @@ func (s *SessionMetrics) init(meter metric.Meter) (err error) {
 	}
 	if s.routeTransitions, err = meter.Int64Counter("gdc.session.route_transitions.total",
 		metric.WithDescription("Auto-router source-mode transitions (off/copy/mix). Labels include the from/to mode names."),
+	); err != nil {
+		return
+	}
+	if s.priorityCheck, err = meter.Int64Counter("gdc.session.priority_check.total",
+		metric.WithDescription("Raid setups, labelled by whether the capture role has the Priority Speaker permission and whether priority mode is on."),
 	); err != nil {
 		return
 	}
@@ -148,6 +162,25 @@ func (s *SessionMetrics) RouteTransition(_ context.Context, guildID snowflake.ID
 	))
 }
 
+// Whether the capture role holds the Priority Speaker permission, as seen when
+// a raid is set up.
+const (
+	RolePriorityYes     = "yes"
+	RolePriorityNo      = "no"
+	RolePriorityUnknown = "unknown" // the role is not in the cache
+)
+
+// CapturePriorityChecked records, once per raid setup, whether guildID's
+// capture role has the Priority Speaker permission (one of the RolePriority*
+// values) and whether priority mode is on.
+func (s *SessionMetrics) CapturePriorityChecked(ctx context.Context, guildID snowflake.ID, rolePriority string, priorityMode bool) {
+	s.priorityCheck.Add(ctx, 1, metric.WithAttributes(
+		attribute.String("guild_id", guildID.String()),
+		attribute.String("role_priority_speaker", rolePriority),
+		attribute.Bool("priority_mode", priorityMode),
+	))
+}
+
 // DropPath identifies the pipeline stage where an Opus frame was dropped.
 type DropPath string
 
@@ -185,4 +218,21 @@ func (s *SessionMetrics) SpeakerFrameDropper(guildID snowflake.ID, path DropPath
 		attribute.String("bot_id", botID.String()),
 	)}
 	return func() { s.dropped.Add(context.Background(), 1, opts...) }
+}
+
+// RegisterPriorityMode registers cb as the observable callback for the
+// priority-mode gauge.
+func (s *SessionMetrics) RegisterPriorityMode(cb metric.Callback) error {
+	_, err := s.meter.RegisterCallback(cb, s.priorityMode)
+	return err
+}
+
+// ObservePriorityMode emits whether guildID's running raid is in priority mode
+// via o. Call inside the callback registered with RegisterPriorityMode.
+func (s *SessionMetrics) ObservePriorityMode(o metric.Observer, guildID snowflake.ID, on bool) {
+	var v int64
+	if on {
+		v = 1
+	}
+	o.ObserveInt64(s.priorityMode, v, metric.WithAttributes(attribute.String("guild_id", guildID.String())))
 }

@@ -53,6 +53,21 @@ func AssertFramesStop(t testing.TB, l *test.Listener, userID snowflake.ID, withi
 	}
 }
 
+// AssertFramesHeldBack checks that frames from userID are being held back: after
+// a second for frames already in flight, at most 15 arrive over the next 3 s,
+// where an open path delivers about 150. Real time, not fake: this runs
+// against the real voice server, whose delivery is uneven.
+func AssertFramesHeldBack(t testing.TB, l *test.Listener, userID snowflake.ID, why string) {
+	t.Helper()
+	const settle, window, maxInWindow = time.Second, 3 * time.Second, 15
+	time.Sleep(settle)
+	before := l.Receiver.FramesReceived(userID)
+	time.Sleep(window)
+	if got := l.Receiver.FramesReceived(userID) - before; got > maxInWindow {
+		t.Fatalf("%s: %d frames from %s arrived in %v, want <= %d", why, got, userID, window, maxInWindow)
+	}
+}
+
 // AssertFramesIncreasedBy captures the current frame count as a baseline and
 // polls until delta additional frames arrive within the deadline, or calls t.Fatal.
 // Use this after an interruption (reconnect, restart) to verify delivery resumed.

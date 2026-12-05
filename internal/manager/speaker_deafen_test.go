@@ -565,7 +565,7 @@ func TestDeafControllerFollowsCallerPresence(t *testing.T) {
 		channel := roleTestChannels[testGuildID][1]
 		view := openView(t, f.m, testGuildID)
 		rec := &deafRecorder{}
-		c := newDeafController(f.m, testGuildID, f.m.buildAllowUserFilter(testGuildID, view))
+		c := newDeafController(f.m, testGuildID, f.m.buildAllowUserFilter(testGuildID, view, StartOptions{}))
 		c.setDeaf = rec.set
 		c.Register(roleTestSpeakerID, true)
 		c.Watch(map[snowflake.ID]snowflake.ID{roleTestSpeakerID: channel})

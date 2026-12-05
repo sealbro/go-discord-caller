@@ -568,6 +568,64 @@ flowchart TD
 
 ---
 
+## Priority mode — callers heard only while holding the key
+
+In priority mode a caller is relayed only while holding Discord's **Push to
+Talk (Priority)** key. It works in every raid mode. The capture role decides who
+may call; the key decides when.
+
+| Where | Sets | Lasts |
+|---|---|---|
+| `/setup` button "Priority mode by default" | the server's default, saved; off unless set | until changed |
+| `/start priority:true` / `false` | this raid, instead of the default | the raid |
+| `/status` button (managers, during a raid) | switches the running raid | the raid; the default is not changed |
+
+> **⚠️ Callers must use Push to Talk.** Priority mode follows Discord's Push to
+> Talk (Priority) key, not the microphone. With the Discord Input Mode set to
+> **Voice Activity**, the priority bit is sent only when the priority key is
+> pressed *before* the caller starts speaking: speak first and press the key
+> mid-sentence, or speak without pressing it, and **nothing is relayed**. Set the
+> Input Mode to **Push to Talk** and bind the Push to Talk (Priority) key in
+> Discord's Voice & Video settings. Mobile apps have no priority key, so callers
+> on a phone are never relayed while priority mode is on.
+>
+> Give the capture role Discord's **Priority Speaker** permission (Server
+> Settings → Roles). When it lacks it, the `/start` reply and `/status` name the
+> role and say so.
+
+```mermaid
+sequenceDiagram
+    participant C as Caller (desktop client)
+    participant GW as Voice gateway
+    participant H as Speaking hook (each capturing bot)
+    participant F as Capture filter
+    participant R as Fanout / router
+    Note over C: Input Mode: Push to Talk
+    C->>GW: priority key down
+    GW->>H: SPEAKING flags 5 (priority on)
+    H->>F: held = true
+    C-->>F: Opus frames (UDP)
+    F->>R: caller role and key held: relay
+    C->>GW: priority key up
+    GW->>H: SPEAKING flags 1 (priority off)
+    H->>F: held = false
+    C-->>F: Opus frames (UDP)
+    F--xF: dropped
+    Note over F: leaving or moving voice also clears held
+```
+
+- **The key, not the mic.** Discord sends a speaking message with the priority
+  bit when the key goes down and without it when it comes up. Every bot that
+  captures callers watches its own voice gateway for these, so callers in
+  speaker channels (Many Callers, One↔Many) are covered as well as the owner's
+  channel, and a bot that rejoins keeps watching.
+- **A frame costs nothing extra.** The check is one map lookup next to the
+  caller-role check; the speaking messages arrive once per press, not per
+  frame.
+- **Per raid.** The mode lives with the raid and ends with it; the next
+  `/start` without the option goes back to the server default. A guest guild
+  uses its own.
+
 ## Mix-minus rule
 
 Each channel `Mixer[X]` receives `Feed` calls from **every source except sources originating in channel X**.

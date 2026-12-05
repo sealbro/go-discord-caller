@@ -3,6 +3,7 @@ package store
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"testing/synctest"
@@ -462,5 +463,35 @@ func TestSyncDir(t *testing.T) {
 	}
 	if err := syncDir(filepath.Join(t.TempDir(), "missing")); err == nil {
 		t.Error("syncDir on a missing directory must fail")
+	}
+}
+
+func TestYAMLStore_PriorityModeDefault(t *testing.T) {
+	s := newTestStore(t)
+
+	if s.PriorityModeDefault(guild1) {
+		t.Fatal("priority mode default is on for a guild that never set it")
+	}
+	s.SetPriorityModeDefault(guild1, true)
+	if !s.PriorityModeDefault(guild1) || s.PriorityModeDefault(guild2) {
+		t.Fatal("priority mode default not set for guild1 only")
+	}
+
+	s2 := reopen(t, s)
+	if !s2.PriorityModeDefault(guild1) {
+		t.Fatal("priority mode default not persisted")
+	}
+
+	s2.SetPriorityModeDefault(guild1, false)
+	s3 := reopen(t, s2)
+	if s3.PriorityModeDefault(guild1) {
+		t.Fatal("priority mode default still on after being switched off")
+	}
+	data, err := os.ReadFile(s3.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "priority_mode") {
+		t.Errorf("an off default is written to the file; absent must mean off:\n%s", data)
 	}
 }

@@ -41,7 +41,7 @@ func leaveWithoutCancel(ctx context.Context, gv pool.GuildVoice, guildID snowfla
 //
 // Returns the effective RaidMode (which may differ from the requested mode).
 // The session ends automatically when the host ends or ctx is cancelled.
-func (m *Service) JoinSession(ctx context.Context, guestGuildID snowflake.ID, cancelFunc context.CancelFunc, guestMode guild.RaidMode, code ally.Code) (effectiveMode guild.RaidMode, err error) {
+func (m *Service) JoinSession(ctx context.Context, guestGuildID snowflake.ID, cancelFunc context.CancelFunc, guestMode guild.RaidMode, code ally.Code, opts ...StartOption) (effectiveMode guild.RaidMode, err error) {
 	raidStart := time.Now()
 	if !m.starting.tryBegin(guestGuildID, cancelFunc) {
 		return guestMode, ErrSessionExists
@@ -86,7 +86,7 @@ func (m *Service) JoinSession(ctx context.Context, guestGuildID snowflake.ID, ca
 		return guestMode, err
 	}
 	undo.view = func() { m.closeGuildView(guestGuildID, view) }
-	allowUser := m.buildAllowUserFilter(guestGuildID, view)
+	allowUser := m.buildAllowUserFilter(guestGuildID, view, ApplyStartOptions(opts))
 	guestGm := m.metrics.ForGuild(ctx, guestGuildID)
 	undo.reconnect = func() { m.clearReconnectState(guestGuildID) }
 	setup, err := m.setupSpeakers(setupCtx, guestGuildID, guestMode, allowUser, guestGm, raidStart)
@@ -315,7 +315,7 @@ func (m *Service) stopSession(ctx context.Context, guildID snowflake.ID, want *g
 // StartVoiceRaid makes all enabled, bound speakers join their voice channels.
 // mode controls which channels capture audio; guests can always join via the relay code.
 // Returns the relay session code.
-func (m *Service) StartVoiceRaid(ctx context.Context, guildID snowflake.ID, cancelFunc context.CancelFunc, mode guild.RaidMode) (code ally.Code, err error) {
+func (m *Service) StartVoiceRaid(ctx context.Context, guildID snowflake.ID, cancelFunc context.CancelFunc, mode guild.RaidMode, opts ...StartOption) (code ally.Code, err error) {
 	raidStart := time.Now()
 	if !m.starting.tryBegin(guildID, cancelFunc) {
 		return "", ErrSessionExists
@@ -357,7 +357,7 @@ func (m *Service) StartVoiceRaid(ctx context.Context, guildID snowflake.ID, canc
 		return "", err
 	}
 	undo.view = func() { m.closeGuildView(guildID, view) }
-	allowUser := m.buildAllowUserFilter(guildID, view)
+	allowUser := m.buildAllowUserFilter(guildID, view, ApplyStartOptions(opts))
 	undo.reconnect = func() { m.clearReconnectState(guildID) }
 	setup, err := m.setupSpeakers(setupCtx, guildID, mode, allowUser, gm, raidStart)
 	if err != nil {

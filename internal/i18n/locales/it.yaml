@@ -41,7 +41,7 @@ raid.join_failed: "❌ Impossibile entrare nella sessione relay `{{.Code}}`"
 raid.join_no_session: "❌ Nessun raid è in corso con il codice `{{.Code}}`. Un codice relay funziona solo mentre il raid del server host è attivo: chiedi loro di eseguire `/start`, poi riprova."
 raid.no_bound_speakers: "⚠️ In questo server non ci sono bot speaker configurati. Esegui `/setup` → **Associa speaker**, attiva uno speaker e scegli il suo canale vocale, poi riprova.\n_Le associazioni valgono per un solo server: un codice relay non trasferisce la configurazione dell'altro server._"
 raid.no_owner_channel: "⚠️ Il bot owner non ha un canale vocale: potrebbe essere stato eliminato. Esegui `/setup` e scegline uno, poi riprova."
-raid.no_caller_role: "⚠️ Nessun ruolo di cattura impostato. Esegui `/setup` → **🎭 Associa ruoli** e scegli il ruolo di cattura: vengono ritrasmessi solo i membri che lo hanno. Poi riprova."
+raid.no_caller_role: "⚠️ Nessun ruolo di cattura impostato. Esegui `/setup` → **🎭 Associa ruoli** e scegli il ruolo di cattura: vengono ritrasmessi solo i membri che lo hanno, mai i bot. Poi riprova."
 raid.no_deafen_permission: "⚠️ Al bot manca il permesso **Silenzia l'audio dei membri**. Concedilo in Impostazioni server → Ruoli, poi riprova."
 raid.join_locked_out: "⏳ Troppi codici relay errati da questo server. Attendi qualche minuto e riprova."
 raid.invalid_code: "❌ Questo non è un codice relay. Un codice ha 8 lettere e cifre, come quello mostrato da /status nel server host."
@@ -64,6 +64,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **Saltati — il loro canale vocale no
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**Associazioni ruoli**"
+setup.roles_hint: "-# Vengono ritrasmessi solo i membri con il ruolo di cattura. I bot non vengono mai ritrasmessi, anche con il ruolo."
 setup.speakers_title: "**Associazioni speaker** — Pagina {{.Page}}/{{.Total}}"
 setup.no_speakers: "_Nessuno speaker ancora registrato._"
 setup.speakers_count:

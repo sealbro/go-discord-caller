@@ -114,7 +114,7 @@ func (h *CommandHandlers) buildRolesPageMessage(guildID snowflake.ID, loc *i18n.
 		discord.NewSecondaryButton(loc.T("btn.main_menu"), "/speakers/menu"),
 	))
 
-	return loc.T("setup.roles_title") + "\n" + status.Render(loc), components
+	return loc.T("setup.roles_title") + "\n" + loc.T("setup.roles_hint") + "\n" + status.Render(loc), components
 }
 
 // buildSpeakersPageMessage builds a paginated "Bind Speakers" sub-page.

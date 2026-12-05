@@ -41,7 +41,7 @@ raid.join_failed: "❌ 无法加入中继会话 `{{.Code}}`"
 raid.join_no_session: "❌ 没有使用代码 `{{.Code}}` 的进行中的团战。中继码只在主办服务器的团战进行时有效：请对方运行 `/start` 后再试。"
 raid.no_bound_speakers: "⚠️ 本服务器没有配置播报机器人。运行 `/setup` → **绑定播报机器人**，启用一个播报机器人并选择它的语音频道，然后再试。\n_绑定按服务器分别保存——中继码不会带上另一个服务器的设置。_"
 raid.no_owner_channel: "⚠️ 主机器人没有语音频道——频道可能已被删除。运行 `/setup` 选择一个，然后再试。"
-raid.no_caller_role: "⚠️ 未设置收音身份组。运行 `/setup` → **🎭 绑定身份组** 并选择收音身份组——只有拥有它的成员会被转播。然后再试。"
+raid.no_caller_role: "⚠️ 未设置收音身份组。运行 `/setup` → **🎭 绑定身份组** 并选择收音身份组——只有拥有它的成员会被转播，机器人不会。然后再试。"
 raid.no_deafen_permission: "⚠️ 机器人缺少 **让成员闭麦（Deafen Members）** 权限。请在 服务器设置 → 身份组 中授予后再试。"
 raid.join_locked_out: "⏳ 本服务器输入错误的中继码次数过多。请等几分钟再试。"
 raid.invalid_code: "❌ 这不是中继码。中继码由 8 位字母和数字组成，可在主办服务器的 /status 中看到。"
@@ -63,6 +63,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **已跳过——其语音频道已不
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**身份组绑定**"
+setup.roles_hint: "-# 只有拥有收音身份组的成员会被转播。机器人即使拥有该身份组也不会被转播。"
 setup.speakers_title: "**播报机器人绑定** — 第 {{.Page}}/{{.Total}} 页"
 setup.no_speakers: "_尚未注册任何播报机器人。_"
 setup.speakers_count:

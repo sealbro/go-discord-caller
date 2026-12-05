@@ -41,7 +41,7 @@ raid.join_failed: "❌ Échec de la connexion à la session relay `{{.Code}}`"
 raid.join_no_session: "❌ Aucun raid n'est en cours avec le code `{{.Code}}`. Un code relay ne fonctionne que pendant le raid du serveur hôte : demandez à l'hôte de lancer `/start`, puis réessayez."
 raid.no_bound_speakers: "⚠️ Aucun bot speaker n'est configuré sur ce serveur. Lancez `/setup` → **Associer les speakers**, activez un speaker et choisissez son salon vocal, puis réessayez.\n_Les liaisons sont propres à chaque serveur : un code relay ne reprend pas la configuration de l'autre serveur._"
 raid.no_owner_channel: "⚠️ Le bot owner n'a pas de salon vocal — il a peut-être été supprimé. Lancez `/setup`, choisissez-en un, puis réessayez."
-raid.no_caller_role: "⚠️ Aucun rôle de capture n'est défini. Lancez `/setup` → **🎭 Associer les rôles** et choisissez le rôle de capture — seuls les membres qui l'ont sont relayés. Puis réessayez."
+raid.no_caller_role: "⚠️ Aucun rôle de capture n'est défini. Lancez `/setup` → **🎭 Associer les rôles** et choisissez le rôle de capture — seuls les membres qui l'ont sont relayés, jamais les bots. Puis réessayez."
 raid.no_deafen_permission: "⚠️ Le bot n'a pas la permission **Rendre les membres sourds**. Accordez-la dans Paramètres du serveur → Rôles, puis réessayez."
 raid.join_locked_out: "⏳ Trop de codes de relais incorrects depuis ce serveur. Patientez quelques minutes et réessayez."
 raid.invalid_code: "❌ Ce n'est pas un code de relais. Un code comporte 8 lettres et chiffres, comme celui affiché par /status sur le serveur hôte."
@@ -64,6 +64,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **Ignorés — leur salon vocal n'exis
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**Associations de rôles**"
+setup.roles_hint: "-# Seuls les membres ayant le rôle de capture sont relayés. Les bots ne le sont jamais, même avec le rôle."
 setup.speakers_title: "**Associations de speakers** — Page {{.Page}}/{{.Total}}"
 setup.no_speakers: "_Aucun speaker enregistré pour le moment._"
 setup.speakers_count:

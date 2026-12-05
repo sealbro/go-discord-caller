@@ -41,7 +41,7 @@ raid.join_failed: "❌ `{{.Code}}` aktarma oturumuna katılınamadı"
 raid.join_no_session: "❌ `{{.Code}}` koduyla çalışan bir baskın yok. Aktarım kodu yalnızca ana sunucunun baskını sürerken çalışır: ana sunucudan `/start` çalıştırmasını isteyin ve tekrar deneyin."
 raid.no_bound_speakers: "⚠️ Bu sunucuda yapılandırılmış speaker botu yok. `/setup` → **Speaker'ları Bağla** bölümünde bir speaker'ı etkinleştirip ses kanalını seçin, sonra tekrar deneyin.\n_Bağlamalar sunucuya özeldir — aktarma kodu diğer sunucunun kurulumunu taşımaz._"
 raid.no_owner_channel: "⚠️ Owner botunun ses kanalı yok — silinmiş olabilir. `/setup` komutunu çalıştırıp bir kanal seçin, sonra tekrar deneyin."
-raid.no_caller_role: "⚠️ Yakalama rolü ayarlanmamış. `/setup` → **🎭 Rolleri Bağla** bölümünden yakalama rolünü seçin — yalnızca bu role sahip üyelerin sesi aktarılır — sonra tekrar deneyin."
+raid.no_caller_role: "⚠️ Yakalama rolü ayarlanmamış. `/setup` → **🎭 Rolleri Bağla** bölümünden yakalama rolünü seçin — yalnızca bu role sahip üyelerin sesi aktarılır, botlarınki asla — sonra tekrar deneyin."
 raid.no_deafen_permission: "⚠️ Botta **Üyeleri Sağırlaştır** izni yok. Sunucu Ayarları → Roller bölümünden verin ve tekrar deneyin."
 raid.join_locked_out: "⏳ Bu sunucudan çok fazla yanlış aktarım kodu girildi. Birkaç dakika bekleyip tekrar deneyin."
 raid.invalid_code: "❌ Bu bir aktarım kodu değil. Kod, ana sunucudaki /status içinde gösterilen gibi 8 harf ve rakamdan oluşur."
@@ -64,6 +64,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **Atlandı — ses kanalları artık m
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**Rol Bağlamaları**"
+setup.roles_hint: "-# Yalnızca yakalama rolüne sahip üyelerin sesi aktarılır. Botların sesi, role sahip olsalar bile asla aktarılmaz."
 setup.speakers_title: "**Speaker Bağlamaları** — Sayfa {{.Page}}/{{.Total}}"
 setup.no_speakers: "_Henüz kayıtlı speaker yok._"
 setup.speakers_count:

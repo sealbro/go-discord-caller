@@ -41,7 +41,7 @@ raid.join_failed: "❌ Không thể tham gia phiên relay `{{.Code}}`"
 raid.join_no_session: "❌ Không có raid nào đang diễn ra với mã `{{.Code}}`. Mã relay chỉ dùng được khi raid ở máy chủ chủ đang diễn ra: hãy nhờ họ chạy `/start`, rồi thử lại."
 raid.no_bound_speakers: "⚠️ Máy chủ này chưa cấu hình bot loa nào. Chạy `/setup` → **Liên kết bot loa**, bật một bot loa và chọn kênh thoại cho nó, rồi thử lại.\n_Liên kết tính theo từng máy chủ — mã relay không mang theo cài đặt của máy chủ kia._"
 raid.no_owner_channel: "⚠️ Bot chính không có kênh thoại — có thể kênh đã bị xóa. Chạy `/setup` và chọn một kênh, rồi thử lại."
-raid.no_caller_role: "⚠️ Chưa đặt vai trò thu âm. Chạy `/setup` → **🎭 Liên kết vai trò** và chọn vai trò thu âm — chỉ thành viên có vai trò này mới được chuyển tiếp. Sau đó thử lại."
+raid.no_caller_role: "⚠️ Chưa đặt vai trò thu âm. Chạy `/setup` → **🎭 Liên kết vai trò** và chọn vai trò thu âm — chỉ thành viên có vai trò này mới được chuyển tiếp, không bao giờ là bot. Sau đó thử lại."
 raid.no_deafen_permission: "⚠️ Bot thiếu quyền **Tắt Tiếng Nghe Thành Viên (Deafen Members)**. Hãy cấp quyền trong Cài Đặt Máy Chủ → Vai Trò, rồi thử lại."
 raid.join_locked_out: "⏳ Máy chủ này đã nhập sai mã relay quá nhiều lần. Hãy đợi vài phút rồi thử lại."
 raid.invalid_code: "❌ Đây không phải mã relay. Mã gồm 8 chữ cái và chữ số, giống mã hiển thị trong /status ở máy chủ chủ."
@@ -64,6 +64,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **Đã bỏ qua — kênh thoại củ
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**Liên kết vai trò**"
+setup.roles_hint: "-# Chỉ thành viên có vai trò thu âm mới được chuyển tiếp. Bot không bao giờ được chuyển tiếp, kể cả khi có vai trò."
 setup.speakers_title: "**Liên kết bot loa** — Trang {{.Page}}/{{.Total}}"
 setup.no_speakers: "_Chưa có bot loa nào được đăng ký._"
 setup.speakers_count:

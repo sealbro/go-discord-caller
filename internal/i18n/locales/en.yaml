@@ -40,7 +40,7 @@ raid.join_failed: "❌ Failed to join relay session `{{.Code}}`"
 raid.join_no_session: "❌ No raid is running with code `{{.Code}}`. A relay code only works while the host server's raid is on: ask them to run `/start`, then try again."
 raid.no_bound_speakers: "⚠️ No speaker bots are configured in this server. Run `/setup` → **Bind Speakers**, enable a speaker and pick its voice channel, then try again.\n_Bindings are per-server — a relay code does not carry over the other server's setup._"
 raid.no_owner_channel: "⚠️ The owner bot has no voice channel — it may have been deleted. Run `/setup` and pick one, then try again."
-raid.no_caller_role: "⚠️ No capture role is set. Run `/setup` → **🎭 Bind Roles** and pick the capture role — only members with it are relayed, then try again."
+raid.no_caller_role: "⚠️ No capture role is set. Run `/setup` → **🎭 Bind Roles** and pick the capture role — only members with it are relayed, never bots, then try again."
 raid.no_deafen_permission: "⚠️ The bot lacks the **Deafen Members** permission. Grant it in Server Settings → Roles, then try again."
 raid.join_locked_out: "⏳ Too many wrong relay codes from this server. Wait a few minutes and try again."
 raid.invalid_code: "❌ That is not a relay code. A code has 8 letters and digits, like the one shown in /status on the host server."
@@ -63,6 +63,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **Skipped — their voice channel no l
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**Role Bindings**"
+setup.roles_hint: "-# Only members with the capture role are relayed. Bots are never relayed, even with the role."
 setup.speakers_title: "**Speaker Bindings** — Page {{.Page}}/{{.Total}}"
 setup.no_speakers: "_No speakers registered yet._"
 setup.speakers_count:

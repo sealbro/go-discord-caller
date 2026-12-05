@@ -272,7 +272,6 @@ func (m *Service) UnbindLocale(guildID snowflake.ID) {
 	slog.Info("locale unbound", slog.String("guildID", guildID.String()))
 }
 
-// GetLocale returns the pinned locale for guildID, or "" if none is set.
 // SetPriorityModeDefault saves guildID's /setup default for priority mode.
 func (m *Service) SetPriorityModeDefault(guildID snowflake.ID, on bool) {
 	m.store.SetPriorityModeDefault(guildID, on)
@@ -283,6 +282,7 @@ func (m *Service) PriorityModeDefault(guildID snowflake.ID) bool {
 	return m.store.PriorityModeDefault(guildID)
 }
 
+// GetLocale returns the pinned locale for guildID, or "" if none is set.
 func (m *Service) GetLocale(guildID snowflake.ID) string {
 	if loc, ok := m.store.GetLocale(guildID); ok {
 		return loc

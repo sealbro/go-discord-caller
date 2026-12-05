@@ -32,13 +32,13 @@ import (
 
 // SessionManager handles voice raid session lifecycle.
 type SessionManager interface {
-	StartVoiceRaid(ctx context.Context, guildID snowflake.ID, cancelFunc context.CancelFunc, mode guild.RaidMode) (ally.Code, error)
+	StartVoiceRaid(ctx context.Context, guildID snowflake.ID, cancelFunc context.CancelFunc, mode guild.RaidMode, opts ...manager.StartOption) (ally.Code, error)
 	// CheckDeafenReadiness reports whether the owner bot can server-deafen the
 	// guild's speakers. A missing permission refuses the start; an outranking
 	// speaker is surfaced in the /start reply rather than only the logs.
 	CheckDeafenReadiness(guildID snowflake.ID) manager.DeafenReadiness
 	StopVoiceRaid(ctx context.Context, guildID snowflake.ID) error
-	JoinSession(ctx context.Context, guestGuildID snowflake.ID, cancelFunc context.CancelFunc, mode guild.RaidMode, code ally.Code) (guild.RaidMode, error)
+	JoinSession(ctx context.Context, guestGuildID snowflake.ID, cancelFunc context.CancelFunc, mode guild.RaidMode, code ally.Code, opts ...manager.StartOption) (guild.RaidMode, error)
 	HasActiveSession(guildID snowflake.ID) bool
 	SetupLocked(guildID snowflake.ID) bool
 	AutoRoute(guildID, channelID snowflake.ID)
@@ -49,12 +49,6 @@ type SessionManager interface {
 	OnBotVoiceMove(ctx context.Context, guildID, botUserID snowflake.ID, currentChannelID *snowflake.ID)
 	NotifyMemberUpdate(guildID snowflake.ID, member discord.Member)
 	RefreshVoiceView(guildID snowflake.ID)
-	// PriorityModeForNextRaid records whether the guild's next raid relays
-	// callers only while they hold Push to Talk (Priority). It never changes a
-	// running raid.
-	PriorityModeForNextRaid(guildID snowflake.ID, on bool)
-	// ForgetPriorityModeRequest drops a request no raid will use.
-	ForgetPriorityModeRequest(guildID snowflake.ID)
 	// SetPriorityMode switches priority mode for the running raid only; false
 	// when no raid is running.
 	SetPriorityMode(guildID snowflake.ID, on bool) bool

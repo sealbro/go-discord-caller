@@ -63,12 +63,11 @@ type fakeManager struct {
 	onBotVoiceMoveCalls []botMoveCall
 	refreshViewCalls    []snowflake.ID
 
-	priorityDefault  bool
-	priorityLive     bool
-	priorityRequests []bool // PriorityModeForNextRaid
-	priorityForgets  int
-	prioritySets     []bool // SetPriorityMode
-	roleLacksPrio    bool   // CaptureRoleWithoutPriority: the capture role lacks Priority Speaker
+	priorityDefault bool
+	priorityLive    bool
+	priorityOptions []string // per start or join: "on", "off" or "default"
+	prioritySets    []bool   // SetPriorityMode
+	roleLacksPrio   bool     // CaptureRoleWithoutPriority: the capture role lacks Priority Speaker
 }
 
 type snowflakePair struct{ guild, user snowflake.ID }
@@ -112,15 +111,15 @@ func (f *fakeManager) HasActiveSession(g snowflake.ID) bool {
 func (f *fakeManager) SetupLocked(g snowflake.ID) bool {
 	return f.HasActiveSession(g) || (f.startingFn != nil && f.startingFn(g))
 }
-func (f *fakeManager) PriorityModeForNextRaid(_ snowflake.ID, on bool) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.priorityRequests = append(f.priorityRequests, on)
-}
-func (f *fakeManager) ForgetPriorityModeRequest(snowflake.ID) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.priorityForgets++
+
+// recordPriorityOption notes the priority option a start or join was given.
+// Call with f.mu held.
+func (f *fakeManager) recordPriorityOption(opts []manager.StartOption) {
+	choice := "default"
+	if p := manager.ApplyStartOptions(opts).PriorityMode; p != nil {
+		choice = map[bool]string{true: "on", false: "off"}[*p]
+	}
+	f.priorityOptions = append(f.priorityOptions, choice)
 }
 func (f *fakeManager) SetPriorityMode(g snowflake.ID, on bool) bool {
 	if !f.HasActiveSession(g) {
@@ -204,9 +203,10 @@ func (f *fakeManager) OnBotVoiceMove(_ context.Context, g, b snowflake.ID, ch *s
 
 // Stubs for the rest of ManagerService. Behaviour is configured through the
 // *Fn fields; binding changes are recorded so handlers can be checked.
-func (f *fakeManager) StartVoiceRaid(_ context.Context, _ snowflake.ID, _ context.CancelFunc, mode guild.RaidMode) (ally.Code, error) {
+func (f *fakeManager) StartVoiceRaid(_ context.Context, _ snowflake.ID, _ context.CancelFunc, mode guild.RaidMode, opts ...manager.StartOption) (ally.Code, error) {
 	f.mu.Lock()
 	f.startModes = append(f.startModes, mode)
+	f.recordPriorityOption(opts)
 	f.mu.Unlock()
 	if f.startFn != nil {
 		return f.startFn(mode)
@@ -222,9 +222,10 @@ func (f *fakeManager) StopVoiceRaid(context.Context, snowflake.ID) error {
 func (f *fakeManager) CheckDeafenReadiness(snowflake.ID) manager.DeafenReadiness {
 	return f.deafenReadiness
 }
-func (f *fakeManager) JoinSession(_ context.Context, _ snowflake.ID, _ context.CancelFunc, mode guild.RaidMode, code ally.Code) (guild.RaidMode, error) {
+func (f *fakeManager) JoinSession(_ context.Context, _ snowflake.ID, _ context.CancelFunc, mode guild.RaidMode, code ally.Code, opts ...manager.StartOption) (guild.RaidMode, error) {
 	f.mu.Lock()
 	f.joinCodes = append(f.joinCodes, code)
+	f.recordPriorityOption(opts)
 	f.mu.Unlock()
 	if f.joinFn != nil {
 		return f.joinFn(mode, code)

@@ -1,14 +1,12 @@
 package bot
 
 import (
-	"errors"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/snowflake/v2"
-	"github.com/sealbro/go-discord-caller/internal/ally"
 	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/i18n"
 )
@@ -20,31 +18,27 @@ func priorityOpt(v string) string { return strings.Replace(priorityOption, "%s",
 func TestStartPriorityOption(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
-		name     string
-		options  []string
-		startErr error
-		want     []bool
-		forgets  int
+		name    string
+		options []string
+		want    []string
 	}{
-		{"option on is requested for the raid", []string{priorityOpt("true")}, nil, []bool{true}, 0},
-		{"option off is requested for the raid", []string{priorityOpt("false")}, nil, []bool{false}, 0},
-		{"no option leaves the setup default to the raid", nil, nil, nil, 0},
-		{"a failed start drops the request", []string{priorityOpt("true")}, errors.New("boom"), []bool{true}, 1},
+		{"option on is passed to the start", []string{priorityOpt("true")}, []string{"on"}},
+		{"option off is passed to the start", []string{priorityOpt("false")}, []string{"off"}},
+		{"no option leaves the setup default to the raid", nil, []string{"default"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			m := &fakeManager{
 				statusFn: statusWithSpeakers(1, true),
-				startFn:  func(guild.RaidMode) (ally.Code, error) { return "", tt.startErr },
 			}
 			h := newInteractionHarness(t, m)
 			h.dispatch(slashPayload(memberJSON(permManage), "start", tt.options...))
 			h.followUp()
 			m.mu.Lock()
 			defer m.mu.Unlock()
-			if !slices.Equal(m.priorityRequests, tt.want) || m.priorityForgets != tt.forgets {
-				t.Errorf("requests %v, forgets %d; want %v, %d", m.priorityRequests, m.priorityForgets, tt.want, tt.forgets)
+			if !slices.Equal(m.priorityOptions, tt.want) {
+				t.Errorf("priority option per start = %v, want %v", m.priorityOptions, tt.want)
 			}
 		})
 	}

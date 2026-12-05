@@ -282,10 +282,10 @@ func withCallerRole(f *callerRoleFixture) *callerRoleFixture {
 	return f
 }
 
-func startHostRaid(t *testing.T, f *callerRoleFixture) (context.Context, context.CancelFunc, error) {
+func startHostRaid(t *testing.T, f *callerRoleFixture, opts ...StartOption) (context.Context, context.CancelFunc, error) {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
-	_, err := f.m.StartVoiceRaid(ctx, testGuildID, cancel, guild.RaidModeOneCaller)
+	_, err := f.m.StartVoiceRaid(ctx, testGuildID, cancel, guild.RaidModeOneCaller, opts...)
 	return ctx, cancel, err
 }
 

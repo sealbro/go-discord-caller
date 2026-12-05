@@ -38,26 +38,25 @@ type Service struct {
 	// whenever a session is committed or torn down.
 	activeRouters atomic.Pointer[map[snowflake.ID]guild.AutoRouter]
 
-	store               store.Store
-	poolSvc             pool.PoolService
-	ownerClient         *bot.Client
-	ownerBotID          snowflake.ID
-	voices              voiceHost    // nil runs voice on the bots' own clients; see voiceManagers
-	audio               raid.Runtime // nil builds raid audio in this process; see raidRuntime
-	views               sync.Map     // guild ID → *viewProbe of the guild's raid; see RefreshVoiceView
-	bindMu              sync.Mutex
-	toggleMu            sync.Mutex // orders speaker toggles so the store write follows the in-memory change
-	test                config.TestConfig
-	sessions            *ally.Manager
-	metrics             *telemetry.Metrics
-	reconnect           reconnectState // typed reconnect subsystem (applier registry + in-flight guard)
-	rejoinStalled       func(guildID, botUserID snowflake.ID)
-	starting            startGuard    // one raid start per guild at a time
-	raidDeaf            sync.Map      // guild ID → *deafController of the running raid
-	pendingPriorityMode sync.Map      // guild ID → bool: /start's priority option, for the next raid's filter
-	sessionIdleTimeout  time.Duration // 0 disables; set via SetSessionIdleTimeout
-	reportedCallers     reportedCallers
-	seeding             seedGroup
+	store              store.Store
+	poolSvc            pool.PoolService
+	ownerClient        *bot.Client
+	ownerBotID         snowflake.ID
+	voices             voiceHost    // nil runs voice on the bots' own clients; see voiceManagers
+	audio              raid.Runtime // nil builds raid audio in this process; see raidRuntime
+	views              sync.Map     // guild ID → *viewProbe of the guild's raid; see RefreshVoiceView
+	bindMu             sync.Mutex
+	toggleMu           sync.Mutex // orders speaker toggles so the store write follows the in-memory change
+	test               config.TestConfig
+	sessions           *ally.Manager
+	metrics            *telemetry.Metrics
+	reconnect          reconnectState // typed reconnect subsystem (applier registry + in-flight guard)
+	rejoinStalled      func(guildID, botUserID snowflake.ID)
+	starting           startGuard    // one raid start per guild at a time
+	raidDeaf           sync.Map      // guild ID → *deafController of the running raid
+	sessionIdleTimeout time.Duration // 0 disables; set via SetSessionIdleTimeout
+	reportedCallers    reportedCallers
+	seeding            seedGroup
 }
 
 type voiceChannelKey struct{ guildID, channelID snowflake.ID }

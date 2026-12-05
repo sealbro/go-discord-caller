@@ -72,10 +72,10 @@ func (f *AllowFilter) LastAdmitted() time.Time {
 // buildAllowUserFilter creates the AllowFilter for a raid in guildID, answering
 // from view. Call prefetchChannelMembers for each connection so members whose
 // roles the caches lack are fetched before their first frame.
-func (m *Service) buildAllowUserFilter(guildID snowflake.ID, view *viewProbe) *AllowFilter {
+func (m *Service) buildAllowUserFilter(guildID snowflake.ID, view *viewProbe, opts StartOptions) *AllowFilter {
 	priorityMode := m.store.PriorityModeDefault(guildID)
-	if requested, ok := m.pendingPriorityMode.LoadAndDelete(guildID); ok {
-		priorityMode = requested.(bool)
+	if opts.PriorityMode != nil {
+		priorityMode = *opts.PriorityMode
 	}
 	roleID, hasRole := m.store.GetBoundRole(guildID, store.RoleTypeCaller)
 	if hasRole {
@@ -253,18 +253,29 @@ func capturePriorityState(caches cache.Caches, guildID, roleID snowflake.ID) str
 	return telemetry.RolePriorityNo
 }
 
-// PriorityModeForNextRaid records the priority mode /start asked for, for the
-// next raid's filter to pick up instead of the guild's /setup default. It
-// never touches a running raid: a /start refused because one is running must
-// leave its mode as it is.
-func (m *Service) PriorityModeForNextRaid(guildID snowflake.ID, on bool) {
-	m.pendingPriorityMode.Store(guildID, on)
+// StartOptions are the choices /start makes for one raid. The zero value
+// takes the guild's /setup defaults.
+type StartOptions struct {
+	// PriorityMode, when set, replaces the guild's /setup default for this raid.
+	PriorityMode *bool
 }
 
-// ForgetPriorityModeRequest drops a /start request that no raid will use, so
-// the next raid falls back to the /setup default.
-func (m *Service) ForgetPriorityModeRequest(guildID snowflake.ID) {
-	m.pendingPriorityMode.Delete(guildID)
+// StartOption sets one of a raid's StartOptions.
+type StartOption func(*StartOptions)
+
+// WithPriorityMode starts the raid with priority mode on or off, whatever the
+// guild's /setup default.
+func WithPriorityMode(on bool) StartOption {
+	return func(o *StartOptions) { o.PriorityMode = &on }
+}
+
+// ApplyStartOptions folds opts into StartOptions.
+func ApplyStartOptions(opts []StartOption) StartOptions {
+	var o StartOptions
+	for _, opt := range opts {
+		opt(&o)
+	}
+	return o
 }
 
 // observePriorityMode is an OTel observable callback that emits

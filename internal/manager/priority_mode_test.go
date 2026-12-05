@@ -29,7 +29,7 @@ func priorityFilter(t *testing.T) (*callerRoleFixture, *AllowFilter) {
 	ch := roleTestChannels[testGuildID][0]
 	putInVoice(f, priorityTestCaller, ch, false, roleTestCallerRoleID)
 	putInVoice(f, priorityTestOther, ch, false, viewTestOtherRole)
-	return f, f.m.buildAllowUserFilter(testGuildID, openView(t, f.m, testGuildID))
+	return f, f.m.buildAllowUserFilter(testGuildID, openView(t, f.m, testGuildID), StartOptions{})
 }
 
 func TestPriorityMode_OffAdmitsEveryCaller(t *testing.T) {
@@ -100,19 +100,18 @@ func TestPriorityMode_ClearForgetsTheKey(t *testing.T) {
 	}
 }
 
-// /start sets the mode before the raid's filter exists; the raid must start
-// with it, and a later start without it must not inherit it.
-func TestPriorityMode_SetBeforeStartAppliesToThatRaidOnly(t *testing.T) {
+// /start's priority option applies to that raid only; a later start without
+// it must not inherit it.
+func TestPriorityMode_StartOptionAppliesToThatRaidOnly(t *testing.T) {
 	f := withCallerRole(newCallerRoleFixture(t))
 	putInVoice(f, priorityTestCaller, roleTestChannels[testGuildID][0], false, roleTestCallerRoleID)
 
-	f.m.PriorityModeForNextRaid(testGuildID, true)
-	_, cancel, err := startHostRaid(t, f)
+	_, cancel, err := startHostRaid(t, f, WithPriorityMode(true))
 	if err != nil {
 		t.Fatalf("start: %v", err)
 	}
 	if !f.m.PriorityMode(testGuildID) {
-		t.Fatal("raid started without the priority mode set before /start")
+		t.Fatal("raid started without the priority mode /start asked for")
 	}
 	if f.m.sessionFilter(testGuildID).Check(priorityTestCaller) {
 		t.Fatal("caller relayed without the key in a raid started in priority mode")
@@ -155,8 +154,7 @@ func TestPriorityMode_SwitchedDuringARaid(t *testing.T) {
 
 func TestPriorityMode_StatusShowsIt(t *testing.T) {
 	f := withCallerRole(newCallerRoleFixture(t))
-	f.m.PriorityModeForNextRaid(testGuildID, true)
-	_, cancel, err := startHostRaid(t, f)
+	_, cancel, err := startHostRaid(t, f, WithPriorityMode(true))
 	if err != nil {
 		t.Fatalf("start: %v", err)
 	}
@@ -221,8 +219,7 @@ func TestPriorityMode_SpeakingMessagesReachTheRaid(t *testing.T) {
 
 	f.m.handleSpeaking(testGuildID, priorityTestCaller, pressed) // no raid yet: dropped, no panic
 
-	f.m.PriorityModeForNextRaid(testGuildID, true)
-	_, cancel, err := startHostRaid(t, f)
+	_, cancel, err := startHostRaid(t, f, WithPriorityMode(true))
 	if err != nil {
 		t.Fatalf("start: %v", err)
 	}
@@ -242,35 +239,51 @@ func TestPriorityMode_SpeakingMessagesReachTheRaid(t *testing.T) {
 	}
 }
 
-// A second /start is refused while a raid runs; its priority option and the
-// undo on failure must not reach the raid that is running.
+// A second /start is refused while a raid runs; its priority option must not
+// reach the raid that is running.
 func TestPriorityMode_RefusedStartLeavesTheRunningRaidAlone(t *testing.T) {
-	f := withCallerRole(newCallerRoleFixture(t))
-	f.m.PriorityModeForNextRaid(testGuildID, true)
-	_, cancel, err := startHostRaid(t, f)
-	if err != nil {
-		t.Fatalf("start: %v", err)
+	for _, running := range []bool{true, false} {
+		f := withCallerRole(newCallerRoleFixture(t))
+		_, cancel, err := startHostRaid(t, f, WithPriorityMode(running))
+		if err != nil {
+			t.Fatalf("start: %v", err)
+		}
+		if _, cancel2, err := startHostRaid(t, f, WithPriorityMode(!running)); err == nil {
+			cancel2()
+			t.Fatal("a second /start was not refused while a raid ran")
+		}
+		if got := f.m.PriorityMode(testGuildID); got != running {
+			t.Errorf("running raid in priority mode %v: a refused /start asking for %v changed it to %v", running, !running, got)
+		}
+		cancel()
+		_ = f.m.StopVoiceRaid(context.Background(), testGuildID)
 	}
-	defer cancel()
-	defer func() { _ = f.m.StopVoiceRaid(context.Background(), testGuildID) }()
+}
 
-	// What the /start handler does around a start that fails.
-	f.m.PriorityModeForNextRaid(testGuildID, false)
-	f.m.ForgetPriorityModeRequest(testGuildID)
-	if !f.m.PriorityMode(testGuildID) {
-		t.Fatal("a refused /start switched priority mode off in the running raid")
+// Two /start commands for one guild can overlap: both get past the speaker
+// joins before either commits. The raid that wins must run in the mode its own
+// /start asked for, not the other one's.
+func TestPriorityMode_OverlappingStartsKeepTheirOwnChoice(t *testing.T) {
+	f := newConcurrentStartFixture(t)
+	asked := [2]bool{true, false}
+	_, errs := f.startTwice([2][]StartOption{{WithPriorityMode(asked[0])}, {WithPriorityMode(asked[1])}})
+
+	winner := -1
+	for i, err := range errs {
+		if err == nil {
+			winner = i
+		}
 	}
-
-	f.m.SetPriorityMode(testGuildID, false)
-	f.m.PriorityModeForNextRaid(testGuildID, true)
-	f.m.ForgetPriorityModeRequest(testGuildID)
-	if f.m.PriorityMode(testGuildID) {
-		t.Fatal("a refused /start with priority on switched it on in the running raid")
+	if winner < 0 {
+		t.Fatalf("no start won: %v", errs)
+	}
+	if got := f.m.PriorityMode(testGuildID); got != asked[winner] {
+		t.Fatalf("the winning /start asked for priority mode %v, its raid runs with %v", asked[winner], got)
 	}
 }
 
 // /setup's default applies when /start does not say; the /start option wins
-// when it does; a request is gone once a raid has used it.
+// when it does.
 func TestPriorityMode_StartFallsBackToTheSetupDefault(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -287,10 +300,11 @@ func TestPriorityMode_StartFallsBackToTheSetupDefault(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			f := withCallerRole(newCallerRoleFixture(t))
 			f.m.store.SetPriorityModeDefault(testGuildID, tt.def)
+			var opts []StartOption
 			if tt.request != nil {
-				f.m.PriorityModeForNextRaid(testGuildID, *tt.request)
+				opts = append(opts, WithPriorityMode(*tt.request))
 			}
-			_, cancel, err := startHostRaid(t, f)
+			_, cancel, err := startHostRaid(t, f, opts...)
 			if err != nil {
 				t.Fatalf("start: %v", err)
 			}
@@ -300,23 +314,6 @@ func TestPriorityMode_StartFallsBackToTheSetupDefault(t *testing.T) {
 				t.Fatalf("raid priority mode = %v, want %v", got, tt.wantOn)
 			}
 		})
-	}
-}
-
-func TestPriorityMode_ForgottenRequestFallsBackToTheDefault(t *testing.T) {
-	f := withCallerRole(newCallerRoleFixture(t))
-	f.m.store.SetPriorityModeDefault(testGuildID, true)
-	f.m.PriorityModeForNextRaid(testGuildID, false)
-	f.m.ForgetPriorityModeRequest(testGuildID)
-
-	_, cancel, err := startHostRaid(t, f)
-	if err != nil {
-		t.Fatalf("start: %v", err)
-	}
-	defer cancel()
-	defer func() { _ = f.m.StopVoiceRaid(context.Background(), testGuildID) }()
-	if !f.m.PriorityMode(testGuildID) {
-		t.Fatal("a forgotten /start request still overrode the /setup default")
 	}
 }
 
@@ -338,8 +335,7 @@ func TestPriorityMode_StatusFlagsACaptureRoleWithoutPrioritySpeaker(t *testing.T
 		t.Run(tt.name, func(t *testing.T) {
 			f := withCallerRole(newCallerRoleFixture(t))
 			f.caches.AddRole(discord.Role{ID: roleTestCallerRoleID, GuildID: testGuildID, Permissions: tt.perms})
-			f.m.PriorityModeForNextRaid(testGuildID, tt.priority)
-			_, cancel, err := startHostRaid(t, f)
+			_, cancel, err := startHostRaid(t, f, WithPriorityMode(tt.priority))
 			if err != nil {
 				t.Fatalf("start: %v", err)
 			}

@@ -55,7 +55,10 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 	}
 
 	modeStr, _ := data.OptString("mode")
-	priorityMode, priorityGiven := data.OptBool("priority")
+	var startOpts []manager.StartOption
+	if on, given := data.OptBool("priority"); given {
+		startOpts = append(startOpts, manager.WithPriorityMode(on))
+	}
 
 	if hasCode && code != "" {
 		var mode guild.RaidMode
@@ -77,12 +80,8 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				return
 			}
 			skipped := formatSkippedSpeakers(loc, h.manager.SpeakersWithMissingChannel(guildID))
-			if priorityGiven {
-				h.manager.PriorityModeForNextRaid(guildID, priorityMode)
-			}
-			effectiveMode, err := h.manager.JoinSession(ctx, guildID, cancelFunc, mode, code)
+			effectiveMode, err := h.manager.JoinSession(ctx, guildID, cancelFunc, mode, code, startOpts...)
 			if err != nil {
-				h.manager.ForgetPriorityModeRequest(guildID)
 				cancelFunc()
 				if errors.Is(err, context.Canceled) {
 					slog.InfoContext(cmdCtx, "relay session join stopped while starting",
@@ -147,12 +146,8 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 		}
 		missing := h.manager.SpeakersWithMissingChannel(guildID)
 		skipped := formatSkippedSpeakers(loc, missing)
-		if priorityGiven {
-			h.manager.PriorityModeForNextRaid(guildID, priorityMode)
-		}
-		relayCode, err := h.manager.StartVoiceRaid(ctx, guildID, cancelFunc, mode)
+		relayCode, err := h.manager.StartVoiceRaid(ctx, guildID, cancelFunc, mode, startOpts...)
 		if err != nil {
-			h.manager.ForgetPriorityModeRequest(guildID)
 			cancelFunc()
 			if errors.Is(err, context.Canceled) {
 				slog.InfoContext(cmdCtx, "voice raid stopped while starting",
@@ -316,7 +311,6 @@ func (h *CommandHandlers) followUpWithStatusButton(e *handler.CommandEvent, loc 
 	}
 }
 
-// priorityHint tells the manager what callers must do while priority mode is on.
 // priorityLines explains priority mode in the reply to a raid start, and warns
 // when the capture role cannot send the priority key.
 func (h *CommandHandlers) priorityLines(guildID snowflake.ID, loc *i18n.Localizer) string {

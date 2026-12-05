@@ -11,7 +11,7 @@ cmd.start.opt.mode.description: "Режим: Один говорит / Мног�
 cmd.start.opt.mode.choice.one: "Один говорит"
 cmd.start.opt.mode.choice.many: "Много говорят"
 cmd.start.opt.mode.choice.one_many: "Один↔Много"
-cmd.start.opt.priority.description: "Режим приоритета: callers слышны, только пока держат «Нажми и говори (приоритет)». По умолч.: выкл."
+cmd.start.opt.priority.description: "Режим приоритета: callers слышны, только пока говорят с клавишей приоритета. По умолч.: выкл."
 
 cmd.stop.description: "Отключить всех активных speaker-ботов от голосовых каналов"
 cmd.status.description: "Показать текущие привязки speaker-ботов и состояние рейда"
@@ -50,7 +50,7 @@ raid.stop_failed: "❌ Не удалось остановить голосово
 raid.joined: "🔴 **Подключено к relay-сессии** `{{.Code}}` как {{.Mode}}. Speaker-боты подключаются к своим каналам."
 raid.started: "🔴 **Голосовой рейд запущен.** Speaker-боты подключились к своим каналам."
 raid.started_with_code: "🔴 **Голосовой рейд запущен.** Speaker-боты подключились к своим каналам. Relay-код: `{{.Code}}`"
-raid.priority_mode_hint: "🎙 **Режим приоритета включён.** Callers слышны, только пока удерживают «Нажми и говори (приоритет)», а их режим ввода в Discord должен быть «Нажми и говори»."
+raid.priority_mode_hint: "🎙 **Режим приоритета включён.** Callers слышны, только пока говорят с приоритетом: нажмите «Активация по голосу (приоритет)» или удерживайте «Нажми и говори (приоритет)»."
 raid.priority_permission_tip: "⚠️ Совет: у {{.Role}} нет права **Приоритетный режим**. Выдайте его в Настройках сервера → Роли, иначе callers могут не услышать в режиме приоритета."
 raid.speakers_joined:
   one: "{{.Joined}} из {{.Count}} speaker-бота подключились к каналу."
@@ -125,7 +125,7 @@ status.ally_code: "Ally-код"
 status.raid: "Голосовой рейд"
 status.raid_inactive: "⚫ неактивен"
 status.priority_mode: "Режим приоритета"
-status.priority_mode_on: "включён: callers слышны, только пока удерживают «Нажми и говори (приоритет)»"
+status.priority_mode_on: "включён: callers слышны, только пока говорят с приоритетом («Активация по голосу» или «Нажми и говори»)"
 status.priority_no_permission: "⚠️ У {{.Role}} нет права **Приоритетный режим**: callers могут не услышать. Выдайте его в Настройках сервера → Роли."
 status.bots_header:
   one: "Боты ({{.Count}}):"

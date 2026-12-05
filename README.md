@@ -142,7 +142,7 @@ flowchart TB
 | `/start`                       | Manager       | Start a voice raid in **one-caller** mode — only the designated caller is captured; speakers play back in listen-only                             |
 | `/start mode:one_many`         | Manager       | Start a voice raid in **hub-and-spoke** mode — the owner hears all speakers, but speakers only hear the owner; prevents cross-talk in large raids |
 | `/start mode:many`             | Manager       | Start a voice raid in **many-callers** mode — every bound channel captures and plays back audio with mix-minus echo prevention                    |
-| `/start priority:true`         | Manager       | Start any raid in **priority mode** — callers are relayed only while speaking with Discord's priority key (Push to Talk or Voice Activity); combines with `mode` and `code`. Without the option the server's default from `/setup` applies (off unless set); managers can switch it for the running raid from `/status`. ⚠️ Callers need some setup first: see [Priority mode setup](#priority-mode-setup) |
+| `/start priority:true`         | Manager       | Start any raid in **priority mode** — callers are relayed only while speaking with Discord's priority key (Voice Activity Priority or Push to Talk (Priority)); combines with `mode` and `code`. Without the option the server's default from `/setup` applies (off unless set); managers can switch it for the running raid from `/status`. ⚠️ Callers need some setup first: see [Priority mode setup](#priority-mode-setup) |
 | `/start code:XXXXXX`           | Manager       | Join an existing relay session as a **listener** — receives host audio but does not capture locally                                               |
 | `/start code:XXXXXX mode:many` | Manager       | Join an existing relay session as an **active participant** — also captures local audio (only effective when the host uses `mode:many` or `mode:one_many`) |
 | `/start code:XXXXXX mode:one_many` | Manager   | Join an existing relay session as a **hub-and-spoke participant** — members in your speaker channels are heard by the host owner, and every local channel hears the host owner (only effective when the host uses `mode:many` or `mode:one_many`) |
@@ -158,8 +158,8 @@ Priority mode relays a caller only while they speak with Discord's priority spea
 
    | Input Mode | Keybind action | Giving a call |
    |---|---|---|
+   | **Voice Activity (recommended)** | **Voice Activity Priority** | press the key, then speak |
    | Push to Talk | **Push to Talk (Priority)** | hold the key while speaking |
-   | Voice Activity | **Voice Activity Priority** | press the key, then speak |
 
 Priority keybinds exist only in Discord's desktop app, so callers on a phone are not relayed while priority mode is on.
 

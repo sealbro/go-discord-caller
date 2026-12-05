@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Translations are machine-made; report mistakes with the "Translation fix" issue form.
   - New command text may take up to an hour to appear.
 
+### Changed
+- **Dependencies**: Go dependencies updated to their latest versions.
+
 ## [0.18.4] - 2026-11-30
 
 ### Fixed

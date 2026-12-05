@@ -568,10 +568,11 @@ flowchart TD
 
 ---
 
-## Priority mode — callers heard only while holding the key
+## Priority mode — callers heard only while priority speaking
 
-In priority mode a caller is relayed only while holding Discord's **Push to
-Talk (Priority)** key. It works in every raid mode. The capture role decides who
+In priority mode a caller is relayed only while speaking with Discord's
+priority on: holding **Push to Talk (Priority)**, or after pressing **Voice
+Activity Priority**. It works in every raid mode. The capture role decides who
 may call; the key decides when.
 
 | Where | Sets | Lasts |
@@ -580,16 +581,14 @@ may call; the key decides when.
 | `/start priority:true` / `false` | this raid, instead of the default | the raid |
 | `/status` button (managers, during a raid) | switches the running raid | the raid; the default is not changed |
 
-> **⚠️ Callers must use Push to Talk.** Priority mode follows Discord's Push to
-> Talk (Priority) key, not the microphone. With the Discord Input Mode set to
-> **Voice Activity**, the priority bit is sent only when the priority key is
-> pressed *before* the caller starts speaking: speak first and press the key
-> mid-sentence, or speak without pressing it, and **nothing is relayed**. Set the
-> Input Mode to **Push to Talk** (User Settings → Voice & Video) and bind
-> **Push to Talk (Priority)** under User Settings → Keybinds → Add a Keybind.
-> Priority Speaker works only in Discord's desktop app, so callers on a phone
-> are never relayed while priority mode is on. Discord's guide:
-> [Setting up Priority Speaker](https://support.discord.com/hc/en-us/articles/360011876531-Setting-up-Priority-Speaker).
+> **⚠️ Callers need a priority keybind.** Priority mode follows Discord's
+> priority speaking, not the microphone. Each caller binds one under User
+> Settings → Keybinds → Add a Keybind, matching their Input Mode: **Push to Talk
+> (Priority)** with Push to Talk (hold it while speaking), or **Voice Activity
+> Priority** with Voice Activity (press it, then speak). Without one, **nothing
+> is relayed**. Priority keybinds exist only in Discord's desktop app, so
+> callers on a phone are never relayed while priority mode is on. Discord's
+> guide: [Setting up Priority Speaker](https://support.discord.com/hc/en-us/articles/360011876531-Setting-up-Priority-Speaker).
 >
 > Give the capture role Discord's **Priority Speaker** permission (Server
 > Settings → Roles). When it lacks it, the `/start` reply and `/status` name the
@@ -602,13 +601,13 @@ sequenceDiagram
     participant H as Speaking hook (each capturing bot)
     participant F as Capture filter
     participant R as Fanout / router
-    Note over C: Input Mode: Push to Talk
-    C->>GW: priority key down
+    Note over C: Push to Talk (Priority) held, or Voice Activity Priority on
+    C->>GW: priority on
     GW->>H: SPEAKING flags 5 (priority on)
     H->>F: held = true
     C-->>F: Opus frames (UDP)
-    F->>R: caller role and key held: relay
-    C->>GW: priority key up
+    F->>R: caller role and priority on: relay
+    C->>GW: priority off
     GW->>H: SPEAKING flags 1 (priority off)
     H->>F: held = false
     C-->>F: Opus frames (UDP)
@@ -617,7 +616,8 @@ sequenceDiagram
 ```
 
 - **The key, not the mic.** Discord sends a speaking message with the priority
-  bit when the key goes down and without it when it comes up. Every bot that
+  bit when priority speaking turns on and without it when it turns off, in
+  either input mode. Every bot that
   captures callers watches its own voice gateway for these, so callers in
   speaker channels (Many Callers, One↔Many) are covered as well as the owner's
   channel, and a bot that rejoins keeps watching.

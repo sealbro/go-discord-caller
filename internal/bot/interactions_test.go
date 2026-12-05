@@ -389,10 +389,18 @@ func TestStatusButton(t *testing.T) {
 		return f
 	}
 
-	t.Run("manager gets the status as a message of its own", func(t *testing.T) {
+	// Each click used to post another ephemeral message, so repeated clicks
+	// piled up copies of the status; it now redraws the message it sits on.
+	t.Run("redraws the message it sits on instead of posting another", func(t *testing.T) {
 		f := m(false)
 		h := newInteractionHarness(t, f)
-		wantEphemeral(t, h.dispatch(componentPayload(memberJSON(permManage), statusButtonID, componentBtn, "")), f.GetStatus(testGuildID).Render(en))
+		upd := wantUpdate(t, h.dispatch(componentPayload(memberJSON(permManage), statusButtonID, componentBtn, "")), "")
+		if want := f.GetStatus(testGuildID).Render(en); *upd.Content != want {
+			t.Errorf("content = %q, want %q", *upd.Content, want)
+		}
+		if upd.Components == nil || !componentsHaveLabel(*upd.Components, en.T("btn.status")) {
+			t.Error("redrawn status lost its status button, so it can no longer be refreshed")
+		}
 	})
 	t.Run("capture role may use it", func(t *testing.T) {
 		h := newInteractionHarness(t, m(true))
@@ -409,8 +417,77 @@ func TestStatusButton(t *testing.T) {
 		h := newInteractionHarness(t, m(false))
 		h.dispatch(slashPayload(memberJSON(permManage), "start"))
 		h.followUp()
-		if got := <-h.buttons; len(got) != 1 || got[0] != statusButtonID {
-			t.Errorf("start reply buttons = %v, want [%s]", got, statusButtonID)
+		if got, want := <-h.buttons, []string{statusButtonID, stopButtonID}; !slices.Equal(got, want) {
+			t.Errorf("start reply buttons = %v, want %v", got, want)
+		}
+	})
+	t.Run("a guest's join reply carries it too", func(t *testing.T) {
+		h := newInteractionHarness(t, m(false))
+		h.dispatch(slashPayload(memberJSON(permManage), "start", stringOption("code", "CODE2345")))
+		if got := h.followUp(); !strings.HasPrefix(got, en.T("raid.joined", "Code", "CODE2345", "Mode", guild.RaidModeAllyListener.Pretty(en))) {
+			t.Fatalf("follow-up = %q, want the join reply", got)
+		}
+		if got, want := <-h.buttons, []string{statusButtonID, stopButtonID}; !slices.Equal(got, want) {
+			t.Errorf("join reply buttons = %v, want %v", got, want)
+		}
+	})
+}
+
+const stopButtonID = "/status/stop"
+
+func TestStopButton(t *testing.T) {
+	t.Parallel()
+	always := func(snowflake.ID) bool { return true }
+	callerOnly := func(snowflake.ID, []snowflake.ID) bool { return true }
+
+	t.Run("a manager stops the raid and the message says so", func(t *testing.T) {
+		var stops atomic.Int32
+		h := newInteractionHarness(t, &fakeManager{hasActiveFn: always, stopFn: func() error { stops.Add(1); return nil }})
+		resp := h.dispatch(componentPayload(memberJSON(permManage), stopButtonID, componentBtn, ""))
+		if resp.typ != discord.InteractionResponseTypeDeferredUpdateMessage {
+			t.Fatalf("response type = %v, want deferred update", resp.typ)
+		}
+		if got := h.followUp(); got != en.T("raid.stopped") {
+			t.Errorf("message = %q, want %q", got, en.T("raid.stopped"))
+		}
+		if got := <-h.buttons; len(got) != 0 {
+			t.Errorf("stopped message still carries buttons %v", got)
+		}
+		if n := stops.Load(); n != 1 {
+			t.Errorf("StopVoiceRaid called %d times, want 1", n)
+		}
+	})
+	t.Run("nothing to stop", func(t *testing.T) {
+		h := newInteractionHarness(t, &fakeManager{stopFn: func() error { return manager.ErrNoActiveSession }})
+		h.dispatch(componentPayload(memberJSON(permManage), stopButtonID, componentBtn, ""))
+		if got := h.followUp(); got != en.T("raid.none_active") {
+			t.Errorf("message = %q, want %q", got, en.T("raid.none_active"))
+		}
+	})
+	t.Run("the capture role cannot stop", func(t *testing.T) {
+		var stops atomic.Int32
+		h := newInteractionHarness(t, &fakeManager{hasActiveFn: always, hasCallerRoleFn: callerOnly, stopFn: func() error { stops.Add(1); return nil }})
+		wantEphemeral(t, h.dispatch(componentPayload(memberJSON(permNone), stopButtonID, componentBtn, "")), en.T("err.need_manager"))
+		if n := stops.Load(); n != 0 {
+			t.Errorf("non-manager stopped the raid %d times", n)
+		}
+	})
+	t.Run("status offers it to managers during a raid only", func(t *testing.T) {
+		for _, tt := range []struct {
+			name   string
+			m      *fakeManager
+			member string
+			want   bool
+		}{
+			{"manager during a raid", &fakeManager{hasActiveFn: always, statusFn: activeStatus}, permManage, true},
+			{"manager with no raid", &fakeManager{statusFn: statusWithSpeakers(1, true)}, permManage, false},
+			{"capture role during a raid", &fakeManager{hasActiveFn: always, statusFn: activeStatus, hasCallerRoleFn: callerOnly}, permNone, false},
+		} {
+			h := newInteractionHarness(t, tt.m)
+			got := componentsHaveLabel(messageComponents(t, h.dispatch(slashPayload(memberJSON(tt.member), "status"))), en.T("btn.stop"))
+			if got != tt.want {
+				t.Errorf("%s: stop offered = %v, want %v", tt.name, got, tt.want)
+			}
 		}
 	})
 }

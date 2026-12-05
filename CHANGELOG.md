@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Stop button**: the start message, the message after joining another server's raid with a code, and a manager's `/status` during a raid have a Stop button that ends the raid without typing `/stop`. The join message also gets the Status button.
+
 ### Changed
 - **Priority mode text**: the `/start` option, the start message and `/status` now recommend Discord's Voice Activity Priority key, with Push to Talk (Priority) as the alternative. Callers no longer need the Push to Talk input mode. The new option text may take up to an hour to appear.
 - **Bots are never relayed**: `/setup` → Bind Roles and the "no capture role" message now say that bots are never relayed, even with the capture role, so a music or TTS bot given the role no longer looks like a broken raid.
 
 ### Fixed
+- **Status button piling up messages**: the Status button now refreshes the message it is on instead of posting a new one on every click.
 - **"Speaker removed" log for bots that were never speakers**: the line now appears only when one of the server's speaker bots leaves, not when any other bot does.
 
 ## [0.19.0] - 2026-12-05

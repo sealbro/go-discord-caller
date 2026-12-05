@@ -96,6 +96,7 @@ btn.priority_default_on: "🎙 Режим приоритета по умолча
 btn.priority_turn_on: "🎙 Включить режим приоритета"
 btn.priority_turn_off: "🎙 Выключить режим приоритета"
 btn.status: "📊 Статус"
+btn.stop: "⏹ Остановить"
 btn.invite: "🔗 Пригласить на сервер"
 btn.enable: "Включить"
 btn.disable: "Выключить"

@@ -158,6 +158,35 @@ func TestStopVoiceRaid_NewStartRefusedUntilTeardownEnds(t *testing.T) {
 	}
 }
 
+// Removing the owner bot from a server must end that server's raid, not only
+// forget its state: the bots would otherwise stay in voice and the relay
+// session would stay open with no guild behind it.
+func TestForgetGuild_EndsTheRunningRaid(t *testing.T) {
+	for _, side := range raidSides {
+		t.Run(side.name, func(t *testing.T) {
+			f := withCallerRole(newCallerRoleFixture(t))
+			side.prepare(f)
+			cancel, err := side.start(f)
+			if err != nil {
+				t.Fatalf("start: %v", err)
+			}
+			defer cancel()
+
+			f.m.ForgetGuild(context.Background(), side.guildID)
+
+			if f.ownerConn.closeCount() == 0 {
+				t.Error("owner bot still in voice after the guild was forgotten")
+			}
+			if f.speakerConn.closeCount() == 0 {
+				t.Error("speaker bot still in voice after the guild was forgotten")
+			}
+			if _, attached := f.m.sessions.GetByGuild(side.guildID); attached {
+				t.Error("relay session still registered for the guild after it was forgotten")
+			}
+		})
+	}
+}
+
 func TestStartVoiceRaid_AbortedStartLeavesWithLiveContext(t *testing.T) {
 	f := withCallerRole(newCallerRoleFixture(t))
 	ctx, cancel := context.WithCancel(context.Background())

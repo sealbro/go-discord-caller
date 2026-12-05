@@ -162,6 +162,9 @@ func (m *Service) RemoveSpeaker(guildID, userID snowflake.ID) {
 	if st == nil {
 		return
 	}
+	if _, isSpeaker := st.Speakers[userID]; !isSpeaker {
+		return
+	}
 	delete(st.Speakers, userID)
 	slog.Info("speaker removed from guild",
 		slog.String("userID", userID.String()),

@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-05
+
 ### Added
 - **Priority mode**: callers are relayed only while they hold Discord's Push to Talk (Priority) key.
   - `/setup` has a server default, off unless set.
@@ -14,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Managers can switch it for the running raid from `/status`; the default stays as it is.
   - Callers need Discord's Push to Talk input mode: with Voice Activity nothing is relayed unless the key is pressed before speaking, and phones have no priority key.
   - `/start` and `/status` warn, naming the role, when the capture role lacks Discord's Priority Speaker permission.
-  - New metric `gdc_session_priority_mode`: whether each running raid is in priority mode.
+  - New metrics: `gdc_session_priority_mode`, whether each running raid is in priority mode, and `gdc_session_priority_check_total`, whether the capture role had Priority Speaker when each raid started.
 - **Six new languages**: the bot now speaks 15.
   - Added Italian, Japanese, Korean, Chinese (Simplified and Traditional), Ukrainian and Vietnamese.
   - Translations are machine-made; report mistakes with the "Translation fix" issue form.

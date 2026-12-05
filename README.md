@@ -61,7 +61,7 @@ The diagram above shows the default **one-caller** mode. The system uses **two t
 
 | Role                   | Description                                                                                                                                                                                                             |
 |------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Owner / Caller bot** | The main bot. It listens in a voice channel, captures audio from users with the configured capture role, and fans it out to all speaker bots.                                                                           |
+| **Owner / Caller bot** | The main bot. It listens in a voice channel, captures audio from members with the configured capture role (never from bots), and fans it out to all speaker bots.                                                                           |
 | **Speaker bots**       | A pool of secondary bots. In default mode each speaker joins its bound channel and plays back relayed audio. In **many-callers** mode (`/start mode:many`) speakers also capture audio, enabling full conference relay. |
 
 All speaker gateways are pre-connected at startup. When a voice raid is started, the owner bot joins its channel, every enabled speaker joins theirs, and audio is streamed in real time via [disgo](https://github.com/disgoorg/disgo) + [godave / libdave](https://github.com/disgoorg/godave) (Discord's DAVE E2EE audio protocol).
@@ -228,7 +228,7 @@ https://discord.com/oauth2/authorize?client_id=<client_id>&scope=bot&permissions
 ### 2. Finish the bot setup
 
 1. In your Discord server, run `/setup` to open the interactive panel:
-   - Bind the **capture role** (required) — only members with this role have their voice relayed; `/start` refuses until it is set. A server joining with a relay code needs its own capture role too, unless it only listens
+   - Bind the **capture role** (required) — only members with this role have their voice relayed, and bots never are, even with the role; `/start` refuses until it is set. A server joining with a relay code needs its own capture role too, unless it only listens
    - Bind the **manager role** — members with this role can use `/start` and `/stop`
    - Bind the **owner bot** to a voice channel
    - Add speaker bots via the **Add Speaker** button and bind each to a voice channel — every bot needs its own channel, `/setup` refuses one that another bot already uses

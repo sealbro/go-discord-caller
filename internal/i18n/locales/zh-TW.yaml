@@ -41,7 +41,7 @@ raid.join_failed: "❌ 無法加入中繼工作階段 `{{.Code}}`"
 raid.join_no_session: "❌ 沒有使用代碼 `{{.Code}}` 的進行中團戰。中繼碼只在主辦伺服器的團戰進行時有效：請對方執行 `/start` 後再試。"
 raid.no_bound_speakers: "⚠️ 本伺服器沒有設定播報機器人。執行 `/setup` → **綁定播報機器人**，啟用一個播報機器人並選擇它的語音頻道，然後再試。\n_綁定依伺服器分別儲存——中繼碼不會帶上另一個伺服器的設定。_"
 raid.no_owner_channel: "⚠️ 主機器人沒有語音頻道——頻道可能已被刪除。執行 `/setup` 選擇一個，然後再試。"
-raid.no_caller_role: "⚠️ 尚未設定收音身分組。執行 `/setup` → **🎭 綁定身分組** 並選擇收音身分組——只有擁有它的成員會被轉播。然後再試。"
+raid.no_caller_role: "⚠️ 尚未設定收音身分組。執行 `/setup` → **🎭 綁定身分組** 並選擇收音身分組——只有擁有它的成員會被轉播，機器人不會。然後再試。"
 raid.no_deafen_permission: "⚠️ 機器人缺少 **拒聽成員（Deafen Members）** 權限。請在 伺服器設定 → 身分組 中授予後再試。"
 raid.join_locked_out: "⏳ 本伺服器輸入錯誤中繼碼的次數過多。請等幾分鐘再試。"
 raid.invalid_code: "❌ 這不是中繼碼。中繼碼由 8 個字母和數字組成，可在主辦伺服器的 /status 中看到。"
@@ -63,6 +63,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **已略過——其語音頻道已不
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**身分組綁定**"
+setup.roles_hint: "-# 只有擁有收音身分組的成員會被轉播。機器人即使擁有該身分組也不會被轉播。"
 setup.speakers_title: "**播報機器人綁定** — 第 {{.Page}}/{{.Total}} 頁"
 setup.no_speakers: "_尚未註冊任何播報機器人。_"
 setup.speakers_count:

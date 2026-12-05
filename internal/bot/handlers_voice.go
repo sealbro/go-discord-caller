@@ -120,7 +120,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				h.followUp(e, loc.T("raid.join_failed", "Code", code)+skipped)
 				return
 			}
-			h.followUp(e, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+h.priorityLines(guildID, loc)+skipped)
+			h.followUpWithRaidButtons(e, loc, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+h.priorityLines(guildID, loc)+skipped)
 		}()
 		return nil
 	}
@@ -196,7 +196,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 		msg += h.priorityLines(guildID, loc)
 		msg += skipped
 		slog.InfoContext(cmdCtx, "voice raid started")
-		h.followUpWithStatusButton(e, loc, msg)
+		h.followUpWithRaidButtons(e, loc, msg)
 	}()
 
 	return nil
@@ -228,19 +228,42 @@ func (h *CommandHandlers) handleStopVoiceRaid(guildID snowflake.ID, loc *i18n.Lo
 	}
 
 	cmdCtx := e.Ctx
-	go func() {
-		if err := h.manager.StopVoiceRaid(cmdCtx, guildID); err != nil {
-			if errors.Is(err, manager.ErrNoActiveSession) {
-				h.followUp(e, loc.T("raid.none_active"))
-				return
-			}
-			slog.WarnContext(cmdCtx, "failed to stop voice raid", slog.String("guildID", guildID.String()), slog.Any("err", err))
-			h.followUp(e, loc.T("raid.stop_failed"))
-			return
-		}
-		h.followUp(e, loc.T("raid.stopped"))
-	}()
+	go h.followUp(e, h.stopRaid(cmdCtx, guildID, loc))
 
+	return nil
+}
+
+// stopRaid stops the guild's raid and returns the reply for whoever asked.
+func (h *CommandHandlers) stopRaid(ctx context.Context, guildID snowflake.ID, loc *i18n.Localizer) string {
+	err := h.manager.StopVoiceRaid(ctx, guildID)
+	switch {
+	case err == nil:
+		return loc.T("raid.stopped")
+	case errors.Is(err, manager.ErrNoActiveSession):
+		return loc.T("raid.none_active")
+	default:
+		slog.WarnContext(ctx, "failed to stop voice raid", slog.String("guildID", guildID.String()), slog.Any("err", err))
+		return loc.T("raid.stop_failed")
+	}
+}
+
+// handleStopButton stops the raid from a start or status message and replaces
+// that message with the outcome, since its buttons no longer apply.
+func (h *CommandHandlers) handleStopButton(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
+	if !h.isManagerAuthorized(guildID, e.Member()) {
+		return e.CreateMessage(ephemeral(loc.T("err.need_manager")))
+	}
+	if err := e.DeferUpdateMessage(); err != nil {
+		return err
+	}
+	ctx := e.Ctx
+	go func() {
+		reply := h.stopRaid(ctx, guildID, loc)
+		update := discord.NewMessageUpdate().WithContent(reply).ClearComponents()
+		if _, err := e.UpdateInteractionResponse(update); err != nil {
+			slog.Warn("failed to update message after stop", slog.Any("err", err))
+		}
+	}()
 	return nil
 }
 
@@ -255,24 +278,26 @@ func (h *CommandHandlers) handleStatus(guildID snowflake.ID, loc *i18n.Localizer
 	})
 }
 
-// handleStatusButton answers a click with the current status as its own
-// message, leaving the message that carries the button as it was.
+// handleStatusButton redraws the message it sits on with the current status,
+// so repeated clicks refresh one message instead of piling up new ones.
 func (h *CommandHandlers) handleStatusButton(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
-	msg := ephemeral(h.statusContent(guildID, loc, e.Member()))
-	msg.Components = h.statusComponents(guildID, loc, e.Member())
-	return e.CreateMessage(msg)
+	return e.UpdateMessage(discord.NewMessageUpdate().
+		WithContent(h.statusContent(guildID, loc, e.Member())).
+		WithComponents(h.statusComponents(guildID, loc, e.Member())...))
 }
 
-// statusComponents offers managers the priority-mode switch while a raid runs.
+// statusComponents offers a refresh to everyone, and to managers while a raid
+// runs the priority-mode switch and a stop button.
 func (h *CommandHandlers) statusComponents(guildID snowflake.ID, loc *i18n.Localizer, member *discord.ResolvedMember) []discord.LayoutComponent {
-	if !h.manager.HasActiveSession(guildID) || !h.isManagerAuthorized(guildID, member) {
-		return nil
+	buttons := []discord.InteractiveComponent{statusButton(loc)}
+	if h.manager.HasActiveSession(guildID) && h.isManagerAuthorized(guildID, member) {
+		priority := discord.NewSecondaryButton(loc.T("btn.priority_turn_on"), "/status/priority/on")
+		if h.manager.PriorityMode(guildID) {
+			priority = discord.NewPrimaryButton(loc.T("btn.priority_turn_off"), "/status/priority/off")
+		}
+		buttons = append(buttons, priority, stopButton(loc))
 	}
-	button := discord.NewSecondaryButton(loc.T("btn.priority_turn_on"), "/status/priority/on")
-	if h.manager.PriorityMode(guildID) {
-		button = discord.NewPrimaryButton(loc.T("btn.priority_turn_off"), "/status/priority/off")
-	}
-	return []discord.LayoutComponent{discord.NewActionRow(button)}
+	return []discord.LayoutComponent{discord.NewActionRow(buttons...)}
 }
 
 // handlePriorityToggle switches priority mode for the running raid only; the
@@ -298,14 +323,19 @@ func (h *CommandHandlers) statusContent(guildID snowflake.ID, loc *i18n.Localize
 	return status.Render(loc)
 }
 
-func statusButtonRow(loc *i18n.Localizer) discord.LayoutComponent {
-	return discord.NewActionRow(discord.NewSecondaryButton(loc.T("btn.status"), "/status/show"))
+func statusButton(loc *i18n.Localizer) discord.ButtonComponent {
+	return discord.NewSecondaryButton(loc.T("btn.status"), "/status/show")
 }
 
-// followUpWithStatusButton is followUp with a button that shows the status.
-func (h *CommandHandlers) followUpWithStatusButton(e *handler.CommandEvent, loc *i18n.Localizer, content string) {
+func stopButton(loc *i18n.Localizer) discord.ButtonComponent {
+	return discord.NewDangerButton(loc.T("btn.stop"), "/status/stop")
+}
+
+// followUpWithRaidButtons is followUp with buttons to show the status and to
+// stop the raid that just started or was joined.
+func (h *CommandHandlers) followUpWithRaidButtons(e *handler.CommandEvent, loc *i18n.Localizer, content string) {
 	msg := ephemeral(content)
-	msg.Components = []discord.LayoutComponent{statusButtonRow(loc)}
+	msg.Components = []discord.LayoutComponent{discord.NewActionRow(statusButton(loc), stopButton(loc))}
 	if _, err := e.CreateFollowupMessage(msg); err != nil {
 		slog.Warn("failed to send follow-up message", slog.Any("err", err))
 	}

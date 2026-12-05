@@ -110,6 +110,7 @@ func (h *CommandHandlers) Register(r handler.Router) {
 	// Start message components
 	r.ButtonComponent("/status/show", h.withStatusAccessButton(h.handleStatusButton))
 	r.ButtonComponent("/status/priority/{state}", h.withStatusAccessButton(h.handlePriorityToggle))
+	r.ButtonComponent("/status/stop", h.withStatusAccessButton(h.handleStopButton))
 
 	// Main setup menu components
 	r.SelectMenuComponent("/setup/bind-role", h.withGuildSelectMenu(h.handleBindRoleMenu))

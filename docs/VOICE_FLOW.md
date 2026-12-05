@@ -585,9 +585,11 @@ may call; the key decides when.
 > **Voice Activity**, the priority bit is sent only when the priority key is
 > pressed *before* the caller starts speaking: speak first and press the key
 > mid-sentence, or speak without pressing it, and **nothing is relayed**. Set the
-> Input Mode to **Push to Talk** and bind the Push to Talk (Priority) key in
-> Discord's Voice & Video settings. Mobile apps have no priority key, so callers
-> on a phone are never relayed while priority mode is on.
+> Input Mode to **Push to Talk** (User Settings → Voice & Video) and bind
+> **Push to Talk (Priority)** under User Settings → Keybinds → Add a Keybind.
+> Priority Speaker works only in Discord's desktop app, so callers on a phone
+> are never relayed while priority mode is on. Discord's guide:
+> [Setting up Priority Speaker](https://support.discord.com/hc/en-us/articles/360011876531-Setting-up-Priority-Speaker).
 >
 > Give the capture role Discord's **Priority Speaker** permission (Server
 > Settings → Roles). When it lacks it, the `/start` reply and `/status` name the

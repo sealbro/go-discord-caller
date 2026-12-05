@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Priority mode text**: the `/start` option, the start message and `/status` now recommend Discord's Voice Activity Priority key, with Push to Talk (Priority) as the alternative. Callers no longer need the Push to Talk input mode. The new option text may take up to an hour to appear.
+
 ## [0.19.0] - 2026-12-05
 
 ### Added

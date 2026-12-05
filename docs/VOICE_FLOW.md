@@ -571,8 +571,8 @@ flowchart TD
 ## Priority mode — callers heard only while priority speaking
 
 In priority mode a caller is relayed only while speaking with Discord's
-priority on: holding **Push to Talk (Priority)**, or after pressing **Voice
-Activity Priority**. It works in every raid mode. The capture role decides who
+priority on: after pressing **Voice Activity Priority** (recommended), or
+while holding **Push to Talk (Priority)**. It works in every raid mode. The capture role decides who
 may call; the key decides when.
 
 | Where | Sets | Lasts |
@@ -583,9 +583,9 @@ may call; the key decides when.
 
 > **⚠️ Callers need a priority keybind.** Priority mode follows Discord's
 > priority speaking, not the microphone. Each caller binds one under User
-> Settings → Keybinds → Add a Keybind, matching their Input Mode: **Push to Talk
-> (Priority)** with Push to Talk (hold it while speaking), or **Voice Activity
-> Priority** with Voice Activity (press it, then speak). Without one, **nothing
+> Settings → Keybinds → Add a Keybind, matching their Input Mode: **Voice
+> Activity Priority** with Voice Activity (recommended: press it, then speak), or
+> **Push to Talk (Priority)** with Push to Talk (hold it while speaking). Without one, **nothing
 > is relayed**. Priority keybinds exist only in Discord's desktop app, so
 > callers on a phone are never relayed while priority mode is on. Discord's
 > guide: [Setting up Priority Speaker](https://support.discord.com/hc/en-us/articles/360011876531-Setting-up-Priority-Speaker).
@@ -601,7 +601,7 @@ sequenceDiagram
     participant H as Speaking hook (each capturing bot)
     participant F as Capture filter
     participant R as Fanout / router
-    Note over C: Push to Talk (Priority) held, or Voice Activity Priority on
+    Note over C: Voice Activity Priority on, or Push to Talk (Priority) held
     C->>GW: priority on
     GW->>H: SPEAKING flags 5 (priority on)
     H->>F: held = true

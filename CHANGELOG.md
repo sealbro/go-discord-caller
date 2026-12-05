@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.19.1] - 2026-12-06
+
 ### Added
 - **Stop button**: the start message, the message after joining another server's raid with a code, and a manager's `/status` during a raid have a Stop button that ends the raid without typing `/stop`. The join message also gets the Status button.
 

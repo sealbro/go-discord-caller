@@ -695,6 +695,7 @@ A raid ends when a manager runs `/stop`, or by itself in these cases:
 | Callers are there and unmuted, but nobody speaks                                            | Raid stops after the same timeout: Discord sends nothing while a member is quiet |
 | Callers are there, but nobody is in a speaker's channel to hear them                        | Raid stops after the same timeout                             |
 | Only members without the capture role, or only bots, are in the channels                    | Raid stops after the same timeout                             |
+| A bot with the capture role is speaking (a music or TTS bot, say)                            | Not captured: bot accounts are never relayed, so it does not keep the raid alive either |
 | Someone with the caller role is in a voice channel without any of the bots                 | Not counted; the raid stops after the same timeout            |
 | The host server of a relay runs `/stop`                                                     | Every guest session is torn down                              |
 | The bot is removed from the server                                                          | Its raid is stopped                                           |

@@ -134,7 +134,7 @@ Then run `/setup` in your server to bind the capture role, manager role, owner c
 
 ![The /setup panel: capture and manager roles, each bot bound to a voice channel, language and buttons](assets/screenshots/03-setup-overview.png){ width="480" loading=lazy }
 
-**Bind Roles** picks who is relayed (capture role) and who may start and stop raids (manager role):
+**Bind Roles** picks who is relayed (capture role) and who may start and stop raids (manager role). Bots are never relayed, even with the capture role:
 
 ![Bind Roles: capture and manager role pickers](assets/screenshots/04-setup-bind-roles.png){ width="480" loading=lazy }
 

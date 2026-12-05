@@ -41,7 +41,7 @@ raid.join_failed: "❌ Nie udało się dołączyć do sesji relay `{{.Code}}`"
 raid.join_no_session: "❌ Żaden rajd nie trwa z kodem `{{.Code}}`. Kod relay działa tylko podczas rajdu serwera-gospodarza: poproś gospodarza o uruchomienie `/start` i spróbuj ponownie."
 raid.no_bound_speakers: "⚠️ Na tym serwerze nie skonfigurowano żadnych botów speaker. Uruchom `/setup` → **Powiąż speakerów**, włącz speakera i wybierz jego kanał głosowy, a następnie spróbuj ponownie.\n_Przypisania są osobne dla każdego serwera — kod relay nie przenosi konfiguracji z drugiego serwera._"
 raid.no_owner_channel: "⚠️ Bot owner nie ma kanału głosowego — mógł zostać usunięty. Uruchom `/setup`, wybierz kanał i spróbuj ponownie."
-raid.no_caller_role: "⚠️ Nie ustawiono roli przechwytywania. Uruchom `/setup` → **🎭 Powiąż role** i wybierz rolę przechwytywania — przekazywani są tylko członkowie, którzy ją mają. Następnie spróbuj ponownie."
+raid.no_caller_role: "⚠️ Nie ustawiono roli przechwytywania. Uruchom `/setup` → **🎭 Powiąż role** i wybierz rolę przechwytywania — przekazywani są tylko członkowie, którzy ją mają, nigdy boty. Następnie spróbuj ponownie."
 raid.no_deafen_permission: "⚠️ Bot nie ma uprawnienia **Wyciszaj słuch członków**. Nadaj je w Ustawienia serwera → Role i spróbuj ponownie."
 raid.join_locked_out: "⏳ Zbyt wiele błędnych kodów przekaźnika z tego serwera. Odczekaj kilka minut i spróbuj ponownie."
 raid.invalid_code: "❌ To nie jest kod przekaźnika. Kod składa się z 8 liter i cyfr, jak ten pokazany w /status na serwerze hosta."
@@ -66,6 +66,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **Pominięte — ich kanał głosowy j
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**Powiązania ról**"
+setup.roles_hint: "-# Przekazywani są tylko członkowie z rolą przechwytywania. Boty nigdy nie są przekazywane, nawet z tą rolą."
 setup.speakers_title: "**Powiązania speakerów** — Strona {{.Page}}/{{.Total}}"
 setup.no_speakers: "_Brak zarejestrowanych speakerów._"
 setup.speakers_count:

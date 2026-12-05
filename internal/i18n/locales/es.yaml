@@ -41,7 +41,7 @@ raid.join_failed: "❌ Error al unirse a la sesión de relay `{{.Code}}`"
 raid.join_no_session: "❌ No hay ninguna raid activa con el código `{{.Code}}`. Un código de relay solo funciona mientras la raid del servidor anfitrión está en marcha: pide al anfitrión que ejecute `/start` y vuelve a intentarlo."
 raid.no_bound_speakers: "⚠️ No hay bots speaker configurados en este servidor. Ejecuta `/setup` → **Vincular speakers**, activa un speaker y elige su canal de voz, luego inténtalo de nuevo.\n_Las vinculaciones son por servidor: un código de relay no traslada la configuración del otro servidor._"
 raid.no_owner_channel: "⚠️ El bot owner no tiene canal de voz; puede que se haya eliminado. Ejecuta `/setup`, elige uno y vuelve a intentarlo."
-raid.no_caller_role: "⚠️ No hay ningún rol de captura configurado. Ejecuta `/setup` → **🎭 Vincular roles** y elige el rol de captura — solo se retransmite a los miembros que lo tienen. Luego inténtalo de nuevo."
+raid.no_caller_role: "⚠️ No hay ningún rol de captura configurado. Ejecuta `/setup` → **🎭 Vincular roles** y elige el rol de captura — solo se retransmite a los miembros que lo tienen, nunca a bots. Luego inténtalo de nuevo."
 raid.no_deafen_permission: "⚠️ El bot no tiene el permiso **Ensordecer miembros**. Concédelo en Ajustes del servidor → Roles y vuelve a intentarlo."
 raid.join_locked_out: "⏳ Demasiados códigos de relé incorrectos desde este servidor. Espera unos minutos e inténtalo de nuevo."
 raid.invalid_code: "❌ Eso no es un código de relé. Un código tiene 8 letras y dígitos, como el que se muestra en /status en el servidor anfitrión."
@@ -64,6 +64,7 @@ raid.skipped_missing_channel: "\n\n⚠️ **Omitidos: su canal de voz ya no exis
 
 # ── Setup UI ──────────────────────────────────────────────────────────────────
 setup.roles_title: "**Vinculación de roles**"
+setup.roles_hint: "-# Solo se retransmite a los miembros con el rol de captura. Los bots nunca se retransmiten, aunque tengan el rol."
 setup.speakers_title: "**Vinculación de speakers** — Página {{.Page}}/{{.Total}}"
 setup.no_speakers: "_Aún no hay speakers registrados._"
 setup.speakers_count:

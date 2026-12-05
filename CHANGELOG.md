@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Priority mode text**: the `/start` option, the start message and `/status` now recommend Discord's Voice Activity Priority key, with Push to Talk (Priority) as the alternative. Callers no longer need the Push to Talk input mode. The new option text may take up to an hour to appear.
 - **Bots are never relayed**: `/setup` → Bind Roles and the "no capture role" message now say that bots are never relayed, even with the capture role, so a music or TTS bot given the role no longer looks like a broken raid.
 
+### Fixed
+- **"Speaker removed" log for bots that were never speakers**: the line now appears only when one of the server's speaker bots leaves, not when any other bot does.
+
 ## [0.19.0] - 2026-12-05
 
 ### Added

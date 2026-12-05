@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"slices"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -246,6 +248,30 @@ func TestRemoveSpeaker(t *testing.T) {
 
 	if got := speakerIDs(m.GetStatus(testGuildID)); !slices.Equal(got, []snowflake.ID{speakerTwo}) {
 		t.Errorf("speakers = %v, want [%s]", got, speakerTwo)
+	}
+}
+
+// Any bot leaving the server reaches RemoveSpeaker, so a bot that was never a
+// speaker must not be logged as a removed one.
+func TestRemoveSpeakerLogsOnlyRegisteredSpeakers(t *testing.T) {
+	logs := &lockedBuffer{}
+	prevLogger := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(logs, nil)))
+	t.Cleanup(func() { slog.SetDefault(prevLogger) })
+
+	const otherBot snowflake.ID = 699
+	m, _ := newGuildService(newSpeakerPool(speakerOne),
+		&membersRest{members: map[snowflake.ID]bool{speakerOne: true}})
+	m.EnsureGuildReady(testGuildID)
+
+	m.RemoveSpeaker(testGuildID, otherBot)
+	if got := strings.Count(logs.String(), "speaker removed from guild"); got != 0 {
+		t.Fatalf("a non-speaker bot leaving logged %d speaker removals, want 0:\n%s", got, logs)
+	}
+
+	m.RemoveSpeaker(testGuildID, speakerOne)
+	if got := strings.Count(logs.String(), "speaker removed from guild"); got != 1 {
+		t.Errorf("registered speaker leaving logged %d speaker removals, want 1:\n%s", got, logs)
 	}
 }
 

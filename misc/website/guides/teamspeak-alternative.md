@@ -2,10 +2,11 @@
 title: "TeamSpeak and Mumble Alternative: Shot Calling on Discord"
 description: >-
   Run shot calling inside Discord instead of a separate TeamSpeak or Mumble server.
-  A voice relay bot sends one caller to many squad channels, across servers.
+  A voice relay bot sends one caller to many squad channels, across servers, and
+  priority mode works like a whisper or shout key.
 keywords: >-
   teamspeak alternative, mumble alternative, discord instead of teamspeak, discord shot caller bot,
-  guild voice comms without teamspeak
+  guild voice comms without teamspeak, teamspeak whisper on discord, mumble shout on discord
 ---
 
 # TeamSpeak and Mumble alternative for shot calling
@@ -20,7 +21,18 @@ Many guilds keep a separate TeamSpeak or Mumble server only because Discord make
 | One voice to many channels | One big room | Caller speaks once, each squad channel hears it |
 | Allied guilds | Share one server | Each guild keeps its own server; link with a relay code |
 | Many callers | Everyone in one room | Conference mode with mix-minus (no echo) |
+| Squad talk vs. calls to everyone | A whisper or shout key reaches other channels | Priority mode: talk to your own channel as usual, press Discord's priority key to reach every squad |
 | Hosting | You run the server | Hosted bot, or self-host with Docker |
+
+## Whisper-style calls with priority mode
+
+On TeamSpeak or Mumble a commander talks to their own channel and holds a whisper or shout key to reach the others. Priority mode does the same on Discord: callers chat with their own channel as usual, and only what they say with Discord's priority key on is relayed to every squad channel. While they do, Discord also lowers everyone else in their channel.
+
+1. Server Settings → Roles → the capture role → turn on **Priority Speaker**.
+2. Each caller adds a keybind in User Settings → Keybinds: **Voice Activity Priority** (press, then speak) or **Push to Talk (Priority)** (hold while speaking).
+3. Run `/start priority:True`, or make it the default in `/setup`. The `/status` button turns it on or off during a raid.
+
+Priority keybinds exist only in Discord's desktop app, so callers on a phone are not relayed while priority mode is on.
 
 ## Where a dedicated server is still better
 

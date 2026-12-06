@@ -94,7 +94,7 @@ flowchart TB
         A2 <-->|"🟢"| B2
     end
 
-    subgraph M3["3️⃣ One ↔ many / star — /start mode:one-many"]
+    subgraph M3["3️⃣ One ↔ many / star — /start mode:one_many"]
         direction LR
         O3["🎙️ Owner ⭐ hub"] -->|"🟢 owner → all"| A3["🔊 Speaker 1"]
         O3 -->|"🟢 owner → all"| B3["🔊 Speaker 2"]

@@ -31,11 +31,11 @@ Guild wars in Where Winds Meet involve many members coordinating at once. When t
 ## Set it up in a few minutes
 
 1. [Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038) to your server, or [self-host it](https://github.com/sealbro/go-discord-caller).
-2. Run `/setup`: pick the role that may speak (the capture role) and the role that may start sessions.
-3. Bind one speaker bot to each squad voice channel.
-4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel.
+2. Run `/setup` → **Bind Roles**: pick the capture role (who is relayed) and, optionally, a manager role (who may start raids; Manage Server is enough without one).
+3. Bind the owner bot to the command channel, add speaker bots with **Add Speaker**, and bind each one to a squad voice channel.
+4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.
 
-Need more than one caller? Use `/start mode:many` for a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Use `/start mode:one-many`. Details: [how it works](../voice-flow.md).
+Need more than one caller? Use `/start mode:many` for a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Use `/start mode:one_many`. Details: [how it works](../voice-flow.md).
 
 ## Related
 

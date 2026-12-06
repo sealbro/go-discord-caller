@@ -353,6 +353,8 @@ func (m *Service) ownerVoice(guildID snowflake.ID) pool.GuildVoice {
 	return pool.NewGuildVoice(vm, channelID).ForBot(m.ownerBotID)
 }
 
+// seedGuildSpeakers registers the pool bots found in the owner's member cache,
+// so warmGuildCache must run first.
 func (m *Service) seedGuildSpeakers(guildID, ownerID snowflake.ID) {
 	type initSpeaker struct {
 		id      snowflake.ID
@@ -361,7 +363,7 @@ func (m *Service) seedGuildSpeakers(guildID, ownerID snowflake.ID) {
 	}
 	var speakers []initSpeaker
 	for _, botUserID := range m.poolSvc.GetIDs() {
-		if !m.isGuildMember(guildID, botUserID) {
+		if _, ok := m.ownerClient.Caches.Member(guildID, botUserID); !ok {
 			continue
 		}
 		newSpeaker, err := m.newSpeaker(guildID, botUserID)

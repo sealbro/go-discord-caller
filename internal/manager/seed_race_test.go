@@ -9,7 +9,6 @@ import (
 	"github.com/disgoorg/disgo/bot"
 	"github.com/disgoorg/snowflake/v2"
 	"github.com/sealbro/go-discord-caller/internal/guild"
-	"github.com/sealbro/go-discord-caller/internal/store"
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
@@ -38,13 +37,8 @@ func (emptyPool) Shutdown(context.Context)                       {}
 func TestSetupSpeakers_SeedsGuildNotYetReachedByStartupSeeding(t *testing.T) {
 	t.Parallel()
 
-	m := &Service{
-		statuses:   make(map[snowflake.ID]*guild.Status),
-		store:      store.NewInMemoryStore(),
-		poolSvc:    emptyPool{},
-		ownerBotID: testBotID,
-		reconnect:  newReconnectState(),
-	}
+	m := newSeedService(&seedRest{})
+	m.poolSvc = emptyPool{}
 
 	_, err := m.setupSpeakers(context.Background(), testGuildID, guild.RaidModeOneCaller, nil, telemetry.GuildMetrics{}, time.Now())
 

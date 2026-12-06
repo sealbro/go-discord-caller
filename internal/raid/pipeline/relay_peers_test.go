@@ -115,6 +115,7 @@ func testRelayInputKeepsTwoTalkingPeersApart(t *testing.T) {
 
 	const frames = 50
 	peerA, peerB := tonePackets(t, 140, frames), tonePackets(t, 230, frames)
+	stepOffTheTickGrid()
 	for i := range frames {
 		time.Sleep(frameInterval)
 		session.BroadcastFromGuild(relayTestPeerA, opus.CopyOpusFrame(peerA[i]))
@@ -135,6 +136,13 @@ func testRelayInputKeepsTwoTalkingPeersApart(t *testing.T) {
 
 // frameInterval is the pace a peer's relay mixer sends at.
 const frameInterval = 20 * time.Millisecond
+
+// stepOffTheTickGrid moves the test half a frame off the mixer's 20 ms tick
+// grid, so frames sent every frameInterval afterwards never share a fake
+// instant with a tick. On the same instant the tick can run between two
+// peers' frames, put their streams a tick apart, and emit one frame more.
+// Call it once per test: a second call puts the test back on the grid.
+func stepOffTheTickGrid() { time.Sleep(frameInterval / 2) }
 
 // tonePCM is one stereo 20 ms frame of a harmonic tone, continuous across
 // consecutive frames.
@@ -362,6 +370,7 @@ func testListenerGuestMixesThePeersOfASharedMix(t *testing.T) {
 
 	const frames = 50
 	host, guest := tonePackets(t, 140, frames), tonePackets(t, 230, 2*frames)
+	stepOffTheTickGrid()
 	for i := range frames {
 		time.Sleep(frameInterval)
 		p.AllySession.BroadcastFromGuild(otherGuest, opus.CopyOpusFrame(guest[i]))

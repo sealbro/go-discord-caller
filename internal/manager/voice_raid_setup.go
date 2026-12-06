@@ -302,7 +302,7 @@ func (m *Service) speakersAfterSeeding(guildID snowflake.ID) ([]guild.Speaker, e
 	if !errors.Is(err, ErrNoGuildStatus) {
 		return speakers, err
 	}
-	m.seedGuildSpeakers(guildID, m.ownerBotID)
+	m.seedGuild(guildID)
 	return m.snapshotSpeakers(guildID)
 }
 

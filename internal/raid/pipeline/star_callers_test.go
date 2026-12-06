@@ -60,6 +60,7 @@ func testStarSpeakersGetOneStream(t *testing.T, callerCount int) {
 
 	const frames = 50
 	streams := [][][]byte{tonePackets(t, 140, frames), tonePackets(t, 230, frames)}[:callerCount]
+	stepOffTheTickGrid()
 	for i := range frames {
 		time.Sleep(frameInterval)
 		for c, user := range callers {

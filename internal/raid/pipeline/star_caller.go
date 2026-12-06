@@ -61,11 +61,16 @@ func (StarCallerPipeline) Build(ctx context.Context, p Params) (*guild.Session, 
 		})
 	}
 
-	hubMixer, err := opus.NewMixer(p.GM.OpusMetrics())
+	hubMixer, err := opus.NewMixer(p.GM.OpusMetrics(), p.MixerBitrate.option(p.OV.ChannelID()))
 	if err != nil {
 		return nil, nil, fmt.Errorf("create hub mixer: %w", err)
 	}
-	relayMixer, err := opus.NewMixer(p.GM.OpusMetrics())
+	// The relay mix is also what every speaker channel plays.
+	speakerChannels := make([]snowflake.ID, len(speakerSlots))
+	for i, slot := range speakerSlots {
+		speakerChannels[i] = slot.ChannelID
+	}
+	relayMixer, err := opus.NewMixer(p.GM.OpusMetrics(), p.MixerBitrate.option(speakerChannels...))
 	if err != nil {
 		return nil, nil, fmt.Errorf("create relay mixer: %w", err)
 	}

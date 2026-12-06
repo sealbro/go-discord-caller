@@ -200,6 +200,7 @@ func New(cfg *config.Config, st store.Store, meter metric.Meter) (*Bot, error) {
 	daveStalls.SetHandler(managerSvc.OnEncryptStall)
 	poolSvc.SetFreshGatewayHandler(managerSvc.OnSpeakerFreshGateway)
 	managerSvc.SetSessionIdleTimeout(cfg.SessionIdleTimeout)
+	managerSvc.SetMixerMaxBitrate(cfg.MixerMaxBitrate)
 
 	bundle, err := i18n.NewBundle()
 	if err != nil {

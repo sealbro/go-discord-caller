@@ -35,8 +35,21 @@ const (
 	// nothing to drain and SetPaused(false) wakes it at once; the slow tick only
 	// covers frames that slipped in around the pause and foreign AudioSources.
 	parkedTickDur = 200 * time.Millisecond
-	mixerBitrate  = 64000 // bits per second sent to Opus encoder; matches Discord source bitrate
 )
+
+// Mixer encoder bitrates, in bits per second. DefaultBitrate matches a Discord
+// voice channel's default; DefaultMaxBitrate is the cap when none is configured.
+// A mixer's bitrate is clamped to [MinBitrate, MaxBitrate], the range Discord
+// lets a channel be set to plus Opus's own ceiling.
+const (
+	DefaultBitrate    = 64000
+	DefaultMaxBitrate = 128000
+	MinBitrate        = 8000
+	MaxBitrate        = 510000
+)
+
+// ClampBitrate limits bps to [MinBitrate, MaxBitrate].
+func ClampBitrate(bps int) int { return max(MinBitrate, min(MaxBitrate, bps)) }
 
 // mixerComplexity is the Opus encoder complexity (0–10). 8 keeps audible
 // quality close to Discord's source for mix-mode re-encodes (same-channel
@@ -44,14 +57,10 @@ const (
 // headroom because encode is only invoked when len(framesBuf) >= 2.
 const mixerComplexity = 8
 
-// encodedFrameCap is the pool buffer capacity for re-encoded Opus output frames,
-// calculated as 4× the nominal CBR frame size to absorb VBR overshoot and FEC padding.
-// Nominal: mixerBitrate (bps) × frame duration (ms) / 1000 / 8 bytes
-//
-//	= 64000 × 20 / 1000 / 8 = 160 bytes  →  pool cap = 640 bytes.
-//
-// frame duration in ms = mixerFrameSize samples / (mixerSampleRate / 1000) = 960 / 48 = 20.
-const encodedFrameCap = mixerBitrate * (mixerFrameSize / (mixerSampleRate / 1000)) / 1000 / 8 * 4
+// encodedFrameCap is the pool buffer capacity for re-encoded Opus output frames:
+// the largest packet Opus produces for one 20 ms frame (RFC 6716 §3.2.1), so a
+// mixer at any bitrate up to MaxBitrate never falls back to allocating.
+const encodedFrameCap = 1275
 
 // encodedBuf is a fixed-size array backing encoded-frame pool entries (single allocation on miss).
 type encodedBuf [encodedFrameCap]byte
@@ -147,10 +156,27 @@ type Mixer struct {
 	encodeBuf []byte
 }
 
+// MixerOption configures a Mixer at construction.
+type MixerOption func(*mixerConfig)
+
+type mixerConfig struct {
+	bitrate int
+}
+
+// WithBitrate sets the encoder bitrate in bits per second, clamped by
+// ClampBitrate. Without it the mixer encodes at DefaultBitrate.
+func WithBitrate(bps int) MixerOption {
+	return func(c *mixerConfig) { c.bitrate = ClampBitrate(bps) }
+}
+
 // NewMixer creates a Mixer ready to accept inputs and run.
 // metrics is a pre-baked recorder (guild_id already embedded); obtain one via
 // OpusMetrics.For(guildID).
-func NewMixer(metrics telemetry.OpusRecorder) (*Mixer, error) {
+func NewMixer(metrics telemetry.OpusRecorder, opts ...MixerOption) (*Mixer, error) {
+	cfg := mixerConfig{bitrate: DefaultBitrate}
+	for _, opt := range opts {
+		opt(&cfg)
+	}
 	// AppAudio rather than AppVoIP: the mixer's input is summed PCM from
 	// multiple simultaneous speakers, not a single-voice stream. AppVoIP's
 	// voice-processing (noise suppression, DTX hangover) distorts mixed
@@ -166,7 +192,7 @@ func NewMixer(metrics telemetry.OpusRecorder) (*Mixer, error) {
 	// DTX is intentionally left off (default). For a relay mixer it injects
 	// comfort-noise packets at low-amplitude moments which the listener
 	// decodes as glitchy artifacts at every speech onset.
-	if err := enc.SetBitrate(mixerBitrate); err != nil {
+	if err := enc.SetBitrate(cfg.bitrate); err != nil {
 		return nil, fmt.Errorf("mixer: set bitrate: %w", err)
 	}
 	// In-band FEC embeds redundancy so the receiver can reconstruct a lost packet

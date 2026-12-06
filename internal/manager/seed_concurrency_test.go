@@ -2,6 +2,7 @@ package manager
 
 import (
 	"errors"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"testing/synctest"
@@ -19,20 +20,40 @@ type fixedPool struct{ emptyPool }
 
 func (fixedPool) GetIDs() []snowflake.ID { return []snowflake.ID{701, 702, 703} }
 
-// seedRest is a Discord where no pool bot is in any guild. Every member lookup
-// first passes onLookup, which a test uses to hold lookups in flight.
+func (p fixedPool) GetClientByID(id snowflake.ID) (*bot.Client, bool) {
+	caches := cache.New()
+	caches.SetSelfUser(discord.OAuth2User{User: discord.User{ID: id}})
+	return &bot.Client{Caches: caches}, true
+}
+
+// seedRest is a Discord where only the members in present are in a guild. Every
+// member lookup first passes onLookup, which a test uses to hold lookups in
+// flight.
 type seedRest struct {
 	rest.Rest
 	requests atomic.Int32
 	onLookup func()
+	present  map[snowflake.ID]bool
+
+	mu            sync.Mutex
+	memberLookups map[snowflake.ID]int
 }
 
-func (r *seedRest) GetMember(snowflake.ID, snowflake.ID, ...rest.RequestOpt) (*discord.Member, error) {
+func (r *seedRest) GetMember(guildID, userID snowflake.ID, _ ...rest.RequestOpt) (*discord.Member, error) {
 	r.requests.Add(1)
+	r.mu.Lock()
+	if r.memberLookups == nil {
+		r.memberLookups = make(map[snowflake.ID]int)
+	}
+	r.memberLookups[userID]++
+	r.mu.Unlock()
 	if r.onLookup != nil {
 		r.onLookup()
 	}
-	return nil, errors.New("unknown member")
+	if !r.present[userID] {
+		return nil, errors.New("unknown member")
+	}
+	return &discord.Member{GuildID: guildID, User: discord.User{ID: userID}}, nil
 }
 
 func (r *seedRest) GetGuildChannels(snowflake.ID, ...rest.RequestOpt) ([]discord.GuildChannel, error) {
@@ -52,7 +73,7 @@ func newSeedService(rst *seedRest) *Service {
 }
 
 // After a restart the member cache is cold, so seeding a guild costs one REST
-// round trip per pool bot (twice: the membership check and the cache warm-up).
+// round trip per pool bot.
 // Seeding the guilds one after another makes the window in which /setup shows no
 // speakers grow with the number of guilds; observed in production 2026-11-01,
 // where two restarts left the guilds unseeded for 8 and 4 minutes.
@@ -102,6 +123,35 @@ func TestEnsureGuildReady_JoinsSeedingAlreadyInFlight(t *testing.T) {
 
 		if got := rst.requests.Load(); got != perSeeding {
 			t.Errorf("REST requests = %d, want %d: EnsureGuildReady repeated the lookups of a seeding already in flight", got, perSeeding)
+		}
+	})
+}
+
+// Discord limits member reads per guild, so every extra read in a guild's
+// seeding burst brings it closer to a 429. After a deploy each pool bot was
+// read twice per guild: once to check membership and again to warm the cache,
+// because neither step kept what the other learned (2026-12-06: 35 member-read
+// 429s right after each of two deploys).
+func TestSeedGuild_ReadsEachMemberOnce(t *testing.T) {
+	t.Parallel()
+	synctest.Test(t, func(t *testing.T) {
+		const inGuild = snowflake.ID(702)
+		rst := &seedRest{present: map[snowflake.ID]bool{testBotID: true, inGuild: true}}
+		m := newSeedService(rst)
+
+		m.SeedExistingSpeakers([]snowflake.ID{11})
+
+		for _, id := range append([]snowflake.ID{testBotID}, fixedPool{}.GetIDs()...) {
+			if got := rst.memberLookups[id]; got != 1 {
+				t.Errorf("member %d read %d times while seeding one guild, want 1", id, got)
+			}
+		}
+		speakers, err := m.snapshotSpeakers(11)
+		if err != nil {
+			t.Fatalf("snapshotSpeakers: %v", err)
+		}
+		if len(speakers) != 1 || speakers[0].ID != inGuild {
+			t.Errorf("registered speakers = %v, want only the pool bot in the guild (%d)", speakers, inGuild)
 		}
 	})
 }

@@ -67,8 +67,8 @@ func (m *Service) SeedExistingSpeakers(guildIDs []snowflake.ID) {
 
 func (m *Service) seedGuild(guildID snowflake.ID) {
 	m.seeding.do(guildID, func() {
-		m.seedGuildSpeakers(guildID, m.ownerBotID)
 		m.warmGuildCache(guildID)
+		m.seedGuildSpeakers(guildID, m.ownerBotID)
 	})
 }
 

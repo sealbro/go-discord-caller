@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Mixed audio follows the channel's bitrate**: when two or more callers are mixed, the mix is encoded at the voice channel's bitrate instead of a fixed 64 kbps, so channels on boosted servers sound as good as Discord allows. `MIXER_MAX_BITRATE` caps it (default `128000`). A single caller is still relayed untouched.
+- **Mixed audio follows the channel's bitrate**: when two or more callers are mixed, the mix is encoded at the voice channel's bitrate instead of a fixed 64 kbps, so channels on boosted servers sound as good as Discord allows. `MIXER_MAX_BITRATE` caps it (default `128000`). A single caller is still relayed untouched. The new `gdc.mixer.encoded.bytes.total` metric shows the bitrate mixes actually go out at.
 
 ### Changed
 - **Fewer Discord requests after a restart**: preparing each server at startup now looks up each speaker bot once instead of twice. That halves the burst of requests and the "rate limit exceeded" warnings that followed every restart.

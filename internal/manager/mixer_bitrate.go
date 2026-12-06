@@ -11,15 +11,16 @@ import (
 // SetMixerMaxBitrate caps the bitrate mixers re-encode at; 0 keeps the
 // built-in default. Call once at startup, before any session is started.
 func (m *Service) SetMixerMaxBitrate(bps int) {
-	if bps == 0 {
-		m.mixerMaxBitrate = opus.DefaultMaxBitrate
-		return
+	m.mixerMaxBitrate = opus.DefaultMaxBitrate
+	if bps != 0 {
+		m.mixerMaxBitrate = opus.ClampBitrate(bps)
 	}
-	m.mixerMaxBitrate = opus.ClampBitrate(bps)
-	if m.mixerMaxBitrate != bps {
+	if bps != 0 && m.mixerMaxBitrate != bps {
 		slog.Warn("mixer max bitrate out of range; clamped",
 			slog.Int("requested", bps), slog.Int("bitrate", m.mixerMaxBitrate))
+		return
 	}
+	slog.Info("mixer max bitrate", slog.Int("bitrate", m.mixerMaxBitrate))
 }
 
 // mixerBitrate is the bitrate for a mixer whose output plays in channelIDs:

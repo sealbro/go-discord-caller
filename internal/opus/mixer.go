@@ -57,12 +57,13 @@ func ClampBitrate(bps int) int { return max(MinBitrate, min(MaxBitrate, bps)) }
 // headroom because encode is only invoked when len(framesBuf) >= 2.
 const mixerComplexity = 8
 
-// encodedFrameCap is the pool buffer capacity for re-encoded Opus output frames:
-// the largest packet Opus produces for one 20 ms frame (RFC 6716 §3.2.1), so a
-// mixer at any bitrate up to MaxBitrate never falls back to allocating.
+// encodedFrameCap is the pool buffer capacity for Opus packets, received or
+// mixed: the largest packet Opus produces for one 20 ms frame (RFC 6716
+// §3.2.1), so a packet at any bitrate up to MaxBitrate never falls back to
+// allocating — the relay copies each one per guest listener, 50 times a second.
 const encodedFrameCap = 1275
 
-// encodedBuf is a fixed-size array backing encoded-frame pool entries (single allocation on miss).
+// encodedBuf is a fixed-size array backing pool entries (single allocation on miss).
 type encodedBuf [encodedFrameCap]byte
 
 // pcmBuf is a fixed-size array backing PCM pool entries (single allocation on miss).
@@ -86,8 +87,8 @@ var encodedFramePool = &sync.Pool{
 	New: func() any { return new(encodedBuf) },
 }
 
-// getEncodedFrame returns a []byte of length n from the pool.
-// Falls back to a fresh allocation when n exceeds encodedFrameCap (rare).
+// getEncodedFrame returns a []byte of length n from the pool. Opus never
+// produces a packet over encodedFrameCap; anything bigger is allocated.
 func getEncodedFrame(n int) []byte {
 	if n > encodedFrameCap {
 		return make([]byte, n)
@@ -95,17 +96,12 @@ func getEncodedFrame(n int) []byte {
 	return encodedFramePool.Get().(*encodedBuf)[:n]
 }
 
-// PutEncodedFrame returns a buffer to the appropriate pool based on its capacity.
-// Buffers with cap == encodedFrameCap go to encodedFramePool (re-encoded mixer output).
-// Buffers with cap == recvFrameCap go to recvFramePool (raw Opus received from Discord).
-// All other capacities are silently dropped; the GC reclaims them.
-// The caller must not access the slice after this call.
+// PutEncodedFrame returns a pool-backed Opus packet for reuse; a buffer of any
+// other capacity is left to the GC. The caller must not access the slice after
+// this call.
 func PutEncodedFrame(b []byte) {
-	switch cap(b) {
-	case encodedFrameCap:
+	if cap(b) == encodedFrameCap {
 		encodedFramePool.Put((*encodedBuf)(b[:encodedFrameCap]))
-	case recvFrameCap:
-		recvFramePool.Put((*recvBuf)(b[:recvFrameCap]))
 	}
 }
 
@@ -575,6 +571,7 @@ func (m *Mixer) mixAndEncode() ([]byte, error) {
 	if err != nil {
 		return nil, fmt.Errorf("encode: %w", err)
 	}
+	m.metrics.RecordEncodedBytes(n)
 
 	// Copy the encoded frame into a pooled buffer; encodeBuf is reused next tick.
 	// VoiceProvider returns this buffer via PutEncodedFrame before blocking for the next frame.

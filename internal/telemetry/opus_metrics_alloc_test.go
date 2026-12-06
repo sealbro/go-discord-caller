@@ -29,6 +29,7 @@ func TestHotPathRecordersDoNotAllocate(t *testing.T) {
 		"RecordCopyQueue":        func() { rec.RecordCopyQueue(1) },
 		"RecordSourceDepth":      func() { rec.RecordSourceDepth(1) },
 		"RecordSourceFramesLost": func() { rec.RecordSourceFramesLost() },
+		"RecordEncodedBytes":     func() { rec.RecordEncodedBytes(320) },
 		"RecordDecryptDuration":  func() { metrics.Dave.RecordDecryptDuration("bot-1", time.Millisecond) },
 		"FrameDropper":           drop,
 		"SpeakerFrameDropper":    speakerDrop,

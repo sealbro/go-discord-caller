@@ -11,20 +11,30 @@ import (
 )
 
 // countingRuntime builds raid audio in-process and counts what it was asked
-// to build.
+// to build. relayBitrate is what the build's bitrate lookup answers for a
+// relay-only mixer, or 0 when it was handed none.
 type countingRuntime struct {
 	raid.Local
 	hosts, guests atomic.Int32
+	relayBitrate  atomic.Int64
 }
 
 func (r *countingRuntime) BuildHost(ctx context.Context, p pipeline.Params) (*guild.Session, func(), error) {
 	r.hosts.Add(1)
+	r.recordBitrate(p.MixerBitrate)
 	return r.Local.BuildHost(ctx, p)
 }
 
 func (r *countingRuntime) BuildGuest(ctx context.Context, p pipeline.GuestParams) (*guild.Session, func(), func(), error) {
 	r.guests.Add(1)
+	r.recordBitrate(p.MixerBitrate)
 	return r.Local.BuildGuest(ctx, p)
+}
+
+func (r *countingRuntime) recordBitrate(b pipeline.MixerBitrate) {
+	if b != nil {
+		r.relayBitrate.Store(int64(b()))
+	}
 }
 
 func TestRaid_BuildsItsAudioThroughTheRuntime(t *testing.T) {
@@ -34,6 +44,8 @@ func TestRaid_BuildsItsAudioThroughTheRuntime(t *testing.T) {
 			side.prepare(f)
 			rt := &countingRuntime{}
 			f.m.audio = rt
+			const maxBitrate = 96000
+			f.m.SetMixerMaxBitrate(maxBitrate)
 
 			cancel, err := side.start(f)
 			if err != nil {
@@ -48,6 +60,9 @@ func TestRaid_BuildsItsAudioThroughTheRuntime(t *testing.T) {
 			}
 			if h, g := rt.hosts.Load(), rt.guests.Load(); h != wantHosts || g != wantGuests {
 				t.Errorf("runtime built %d host and %d guest graphs, want %d and %d", h, g, wantHosts, wantGuests)
+			}
+			if got := rt.relayBitrate.Load(); got != maxBitrate {
+				t.Errorf("relay mixer bitrate from the build's lookup = %d, want the configured cap %d", got, maxBitrate)
 			}
 		})
 	}

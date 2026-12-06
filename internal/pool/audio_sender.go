@@ -88,11 +88,18 @@ func (r *AudioSenderRegistry) CreateFunc() voice.AudioSenderCreateFunc {
 func (r *AudioSenderRegistry) Close(conn voice.Conn) {
 	r.mu.Lock()
 	sender, ok := r.senders[conn]
-	delete(r.senders, conn)
 	r.mu.Unlock()
-	if ok {
-		sender.Close()
+	if !ok {
+		return
 	}
+	// Forget the conn only once its sender has stopped, so a conn missing from
+	// the registry never has a sender still running.
+	sender.Close()
+	r.mu.Lock()
+	if r.senders[conn] == sender {
+		delete(r.senders, conn)
+	}
+	r.mu.Unlock()
 }
 
 // CloseAll stops every registered sender. Backstop for process shutdown.

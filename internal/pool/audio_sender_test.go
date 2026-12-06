@@ -57,6 +57,13 @@ func (p *blockedProvider) pollsWithin(d time.Duration) int64 {
 	return p.calls.Load() - before
 }
 
+func (r *AudioSenderRegistry) holds(conn voice.Conn) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	_, ok := r.senders[conn]
+	return ok
+}
+
 func discardLogger() *slog.Logger { return slog.New(slog.NewTextHandler(io.Discard, nil)) }
 
 // TestAudioSenderRegistryStopsSpinningSender is the regression test for the
@@ -205,10 +212,18 @@ func TestAudioSenderStoppedWhenDisgoClosesTheConn(t *testing.T) {
 	conn := openVoiceConn(t, vm, srv, guildID, userID, channelID)
 	p := newBlockedProvider()
 	conn.SetOpusFrameProvider(p)
+	if !defaultSenders.holds(conn) {
+		t.Fatal("the conn's audio sender was not registered")
+	}
 
 	close(closeNow)
 	if !eventually(5*time.Second, func() bool { return vm.GetConn(guildID) == nil }) {
 		t.Fatal("disgo never closed the conn after the voice server disconnected it")
+	}
+	// disgo drops the conn before our remove callback stops its sender, so
+	// closing the provider in between lets the sender poll once more.
+	if !eventually(5*time.Second, func() bool { return !defaultSenders.holds(conn) }) {
+		t.Fatal("the remove callback never stopped the audio sender of the conn disgo closed")
 	}
 
 	NewGuildVoice(vm, channelID).Leave(context.Background(), guildID)

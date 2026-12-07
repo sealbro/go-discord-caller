@@ -89,6 +89,19 @@ func (m *Service) setupSpeakers(ctx context.Context, guildID snowflake.ID, mode 
 	}, nil
 }
 
+// ownerOnlySetup is a guest's setup when it relays through the owner bot's
+// channel alone. No speaker joins, but the owner is still registered with the
+// deaf controller once it joins.
+func (m *Service) ownerOnlySetup(guildID snowflake.ID, filter *AllowFilter) *pipeline.Setup {
+	deaf := newDeafController(m, guildID, filter)
+	m.raidDeaf.Store(guildID, deaf)
+	release := func() { m.raidDeaf.CompareAndDelete(guildID, deaf) }
+	return &pipeline.Setup{
+		SpeakerCleanup: undeafenThenLeave(deaf, release),
+		Deaf:           deaf,
+	}
+}
+
 // undeafenThenLeave closes the deaf controller before the speakers leave:
 // Discord rejects a member voice-state PATCH once the member is out of voice.
 func undeafenThenLeave(deaf *deafController, leave func()) func() {

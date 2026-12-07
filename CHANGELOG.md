@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- **Joining with a code needs no speaker bot**: a server joining another server's raid with a code can now relay through the owner bot's channel alone, so it no longer has to invite a speaker bot and bind it to an unused channel.
 - **Fewer Discord requests after a restart**: preparing each server at startup now looks up each speaker bot once instead of twice. That halves the burst of requests and the "rate limit exceeded" warnings that followed every restart.
 
 ## [0.19.1] - 2026-12-06

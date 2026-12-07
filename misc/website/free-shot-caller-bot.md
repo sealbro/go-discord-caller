@@ -30,6 +30,8 @@ Most Discord shot-caller and shotcaller bots are paid, hosted services — a "sp
 | **Speaker channels / parties** | ✅ Unlimited when self-hosted (one speaker bot per channel); the hosted bot has 11, more on request | ⚠️ Usually capped by plan |
 | **Hosting** | ✅ Self-hosted — you own the data | ☁️ Managed SaaS |
 | **Caller modes** | ✅ One-caller, hub-and-spoke, full conference (mix-minus) | ➖ Typically one-way broadcast |
+| **Priority key** | ✅ Priority mode: talk to your own channel, use Discord's priority key to reach every squad | ❓ Varies |
+| **Permissions** | ✅ Never asks for Administrator | ⚠️ Some ask for Administrator |
 | **Encryption** | ✅ DAVE end-to-end encrypted voice | ❓ Varies / often unstated |
 | **Localization** | ✅ 15 languages | ❌ Often English only |
 | **Source code** | ✅ Open on GitHub | 🔒 Closed |
@@ -41,6 +43,7 @@ Most Discord shot-caller and shotcaller bots are paid, hosted services — a "sp
 - **No subscription** — host it once and run as many relays as you want.
 - **No server or party caps when self-hosted** — relay across any number of Discord servers with as many speaker channels as you bind. The hosted bot has 11 speaker bots, and more can be added on request.
 - **Full conference mode** — not just one-way broadcast: everyone can hear everyone with mix-minus echo prevention (`/start mode:many`).
+- **Whisper-style calls** — priority mode keeps a caller's party talk in their own channel and relays only what they say with Discord's priority key.
 - **Privacy** — self-hosted with DAVE end-to-end encryption; your audio never sits on a third-party service.
 
 ## Is self-hosting hard?

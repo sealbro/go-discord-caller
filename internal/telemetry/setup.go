@@ -14,7 +14,6 @@ import (
 	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc"
-	olog "go.opentelemetry.io/otel/log/global"
 	"go.opentelemetry.io/otel/sdk/log"
 	"go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/resource"
@@ -170,7 +169,7 @@ func Setup(ctx context.Context, endpoint string, level slog.Level) (shutdown fun
 		log.WithResource(res),
 	)
 	steps = append(steps, lp.Shutdown)
-	olog.SetLoggerProvider(lp)
+	otel.SetLoggerProvider(lp)
 
 	// Replace default slog with OTel bridge so all slog calls export via OTLP
 	// and automatically inject trace_id/span_id when context is provided.

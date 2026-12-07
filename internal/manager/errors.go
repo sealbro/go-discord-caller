@@ -41,11 +41,12 @@ var (
 	// Distinct from ErrNoSpeakers because the remedy is completely different:
 	// this one is "you never configured this server", not "something failed".
 	//
-	// It is the normal outcome for a guest guild that joined with a relay code
-	// but was never set up — bindings are per-guild, and the code carries none
-	// of the host's configuration. CheckGuildChannelAccess cannot catch it
-	// first: it skips speakers with no bound channel, so an entirely unbound
-	// guild passes the permission pre-flight cleanly.
+	// A guest guild whose owner bot has a channel joins without speakers, so
+	// for a guest it means nothing at all is bound — bindings are per-guild,
+	// and the code carries none of the host's configuration.
+	// CheckGuildChannelAccess cannot catch it first: it skips speakers with no
+	// bound channel, so an entirely unbound guild passes the permission
+	// pre-flight cleanly.
 	ErrNoBoundSpeakers = errors.New("no speaker bots are configured in this server: run /setup → Bind Speakers to enable a speaker and pick its voice channel")
 
 	// ErrNoOwnerChannel is returned when starting a raid while the owner bot has

@@ -2,6 +2,7 @@ package manager
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -90,6 +91,11 @@ func (m *Service) JoinSession(ctx context.Context, guestGuildID snowflake.ID, ca
 	guestGm := m.metrics.ForGuild(ctx, guestGuildID)
 	undo.reconnect = func() { m.clearReconnectState(guestGuildID) }
 	setup, err := m.setupSpeakers(setupCtx, guestGuildID, guestMode, allowUser, guestGm, raidStart)
+	if errors.Is(err, ErrNoBoundSpeakers) {
+		if _, ownerBound := m.liveBoundChannel(guestGuildID, m.ownerBotID); ownerBound {
+			setup, err = m.ownerOnlySetup(guestGuildID, allowUser), nil
+		}
+	}
 	if err != nil {
 		return guestMode, err
 	}
@@ -166,6 +172,12 @@ func (m *Service) JoinSession(ctx context.Context, guestGuildID snowflake.ID, ca
 	// would otherwise commit a session that is already over and report success.
 	if err := ctx.Err(); err != nil {
 		return guestMode, fmt.Errorf("join session: %w", err)
+	}
+	if !ownerJoined && len(setup.Joined) == 0 {
+		if joinErr != nil {
+			return guestMode, fmt.Errorf("join session: no bot in voice: %w", joinErr)
+		}
+		return guestMode, ErrNoOwnerChannel
 	}
 
 	params := pipeline.GuestParams{

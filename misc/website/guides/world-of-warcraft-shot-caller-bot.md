@@ -24,7 +24,9 @@ Raid leaders in World of Warcraft often need to reach more than one group: split
 - Split raids: the raid leader reaches every group channel.
 - Joint runs with another guild across two Discord servers.
 - Class leads or healers confer privately in conference mode.
+- **Priority mode:** the raid leader talks to their own group as usual and uses Discord's priority key for calls every group must hear.
 - **No client software:** members use Discord only. No overlay and no extra app.
+- **Never asks for Administrator:** only the voice and slash command permissions it uses.
 - **Encrypted audio:** DAVE end-to-end encrypted voice.
 - **15 languages:** slash commands and setup UI.
 
@@ -36,6 +38,8 @@ Raid leaders in World of Warcraft often need to reach more than one group: split
 4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.
 
 Need more than one caller? Use `/start mode:many` for a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Use `/start mode:one_many`. Details: [how it works](../voice-flow.md).
+
+Want callers to talk to their own channel and reach everyone only on a key? Turn on priority mode: `/start priority:True`, or make it the default in `/setup`. Setup: [priority mode](teamspeak-alternative.md#whisper-style-calls-with-priority-mode).
 
 ## Related
 

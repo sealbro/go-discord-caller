@@ -115,6 +115,8 @@ flowchart TB
 - **2️⃣ Many callers** — full conference: everyone hears everyone (mix-minus echo prevention).
 - **3️⃣ One ↔ many / star** — the owner is the hub: it hears all speakers, but each speaker only hears the owner, not each other.
 
+**Priority mode** works with any of them, like a TeamSpeak whisper key: callers talk to their own channel as usual, and only what they say with Discord's priority key is relayed. Turn it on with `/start priority:True`, as the default in `/setup`, or with the button in `/status` during a raid. Setup: [priority mode](guides/teamspeak-alternative.md#whisper-style-calls-with-priority-mode).
+
 ## Quick start (Docker)
 
 ```bash

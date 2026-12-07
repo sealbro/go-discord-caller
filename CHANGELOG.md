@@ -11,7 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Mixed audio can follow the channel's bitrate**: when two or more callers are mixed, the mix is encoded at the voice channel's bitrate, up to `MIXER_MAX_BITRATE`. The default cap is `64000`, the old fixed rate, so nothing changes until it is raised. With `128000`, channels on boosted servers sound as good as Discord allows. A single caller is still relayed untouched.
 - **Mixed bitrate metric**: `gdc.mixer.encoded.bytes.total` counts the bytes each guild's mixers encode, so the bitrate mixes actually go out at shows in Grafana.
 
+## [0.19.2] - 2026-12-07
+
 ### Changed
+- **Joining with a code needs no speaker bot**: a server joining another server's raid with a code can now relay through the owner bot's channel alone, so it no longer has to invite a speaker bot and bind it to an unused channel.
 - **Fewer Discord requests after a restart**: preparing each server at startup now looks up each speaker bot once instead of twice. That halves the burst of requests and the "rate limit exceeded" warnings that followed every restart.
 
 ## [0.19.1] - 2026-12-06

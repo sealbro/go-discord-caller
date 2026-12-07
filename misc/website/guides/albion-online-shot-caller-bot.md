@@ -24,7 +24,9 @@ Albion Online zerg fights put a whole alliance on the same target while parties 
 - ZvZ: one caller, all parties in sync.
 - Alliance fights across several guild servers via a shared relay code.
 - Callers and party leaders in one conference with no echo.
+- **Priority mode:** the caller coordinates their own party as usual and uses Discord's priority key for calls every party must hear.
 - **No client software:** members use Discord only. No overlay and no extra app.
+- **Never asks for Administrator:** only the voice and slash command permissions it uses.
 - **Encrypted audio:** DAVE end-to-end encrypted voice.
 - **15 languages:** slash commands and setup UI.
 
@@ -36,6 +38,8 @@ Albion Online zerg fights put a whole alliance on the same target while parties 
 4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.
 
 Need more than one caller? Use `/start mode:many` for a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Use `/start mode:one_many`. Details: [how it works](../voice-flow.md).
+
+Want callers to talk to their own channel and reach everyone only on a key? Turn on priority mode: `/start priority:True`, or make it the default in `/setup`. Setup: [priority mode](teamspeak-alternative.md#whisper-style-calls-with-priority-mode).
 
 ## Related
 

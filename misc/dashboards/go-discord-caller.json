@@ -3489,55 +3489,32 @@
               "queryOptions": {
                 "timeFrom": "14d"
               },
-              "transformations": []
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "joinByField",
+                  "spec": {
+                    "options": {
+                      "byField": "Time",
+                      "mode": "outer"
+                    }
+                  }
+                }
+              ]
             }
           },
-          "description": "Session starts per day over the last 14 days, independent of the dashboard time range",
+          "description": "Session starts per day over the last 14 days, labelled by weekday, independent of the dashboard time range",
           "id": 35,
           "links": [],
           "title": "Daily Session Starts (14d)",
           "vizConfig": {
-            "group": "timeseries",
+            "group": "barchart",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
                 "defaults": {
                   "color": {
                     "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "bars",
-                    "fillOpacity": 40,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "none"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
                   },
                   "min": 0,
                   "thresholds": {
@@ -3549,11 +3526,49 @@
                       }
                     ]
                   },
-                  "unit": "short"
+                  "unit": "short",
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 40,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Time"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "time:ddd DD MMM"
+                      }
+                    ]
+                  }
+                ]
               },
               "options": {
+                "barRadius": 0,
+                "barWidth": 0.9,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
                 "legend": {
                   "calcs": [
                     "sum"
@@ -3562,11 +3577,17 @@
                   "placement": "bottom",
                   "showLegend": true
                 },
+                "orientation": "vertical",
+                "showValue": "never",
+                "stacking": "none",
                 "tooltip": {
                   "hideZeros": false,
                   "mode": "single",
                   "sort": "none"
-                }
+                },
+                "xField": "Time",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 0
               }
             },
             "version": "13.1.0-24779284961"
@@ -3773,7 +3794,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max_over_time(sum(gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})[1h:1m])",
+                        "expr": "max_over_time((sum(gdc_voice_callers{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}) or vector(0))[1h:1m])",
                         "instant": false,
                         "legendFormat": "👤 Peak callers",
                         "range": true,
@@ -3807,55 +3828,32 @@
               "queryOptions": {
                 "timeFrom": "7d"
               },
-              "transformations": []
+              "transformations": [
+                {
+                  "kind": "Transformation",
+                  "group": "joinByField",
+                  "spec": {
+                    "options": {
+                      "byField": "Time",
+                      "mode": "outer"
+                    }
+                  }
+                }
+              ]
             }
           },
-          "description": "Hourly peak callers over the last 7 days, stacked per guild; the line is the total peak. Hover for each guild's count.",
+          "description": "Hourly peak callers over the last 7 days, stacked per guild and labelled by weekday. Hover for each guild's count and the total peak.",
           "id": 37,
           "links": [],
           "title": "👤 Voice Callers Trend (7d)",
           "vizConfig": {
-            "group": "timeseries",
+            "group": "barchart",
             "kind": "VizConfig",
             "spec": {
               "fieldConfig": {
                 "defaults": {
                   "color": {
                     "mode": "palette-classic"
-                  },
-                  "custom": {
-                    "axisBorderShow": false,
-                    "axisCenteredZero": false,
-                    "axisColorMode": "text",
-                    "axisLabel": "",
-                    "axisPlacement": "auto",
-                    "barAlignment": 0,
-                    "barWidthFactor": 0.6,
-                    "drawStyle": "bars",
-                    "fillOpacity": 60,
-                    "gradientMode": "none",
-                    "hideFrom": {
-                      "legend": false,
-                      "tooltip": false,
-                      "viz": false
-                    },
-                    "insertNulls": false,
-                    "lineInterpolation": "linear",
-                    "lineWidth": 1,
-                    "pointSize": 5,
-                    "scaleDistribution": {
-                      "type": "linear"
-                    },
-                    "showPoints": "never",
-                    "showValues": false,
-                    "spanNulls": false,
-                    "stacking": {
-                      "group": "A",
-                      "mode": "normal"
-                    },
-                    "thresholdsStyle": {
-                      "mode": "off"
-                    }
                   },
                   "min": 0,
                   "thresholds": {
@@ -3867,9 +3865,42 @@
                       }
                     ]
                   },
-                  "unit": "short"
+                  "unit": "short",
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "fillOpacity": 60,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "lineWidth": 1,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  }
                 },
                 "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "Time"
+                    },
+                    "properties": [
+                      {
+                        "id": "unit",
+                        "value": "time:ddd DD MMM HH:mm"
+                      }
+                    ]
+                  },
                   {
                     "matcher": {
                       "id": "byName",
@@ -3877,23 +3908,12 @@
                     },
                     "properties": [
                       {
-                        "id": "custom.stacking",
+                        "id": "custom.hideFrom",
                         "value": {
-                          "group": "peak",
-                          "mode": "none"
+                          "legend": true,
+                          "tooltip": false,
+                          "viz": true
                         }
-                      },
-                      {
-                        "id": "custom.drawStyle",
-                        "value": "line"
-                      },
-                      {
-                        "id": "custom.fillOpacity",
-                        "value": 0
-                      },
-                      {
-                        "id": "custom.lineWidth",
-                        "value": 2
                       },
                       {
                         "id": "color",
@@ -3907,6 +3927,10 @@
                 ]
               },
               "options": {
+                "barRadius": 0,
+                "barWidth": 0.9,
+                "fullHighlight": false,
+                "groupWidth": 0.7,
                 "legend": {
                   "calcs": [
                     "lastNotNull",
@@ -3916,11 +3940,17 @@
                   "placement": "bottom",
                   "showLegend": false
                 },
+                "orientation": "vertical",
+                "showValue": "never",
+                "stacking": "normal",
                 "tooltip": {
                   "hideZeros": true,
                   "mode": "multi",
                   "sort": "desc"
-                }
+                },
+                "xField": "Time",
+                "xTickLabelRotation": 0,
+                "xTickLabelSpacing": 180
               }
             },
             "version": "13.1.0-24779284961"

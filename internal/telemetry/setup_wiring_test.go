@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"go.opentelemetry.io/otel"
-	olog "go.opentelemetry.io/otel/log/global"
 	"go.opentelemetry.io/otel/sdk/metric"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -22,12 +21,12 @@ import (
 func restoreGlobals(t *testing.T) {
 	t.Helper()
 	logger := slog.Default()
-	tp, mp, lp := otel.GetTracerProvider(), otel.GetMeterProvider(), olog.GetLoggerProvider()
+	tp, mp, lp := otel.GetTracerProvider(), otel.GetMeterProvider(), otel.GetLoggerProvider()
 	t.Cleanup(func() {
 		slog.SetDefault(logger)
 		otel.SetTracerProvider(tp)
 		otel.SetMeterProvider(mp)
-		olog.SetLoggerProvider(lp)
+		otel.SetLoggerProvider(lp)
 	})
 }
 

@@ -52,6 +52,7 @@ raid.started: "🔴 **Voice-Raid gestartet.** Die Speaker haben ihre Kanäle bet
 raid.started_with_code: "🔴 **Voice-Raid gestartet.** Die Speaker haben ihre Kanäle betreten. Relay-Code: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Prioritätsmodus ist aktiv.** Caller sind nur zu hören, solange sie mit Priorität sprechen: Sprachaktivierung (Priorität) drücken oder Push-to-Talk (Priorität) halten."
 raid.priority_permission_tip: "⚠️ Tipp: {{.Role}} fehlt **Priority Speaker**. Erteile die Berechtigung unter Servereinstellungen → Rollen, sonst sind Caller im Prioritätsmodus eventuell nicht zu hören."
+priority.desktop_only: "📱 Prioritäts-Tastenkürzel gibt es nur in der Discord-Desktop-App: Caller am Handy werden im Prioritätsmodus nicht weitergeleitet."
 raid.speakers_joined:
   one: "{{.Joined}} von {{.Count}} Speaker hat seinen Kanal betreten."
   other: "{{.Joined}} von {{.Count}} Speakern sind ihren Kanälen beigetreten."

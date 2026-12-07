@@ -52,6 +52,7 @@ raid.started: "🔴 **Voice raid rozpoczęty.** Speakerzy dołączyli do swoich 
 raid.started_with_code: "🔴 **Voice raid rozpoczęty.** Speakerzy dołączyli do swoich kanałów. Kod relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Tryb priorytetu jest włączony.** Callerzy są słyszalni tylko, gdy mówią z priorytetem: naciśnij Aktywność głosowa (priorytet) lub trzymaj Naciśnij i mów (priorytet)."
 raid.priority_permission_tip: "⚠️ Wskazówka: {{.Role}} nie ma uprawnienia **Priorytetowy rozmówca**. Nadaj je w Ustawieniach serwera → Role, inaczej callerzy mogą nie być słyszani w trybie priorytetu."
+priority.desktop_only: "📱 Skróty priorytetu są tylko w aplikacji Discord na komputer: callerzy z telefonu nie są przekazywani, gdy tryb priorytetu jest włączony."
 raid.speakers_joined:
   one: "{{.Joined}} z {{.Count}} speakera dołączyło do kanału."
   few: "{{.Joined}} z {{.Count}} speakerów dołączyło do swoich kanałów."

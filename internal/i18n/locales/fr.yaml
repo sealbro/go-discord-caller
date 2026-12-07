@@ -52,6 +52,7 @@ raid.started: "🔴 **Voice raid démarré.** Les speakers ont rejoint leurs sal
 raid.started_with_code: "🔴 **Voice raid démarré.** Les speakers ont rejoint leurs salons. Code relay : `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Le mode priorité est actif.** Les callers ne sont entendus qu'en parlant avec priorité : appuyer sur Détection de la voix (priorité) ou maintenir Appuyer pour parler (priorité)."
 raid.priority_permission_tip: "⚠️ Astuce : {{.Role}} n'a pas **Voix prioritaire**. Accorde-la dans Paramètres du serveur → Rôles, sinon les callers risquent de ne pas être entendus en mode priorité."
+priority.desktop_only: "📱 Les raccourcis de priorité n'existent que dans l'application de bureau Discord : les callers sur téléphone ne sont pas relayés en mode priorité."
 raid.speakers_joined:
   one: "{{.Joined}} speaker sur {{.Count}} a rejoint son salon."
   other: "{{.Joined}} speakers sur {{.Count}} ont rejoint leurs salons."

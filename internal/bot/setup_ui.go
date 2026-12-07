@@ -62,7 +62,7 @@ func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.
 	}
 	components = append(components, discord.NewActionRow(buttons...))
 
-	return status.Render(loc), components
+	return status.Render(loc) + "\n" + loc.T("priority.desktop_only"), components
 }
 
 // buildLocaleSelect builds the per-guild language select menu. The currently

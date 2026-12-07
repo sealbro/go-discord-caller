@@ -38,12 +38,13 @@ const (
 )
 
 // Mixer encoder bitrates, in bits per second. DefaultBitrate matches a Discord
-// voice channel's default; DefaultMaxBitrate is the cap when none is configured.
+// voice channel's default. DefaultMaxBitrate is the cap when none is configured,
+// kept at the same rate so mixes only exceed it when an operator raises it.
 // A mixer's bitrate is clamped to [MinBitrate, MaxBitrate], the range Discord
 // lets a channel be set to plus Opus's own ceiling.
 const (
 	DefaultBitrate    = 64000
-	DefaultMaxBitrate = 128000
+	DefaultMaxBitrate = 64000
 	MinBitrate        = 8000
 	MaxBitrate        = 510000
 )

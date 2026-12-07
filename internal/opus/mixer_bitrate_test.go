@@ -82,7 +82,7 @@ func TestMixerCountsTheBytesItEncodes(t *testing.T) {
 		if err != nil {
 			t.Fatalf("NewMetrics: %v", err)
 		}
-		want := totalBytes(mixNoise(t, metrics.Opus.For("guild-1"), 10, WithBitrate(DefaultMaxBitrate)))
+		want := totalBytes(mixNoise(t, metrics.Opus.For("guild-1"), 10, WithBitrate(128000)))
 
 		var rm metricdata.ResourceMetrics
 		if err := reader.Collect(context.Background(), &rm); err != nil {
@@ -138,7 +138,7 @@ func TestMixedPacketCopiesComeFromThePool(t *testing.T) {
 	if raceDetector {
 		t.Skip("sync.Pool drops buffers at random under the race detector")
 	}
-	for _, bps := range []int{DefaultBitrate, DefaultMaxBitrate, MaxBitrate} {
+	for _, bps := range []int{DefaultBitrate, 128000, MaxBitrate} {
 		packet := make([]byte, bps/400)
 		copyOnce := func() { PutEncodedFrame(CopyOpusFrame(packet)) }
 		copyOnce()

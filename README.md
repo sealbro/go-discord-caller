@@ -185,7 +185,7 @@ Configuration is loaded from environment variables (a `.env` file in the working
 | `DISCORD_SPEAKER_BOT_TOKEN_2` | ⚠️       | Token for the second speaker bot                                                                        |
 | `DISCORD_SPEAKER_BOT_TOKEN_N` | ⚠️       | … any numeric suffix; gaps in numbering are supported                                                   |
 | `SESSION_IDLE_TIMEOUT`        | ❌        | How long a voice raid may stay [idle](docs/VOICE_FLOW.md#when-a-raid-ends) before it stops (default: `10m`; `0` disables) |
-| `MIXER_MAX_BITRATE`           | ❌        | Highest bitrate, in bit/s, for audio the bot mixes (two or more callers, or the relay); each mix follows its voice channel's bitrate up to this (default: `128000`) |
+| `MIXER_MAX_BITRATE`           | ❌        | Highest bitrate for mixed audio, which follows the voice channel's bitrate up to it: `8000`–`510000` bit/s (default: `64000`) |
 | `STORE_PATH`                  | ❌        | Path to the YAML persistence file (default: `store.yaml`)                                               |
 | `OTEL_ENDPOINT`               | ❌        | OTLP gRPC endpoint for traces, metrics, and logs (e.g. `alloy:4317`); empty or unset disables telemetry |
 | `PYROSCOPE_ENDPOINT`          | ❌        | Pyroscope push URL for continuous profiling (e.g. `http://alloy:4040`); empty or unset disables it      |

@@ -52,6 +52,7 @@ raid.started: "🔴 **Raid vocale avviato.** Gli speaker sono entrati nei canali
 raid.started_with_code: "🔴 **Raid vocale avviato.** Gli speaker sono entrati nei canali associati. Codice relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **La modalità priorità è attiva.** I caller si sentono solo mentre parlano con priorità: premere Attività vocale (priorità) o tenere premuto Premi per parlare (priorità)."
 raid.priority_permission_tip: "⚠️ Suggerimento: {{.Role}} non ha **Priorità di parola**. Concedila in Impostazioni server → Ruoli, altrimenti i caller potrebbero non essere sentiti in modalità priorità."
+priority.desktop_only: "📱 Le scorciatoie di priorità esistono solo nell'app desktop di Discord: i caller da telefono non vengono inoltrati con la modalità priorità attiva."
 raid.speakers_joined:
   one: "{{.Joined}} speaker su {{.Count}} è entrato nel suo canale."
   other: "{{.Joined}} speaker su {{.Count}} sono entrati nei loro canali."

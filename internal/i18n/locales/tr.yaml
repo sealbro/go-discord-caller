@@ -52,6 +52,7 @@ raid.started: "🔴 **Sesli baskın başladı.** Speaker'lar bağlı kanalların
 raid.started_with_code: "🔴 **Sesli baskın başladı.** Speaker'lar bağlı kanallarına katıldı. Aktarma kodu: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Öncelik modu açık.** Callerlar yalnızca öncelikli konuşurken duyulur: Ses Etkinliği (Öncelik) tuşuna basın veya Bas-Konuş (Öncelik) tuşunu basılı tutun."
 raid.priority_permission_tip: "⚠️ İpucu: {{.Role}} rolünde **Öncelikli Konuşmacı** izni yok. Sunucu Ayarları → Roller'den verin, yoksa öncelik modunda callerlar duyulmayabilir."
+priority.desktop_only: "📱 Öncelik tuş atamaları yalnızca Discord masaüstü uygulamasında var: öncelik modu açıkken telefondaki callerlar aktarılmaz."
 raid.speakers_joined:
   one: "{{.Count}} speaker'dan {{.Joined}} tanesi kanalına katıldı."
   other: "{{.Count}} speaker'dan {{.Joined}} tanesi kanallarına katıldı."

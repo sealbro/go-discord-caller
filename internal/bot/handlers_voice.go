@@ -290,7 +290,7 @@ func (h *CommandHandlers) handleStatusButton(guildID snowflake.ID, loc *i18n.Loc
 // runs the priority-mode switch and a stop button.
 func (h *CommandHandlers) statusComponents(guildID snowflake.ID, loc *i18n.Localizer, member *discord.ResolvedMember) []discord.LayoutComponent {
 	buttons := []discord.InteractiveComponent{statusButton(loc)}
-	if h.manager.HasActiveSession(guildID) && h.isManagerAuthorized(guildID, member) {
+	if h.offersPrioritySwitch(guildID, member) {
 		priority := discord.NewSecondaryButton(loc.T("btn.priority_turn_on"), "/status/priority/on")
 		if h.manager.PriorityMode(guildID) {
 			priority = discord.NewPrimaryButton(loc.T("btn.priority_turn_off"), "/status/priority/off")
@@ -315,12 +315,20 @@ func (h *CommandHandlers) handlePriorityToggle(guildID snowflake.ID, loc *i18n.L
 		WithComponents(components...))
 }
 
+func (h *CommandHandlers) offersPrioritySwitch(guildID snowflake.ID, member *discord.ResolvedMember) bool {
+	return h.manager.HasActiveSession(guildID) && h.isManagerAuthorized(guildID, member)
+}
+
 func (h *CommandHandlers) statusContent(guildID snowflake.ID, loc *i18n.Localizer, member *discord.ResolvedMember) string {
 	status := h.manager.GetStatus(guildID)
 	if !h.isManagerAuthorized(guildID, member) {
 		status.AllyCode = ""
 	}
-	return status.Render(loc)
+	content := status.Render(loc)
+	if h.offersPrioritySwitch(guildID, member) {
+		content += "\n" + loc.T("priority.desktop_only")
+	}
+	return content
 }
 
 func statusButton(loc *i18n.Localizer) discord.ButtonComponent {
@@ -347,7 +355,7 @@ func (h *CommandHandlers) priorityLines(guildID snowflake.ID, loc *i18n.Localize
 	if !h.manager.PriorityMode(guildID) {
 		return ""
 	}
-	lines := "\n\n" + loc.T("raid.priority_mode_hint")
+	lines := "\n\n" + loc.T("raid.priority_mode_hint") + "\n" + loc.T("priority.desktop_only")
 	if role, lacks := h.manager.CaptureRoleWithoutPriority(guildID); lacks {
 		lines += "\n" + loc.T("raid.priority_permission_tip", "Role", "<@&"+role.String()+">")
 	}

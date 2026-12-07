@@ -65,6 +65,9 @@ func TestStartReplyPriorityLines(t *testing.T) {
 			h := newInteractionHarness(t, m)
 			h.dispatch(slashPayload(memberJSON(permManage), "start"))
 			got := h.followUp()
+			if strings.Contains(got, en.T("priority.desktop_only")) != tt.wantHint {
+				t.Errorf("start reply %q: desktop-only note shown %v, want %v", got, !tt.wantHint, tt.wantHint)
+			}
 			if strings.Contains(got, hint) != tt.wantHint || strings.Contains(got, tip) != tt.wantTip {
 				t.Errorf("start reply %q: hint %v (want %v), permission tip %v (want %v)",
 					got, strings.Contains(got, hint), tt.wantHint, strings.Contains(got, tip), tt.wantTip)
@@ -90,6 +93,9 @@ func TestSetupPriorityDefaultButton(t *testing.T) {
 		}
 		if !componentsHaveLabel(*upd.Components, label) {
 			t.Errorf("redrawn menu has no %q button", label)
+		}
+		if !strings.Contains(*upd.Content, en.T("priority.desktop_only")) {
+			t.Errorf("setup menu beside the priority button lacks the desktop-only note: %q", *upd.Content)
 		}
 	}
 }
@@ -135,15 +141,25 @@ func TestStatusPriorityButton(t *testing.T) {
 		if !componentsHaveLabel(messageComponents(t, resp), en.T("btn.priority_turn_on")) {
 			t.Error("manager's /status during a raid has no priority switch")
 		}
+		if got := messageContent(t, resp); !strings.Contains(got, en.T("priority.desktop_only")) {
+			t.Errorf("/status offering the switch lacks the desktop-only note: %q", got)
+		}
 	})
 	t.Run("no switch without a raid or for a non-manager", func(t *testing.T) {
 		idle := newInteractionHarness(t, &fakeManager{statusFn: statusWithSpeakers(1, true)})
-		if componentsHaveLabel(messageComponents(t, idle.dispatch(slashPayload(memberJSON(permManage), "status"))), en.T("btn.priority_turn_on")) {
+		idleResp := idle.dispatch(slashPayload(memberJSON(permManage), "status"))
+		if componentsHaveLabel(messageComponents(t, idleResp), en.T("btn.priority_turn_on")) {
 			t.Error("switch offered with no raid running")
 		}
 		caller := newInteractionHarness(t, &fakeManager{hasActiveFn: always, statusFn: running, hasCallerRoleFn: func(snowflake.ID, []snowflake.ID) bool { return true }})
-		if componentsHaveLabel(messageComponents(t, caller.dispatch(slashPayload(memberJSON(permNone), "status"))), en.T("btn.priority_turn_on")) {
+		callerResp := caller.dispatch(slashPayload(memberJSON(permNone), "status"))
+		if componentsHaveLabel(messageComponents(t, callerResp), en.T("btn.priority_turn_on")) {
 			t.Error("switch offered to a capture-role member who cannot use it")
+		}
+		for name, r := range map[string]interactionResponse{"no raid": idleResp, "non-manager": callerResp} {
+			if strings.Contains(messageContent(t, r), en.T("priority.desktop_only")) {
+				t.Errorf("%s: desktop-only note shown without the switch", name)
+			}
 		}
 	})
 }

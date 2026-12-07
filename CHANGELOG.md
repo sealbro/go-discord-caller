@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Mixed audio can follow the channel's bitrate**: when two or more callers are mixed, the mix is encoded at the voice channel's bitrate, up to `MIXER_MAX_BITRATE`. The default cap is `64000`, the old fixed rate, so nothing changes until it is raised. With `128000`, channels on boosted servers sound as good as Discord allows. A single caller is still relayed untouched.
 - **Mixed bitrate metric**: `gdc.mixer.encoded.bytes.total` counts the bytes each guild's mixers encode, so the bitrate mixes actually go out at shows in Grafana.
+- **Desktop-only note beside the priority switch**: `/setup`, `/status` and the raid start reply now say that priority keybinds exist only in Discord's desktop app, so callers on a phone are not relayed in priority mode.
 
 ## [0.19.2] - 2026-12-07
 

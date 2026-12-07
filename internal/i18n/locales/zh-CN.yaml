@@ -52,6 +52,7 @@ raid.started: "🔴 **语音团战已开始。** 播报机器人已进入绑定�
 raid.started_with_code: "🔴 **语音团战已开始。** 播报机器人已进入绑定的频道。中继码：`{{.Code}}`"
 raid.priority_mode_hint: "🎙 **优先模式已开启。** 指挥只有以优先方式说话时才会被听到：按下“语音激活（优先）”，或按住“按键说话（优先）”。"
 raid.priority_permission_tip: "⚠️ 提示：{{.Role}} 没有 **优先发言** 权限。请在服务器设置 → 身份组中授予，否则优先模式下指挥的声音可能无法传达。"
+priority.desktop_only: "📱 优先按键只存在于 Discord 桌面应用中：优先模式开启时，手机上的指挥 不会被转发。"
 raid.speakers_joined:
   other: "{{.Count}} 个播报机器人中有 {{.Joined}} 个已进入频道。"
 raid.deafen_unavailable: "⚠️ 提示：在 服务器设置 → 身份组 中把主机器人的身份组移到播报机器人的身份组之上，可降低负载和音频卡顿的风险。"

@@ -12,29 +12,10 @@ import (
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
-// recvFrameCap is the pool buffer capacity for raw Opus frames received from Discord.
-// Discord voice sends Opus at 48 kHz, 20 ms frames; at typical voice bitrates
-// (8–64 kbps) encoded frame size is 20–160 bytes. 256 bytes covers all standard
-// bitrates and Opus FEC padding with headroom.
-const recvFrameCap = 256
-
-// recvBuf is a fixed-size array backing receive pool entries.
-// Using *[N]byte instead of *[]byte means pool.New performs one allocation
-// (the array itself) rather than two (backing array + slice header pointer).
-type recvBuf [recvFrameCap]byte
-
-var recvFramePool = &sync.Pool{
-	New: func() any { return new(recvBuf) },
-}
-
-// getRecvFrame returns a []byte of length n from the receive pool.
-// Falls back to a fresh allocation when n exceeds recvFrameCap (rare for voice frames).
-func getRecvFrame(n int) []byte {
-	if n > recvFrameCap {
-		return make([]byte, n)
-	}
-	return recvFramePool.Get().(*recvBuf)[:n]
-}
+// getRecvFrame returns a []byte of length n for a received Opus frame. Received
+// and mixed packets share one pool, so a frame from either may be returned by
+// PutEncodedFrame.
+func getRecvFrame(n int) []byte { return getEncodedFrame(n) }
 
 // CopyOpusFrame allocates a pool-backed copy of src.
 // The caller owns the returned slice and must eventually pass it to PutEncodedFrame.

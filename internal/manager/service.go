@@ -55,6 +55,7 @@ type Service struct {
 	starting           startGuard    // one raid start per guild at a time
 	raidDeaf           sync.Map      // guild ID → *deafController of the running raid
 	sessionIdleTimeout time.Duration // 0 disables; set via SetSessionIdleTimeout
+	mixerMaxBitrate    int           // set via SetMixerMaxBitrate; 0 means opus.DefaultMaxBitrate
 	reportedCallers    reportedCallers
 	seeding            seedGroup
 }

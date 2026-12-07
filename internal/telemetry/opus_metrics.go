@@ -18,6 +18,7 @@ type OpusMetrics struct {
 	receiveInterval  metric.Float64Histogram
 	sourceDepth      metric.Int64Histogram
 	sourceFramesLost metric.Int64Counter
+	encodedBytes     metric.Int64Counter
 }
 
 func (o *OpusMetrics) init(meter metric.Meter) (err error) {
@@ -80,6 +81,11 @@ func (o *OpusMetrics) init(meter metric.Meter) (err error) {
 	}
 	if o.sourceFramesLost, err = meter.Int64Counter("gdc.opus.source.frames.lost.total",
 		metric.WithDescription("Received frames that evicted an older frame from at least one mixer input; counted once per frame however many destinations it fans out to"),
+	); err != nil {
+		return
+	}
+	if o.encodedBytes, err = meter.Int64Counter("gdc.mixer.encoded.bytes.total",
+		metric.WithDescription("Bytes of Opus a mixer encoded; rate × 8 is the bitrate mixes actually go out at"),
 	); err != nil {
 		return
 	}
@@ -202,6 +208,14 @@ func (r OpusRecorder) RecordPipelineLatency(ms float64) {
 		return
 	}
 	r.m.pipelineLatency.Record(context.Background(), ms, r.record...)
+}
+
+// RecordEncodedBytes counts n bytes of Opus encoded by a mixer.
+func (r OpusRecorder) RecordEncodedBytes(n int) {
+	if r.m == nil {
+		return
+	}
+	r.m.encodedBytes.Add(context.Background(), int64(n), r.add...)
 }
 
 // RecordSourceFramesLost counts one received frame that evicted an older frame

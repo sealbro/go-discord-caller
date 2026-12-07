@@ -194,6 +194,7 @@ func (m *Service) JoinSession(ctx context.Context, guestGuildID snowflake.ID, ca
 		GuestGM:        guestGm,
 		AllowFilter:    allowUser,
 		VoiceProbe:     view,
+		MixerBitrate:   m.mixerBitrate,
 	}
 	// Build gets the session context, not the phase context: the goroutines it
 	// starts outlive every span here.
@@ -450,6 +451,7 @@ func (m *Service) StartVoiceRaid(ctx context.Context, guildID snowflake.ID, canc
 		GM:           gm,
 		AllowFilter:  allowUser,
 		VoiceProbe:   view,
+		MixerBitrate: m.mixerBitrate,
 	}
 	// Build gets the session context, not the phase context: the mixer and
 	// router goroutines it starts outlive every span here.

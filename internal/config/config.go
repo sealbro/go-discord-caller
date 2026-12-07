@@ -43,6 +43,10 @@ type Config struct {
 	// someone in a speaker's channel before the session auto-stops.
 	// Default: 10m. Set SESSION_IDLE_TIMEOUT=0 to disable.
 	SessionIdleTimeout time.Duration
+	// MixerMaxBitrate caps the bitrate, in bits per second, a mixer re-encodes
+	// at; each mixer otherwise follows its voice channel's bitrate. Set by
+	// MIXER_MAX_BITRATE; 0 means the built-in default.
+	MixerMaxBitrate int
 	// Test holds optional test/debug audio overrides
 	Test TestConfig
 }
@@ -88,6 +92,7 @@ func Load() (*Config, error) {
 		LogLevel:           parseLogLevel(os.Getenv("LOG_LEVEL")),
 		VoiceLogLevel:      parseVoiceLogLevel(os.Getenv("VOICE_LOG_LEVEL")),
 		SessionIdleTimeout: parseSessionIdleTimeout(os.Getenv("SESSION_IDLE_TIMEOUT")),
+		MixerMaxBitrate:    parseMixerMaxBitrate(os.Getenv("MIXER_MAX_BITRATE")),
 		Test: TestConfig{
 			AllowBots: os.Getenv("TEST_ALLOW_BOTS") == "true",
 		},
@@ -111,6 +116,21 @@ func parseSessionIdleTimeout(s string) time.Duration {
 		return defaultSessionIdleTimeout
 	}
 	return d
+}
+
+// parseMixerMaxBitrate parses MIXER_MAX_BITRATE in bits per second. Empty
+// means 0, the built-in default; anything but a positive integer falls back to
+// it with a warning.
+func parseMixerMaxBitrate(s string) int {
+	if s == "" {
+		return 0
+	}
+	bps, err := strconv.Atoi(s)
+	if err != nil || bps <= 0 {
+		slog.Warn("invalid MIXER_MAX_BITRATE; using default", slog.String("value", s))
+		return 0
+	}
+	return bps
 }
 
 // loadSpeakerTokens scans all environment variables for DISCORD_SPEAKER_BOT_TOKEN_N

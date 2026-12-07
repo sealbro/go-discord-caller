@@ -31,6 +31,21 @@ type Metrics interface {
 
 var _ Metrics = telemetry.GuildMetrics{}
 
+// MixerBitrate returns the encoder bitrate for a mixer whose output plays in
+// channelIDs; no IDs means a mixer that only feeds the relay to other guilds.
+// The manager answers from the channels' Discord bitrates under the operator's
+// cap.
+type MixerBitrate func(channelIDs ...snowflake.ID) int
+
+// option returns the mixer option for channelIDs. A nil MixerBitrate (tests)
+// leaves the mixer at its default.
+func (b MixerBitrate) option(channelIDs ...snowflake.ID) opus.MixerOption {
+	if b == nil {
+		return opus.WithBitrate(opus.DefaultBitrate)
+	}
+	return opus.WithBitrate(b(channelIDs...))
+}
+
 // Params holds all inputs the three host pipeline topologies need.
 // Built once by manager.Service.StartVoiceRaid after the common owner/speaker setup;
 // passed verbatim to HostPipeline.Build.
@@ -49,6 +64,7 @@ type Params struct {
 	GM           Metrics
 	AllowFilter  AllowSource
 	VoiceProbe   router.VoiceProbe // production: *manager.cacheVoiceProbe
+	MixerBitrate MixerBitrate
 }
 
 // GuestParams holds all inputs the three guest pipeline topologies need.
@@ -67,6 +83,7 @@ type GuestParams struct {
 	GuestGM        Metrics
 	AllowFilter    AllowSource
 	VoiceProbe     router.VoiceProbe
+	MixerBitrate   MixerBitrate
 }
 
 // HostPipeline builds the audio wiring for one host topology and returns the
@@ -146,4 +163,17 @@ func (p GuestParams) outputBots() OutputBots {
 		bots[p.OwnerChOut] = p.OwnerBotID
 	}
 	return bots
+}
+
+// localChannelIDs lists every voice channel of the guest guild that plays the
+// session's audio.
+func (p GuestParams) localChannelIDs() []snowflake.ID {
+	ids := make([]snowflake.ID, 0, len(p.Setup.Joined)+1)
+	for _, r := range p.Setup.Joined {
+		ids = append(ids, r.GV.ChannelID())
+	}
+	if p.OwnerChOut != nil {
+		ids = append(ids, p.OwnerChannelID)
+	}
+	return ids
 }

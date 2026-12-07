@@ -104,7 +104,7 @@ func TestMixedFramesReturnTheirOpusBuffers(t *testing.T) {
 	m.AddInput(2, b)
 	pcmFrame := sinePCM(440, 0, testAmplitude)
 	// Mixing reads only the PCM; the packet just has to be pool-sized.
-	packet := make([]byte, recvFrameCap/2)
+	packet := make([]byte, DefaultBitrate/400)
 
 	mixOnce := func() {
 		for _, src := range []*SourceBuffer{a, b} {

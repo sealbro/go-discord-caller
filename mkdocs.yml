@@ -48,6 +48,9 @@ theme:
 extra_css:
   - stylesheets/extra.css
 
+extra_javascript:
+  - javascripts/planner.js
+
 plugins:
   - search
 
@@ -77,6 +80,7 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Get started: get-started.md
+  - Setup planner: setup-planner.md
   - Free Shot Caller Bot: free-shot-caller-bot.md
   - How it works: voice-flow.md
   - Guides:

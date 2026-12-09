@@ -14,14 +14,14 @@ description: >-
 [:simple-discord: Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038){ .md-button .md-button--primary }
 [:material-github: View on GitHub](https://github.com/sealbro/go-discord-caller){ .md-button }
 
-*The hosted bot is free to use and has 11 speaker bots (more on request). It runs at the maintainer's expense, so at peak times, when load is high, capacity may be limited ([terms](terms.md)). Self-hosting is free under the Elastic License 2.0, with unlimited speakers and servers.*
+*The hosted bot is free to use and has 10 speaker bots (more on request), see the [terms](terms.md). Self-hosting is free under the Elastic License 2.0, with unlimited speakers and servers.*
 
 ## Why use it
 
 [Free vs paid shot-caller bots →](free-shot-caller-bot.md){ .md-button }
 
 - **Free to self-host (Elastic License 2.0)** — no monthly fee, no trial wall.
-- **Unlimited servers & speakers when self-hosted** — inter-guild relay across any number of Discord servers; one speaker bot per voice channel, as many as you want. The hosted bot has 11 speaker bots, and more can be added on request.
+- **Unlimited servers & speakers when self-hosted** — inter-guild relay across any number of Discord servers; one speaker bot per voice channel, as many as you want. The hosted bot has 10 speaker bots, and more can be added on request.
 - **Three caller modes** — one-caller broadcast, hub-and-spoke, or full conference with mix-minus echo prevention.
 - **End-to-end encrypted audio** — uses Discord's DAVE E2EE voice protocol via [godave / libdave](https://github.com/disgoorg/godave).
 - **Self-hosted & private** — runs in Docker; bindings persist in a YAML store you control.
@@ -115,7 +115,29 @@ flowchart TB
 - **2️⃣ Many callers** — full conference: everyone hears everyone (mix-minus echo prevention).
 - **3️⃣ One ↔ many / star** — the owner is the hub: it hears all speakers, but each speaker only hears the owner, not each other.
 
+The same in one table. A *caller* is a member with the capture role; everyone else is never relayed.
+
+| Mode | Caller in the owner's channel | Caller in a speaker's channel |
+|---|---|---|
+| 1️⃣ One caller (`mode:one`) | heard in every channel | not relayed |
+| 2️⃣ Many callers (`mode:many`) | heard in every channel | heard in every other channel |
+| 3️⃣ One ↔ many (`mode:one_many`) | heard in every channel | heard in the owner's channel only |
+
 **Priority mode** works with any of them, like a TeamSpeak whisper key: callers talk to their own channel as usual, and only what they say with Discord's priority key is relayed. Turn it on with `/start priority:True`, as the default in `/setup`, or with the button in `/status` during a raid. Setup: [priority mode](guides/teamspeak-alternative.md#whisper-style-calls-with-priority-mode).
+
+## Set up in your server { #set-up }
+
+Not sure which mode or how many speakers you need? The [setup planner](setup-planner.md) asks a few questions and lists your steps.
+
+1. **Add the bot.** Hosted: the *Add the hosted bot* button at the top of this page. Self-hosted: see [Quick start](#quick-start-docker) below.
+2. **Create the caller role** in Server Settings → Roles → Create Role, for example "Caller".
+    - It needs **no permissions**: the bot only checks who holds it.
+    - Give it to your **shot callers only**, not the whole raid. Everyone with the role is relayed, open microphones included.
+    - The one exception is [priority mode](guides/teamspeak-alternative.md#whisper-style-calls-with-priority-mode): there the role needs **Priority Speaker**.
+3. **Run `/setup`** (or `/start`). On a new server it opens a short wizard: pick the caller role, then the voice channel your shot caller talks in, then invite a first speaker bot. After you invite it the wizard moves on by itself and asks for its channel. Then **▶ Start raid** starts a first raid in Many Callers mode, so you hear right away that it works.
+4. **More later.** Once a raid can start, `/setup` opens the full menu: **Bind Roles** (the caller role, and an optional manager role: without one, members with Manage Server can start and stop raids), **Add Speaker** and **Bind Speakers** for more channels.
+5. **Raid night**: run `/start`, adding `mode:` to pick a [caller mode](#caller-modes). `/status` shows the raid, `/stop` ends it.
+6. **Allies on another server** (optional): share the relay code from the start reply or `/status`. They set up their own server the same way and run `/start code:` with your code.
 
 ## Quick start (Docker)
 

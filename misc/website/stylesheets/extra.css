@@ -24,3 +24,136 @@
 [data-md-color-scheme="default"] .md-copyright {
   color: #8a8a8a;
 }
+
+/* Setup planner (setup-planner.md) */
+.gdc-planner fieldset {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0.2rem;
+  margin: 0 0 0.8rem;
+  padding: 0.4rem 0.8rem 0.6rem;
+}
+
+.gdc-planner legend {
+  font-weight: 700;
+  padding: 0 0.3rem;
+}
+
+.gdc-planner label {
+  display: block;
+  margin: 0.2rem 0;
+}
+
+.gdc-planner-slider {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.gdc-planner-slider input[type="range"] {
+  flex: 1;
+  accent-color: var(--md-accent-fg-color);
+}
+
+.gdc-planner-slider output {
+  min-width: 2rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.md-typeset .gdc-planner .gdc-planner-hint {
+  margin: 0.3rem 0 0;
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.gdc-planner-steps {
+  border-left: 0.2rem solid var(--md-accent-fg-color);
+  padding-left: 0.8rem;
+}
+
+.md-typeset .gdc-planner .gdc-planner-progress {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  margin: 0 0 1rem !important;
+  padding: 0;
+  counter-reset: none;
+}
+
+.md-typeset .gdc-planner .gdc-planner-progress li {
+  flex: 1;
+  margin: 0 !important;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .gdc-planner .gdc-planner-progress button {
+  display: block;
+  width: 2rem;
+  height: 2rem;
+  margin: 0 auto 0.2rem;
+  border: 2px solid var(--md-default-fg-color--lighter);
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.md-typeset .gdc-planner .gdc-planner-progress li.done button {
+  border-color: var(--md-accent-fg-color);
+  color: var(--md-accent-fg-color);
+}
+
+.md-typeset .gdc-planner .gdc-planner-progress li.current {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+}
+
+.md-typeset .gdc-planner .gdc-planner-progress li.current button {
+  border-color: var(--md-accent-fg-color);
+  background: var(--md-accent-fg-color);
+  color: var(--md-accent-bg-color);
+}
+
+.gdc-planner-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.8rem;
+}
+
+.gdc-planner-nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.gdc-planner-nav[hidden] {
+  display: none;
+}
+
+/* Connector from the previous step's circle to this one, centred on the 2rem circles. */
+.md-typeset .gdc-planner .gdc-planner-progress li {
+  position: relative;
+}
+
+.md-typeset .gdc-planner .gdc-planner-progress li:not(:first-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(1rem - 1px);
+  left: calc(-50% + 1.2rem);
+  right: calc(50% + 1.2rem);
+  height: 2px;
+  background: var(--md-default-fg-color--lighter);
+}
+
+.md-typeset .gdc-planner .gdc-planner-progress li.done::before,
+.md-typeset .gdc-planner .gdc-planner-progress li.current::before {
+  background: var(--md-accent-fg-color);
+}
+
+/* The theme gives every .md-button a display value, which beats the hidden attribute. */
+.md-typeset .gdc-planner-nav [hidden] {
+  display: none;
+}

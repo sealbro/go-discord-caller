@@ -1,11 +1,12 @@
 # go-discord-caller
 
-> Free, source-available Discord shot caller and voice relay bot written in Go. One caller's voice is relayed live to many squad voice channels across one or many Discord servers, with mix-minus conference mode, a priority-key mode for whisper-style calls, DAVE end-to-end encryption, 15 languages, and no Administrator permission. Free to self-host (Elastic License 2.0); a free hosted bot has limited speakers.
+> Free, source-available Discord shot caller and voice relay bot written in Go. One caller's voice is relayed live to many squad voice channels across one or many Discord servers, with mix-minus conference mode, a priority-key mode for whisper-style calls, DAVE end-to-end encryption, premium voice quality in every caller mode, 15 languages, and no Administrator permission. Free to self-host (Elastic License 2.0); a free hosted bot has limited speakers.
 
 ## Docs
 
 - [Home](https://go-discord-caller.sealbro.dev/): what it does, hosted or self-hosted
-- [Get started](https://go-discord-caller.sealbro.dev/get-started/): modes, quick start, self-hosting
+- [Get started](https://go-discord-caller.sealbro.dev/get-started/): modes, setup steps, quick start, self-hosting
+- [Setup planner](https://go-discord-caller.sealbro.dev/setup-planner/): pick a mode and count the speaker bots you need
 - [Free vs paid shot-caller bots](https://go-discord-caller.sealbro.dev/free-shot-caller-bot/)
 - [How it works](https://go-discord-caller.sealbro.dev/voice-flow/)
 - [Audio latency](https://go-discord-caller.sealbro.dev/latency/)

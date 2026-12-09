@@ -9,6 +9,7 @@
 - [Setup planner](https://go-discord-caller.sealbro.dev/setup-planner/): pick a mode and count the speaker bots you need
 - [Free vs paid shot-caller bots](https://go-discord-caller.sealbro.dev/free-shot-caller-bot/)
 - [How it works](https://go-discord-caller.sealbro.dev/voice-flow/)
+- [Troubleshooting](https://go-discord-caller.sealbro.dev/troubleshooting/): no sound, a silent squad channel, choppy or late audio, reading Discord's voice debug panel
 - [Audio latency](https://go-discord-caller.sealbro.dev/latency/)
 - [Bot permissions](https://go-discord-caller.sealbro.dev/permissions/)
 

@@ -83,6 +83,7 @@ nav:
   - Setup planner: setup-planner.md
   - Free Shot Caller Bot: free-shot-caller-bot.md
   - How it works: voice-flow.md
+  - Troubleshooting: troubleshooting.md
   - Guides:
       - Throne and Liberty: guides/throne-and-liberty-shot-caller-bot.md
       - Albion Online: guides/albion-online-shot-caller-bot.md

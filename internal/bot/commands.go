@@ -87,6 +87,9 @@ type CommandHandlers struct {
 	manager ManagerService
 	metrics *telemetry.BotMetrics
 	bundle  *i18n.Bundle
+	wizards setupWizards
+	// guideURL is where Guide buttons link to; empty leaves them out.
+	guideURL string
 }
 
 // NewCommandHandlers creates a new CommandHandlers.
@@ -94,11 +97,30 @@ func NewCommandHandlers(m ManagerService, metrics *telemetry.BotMetrics, bundle 
 	return &CommandHandlers{manager: m, metrics: metrics, bundle: bundle}
 }
 
+// SetGuideURL changes where Guide buttons link to; empty leaves them out.
+func (h *CommandHandlers) SetGuideURL(url string) { h.guideURL = url }
+
+// buttonRow lays out buttons as one row and adds the Guide button when one is
+// configured. It returns no row when there is nothing to show.
+func (h *CommandHandlers) buttonRow(loc *i18n.Localizer, buttons ...discord.InteractiveComponent) []discord.LayoutComponent {
+	if h.guideURL != "" {
+		buttons = append(buttons, discord.NewLinkButton(loc.T("btn.guide"), h.guideURL))
+	}
+	if len(buttons) == 0 {
+		return nil
+	}
+	return []discord.LayoutComponent{discord.NewActionRow(buttons...)}
+}
+
 // loc returns a localizer for guildID, picking the guild-pinned locale (if any)
 // over the user's Discord client locale.
 func (h *CommandHandlers) loc(guildID snowflake.ID, interactionLocale discord.Locale) *i18n.Localizer {
 	return h.bundle.For(h.manager.GetLocale(guildID), interactionLocale)
 }
+
+// refusalRoleMenuID is the caller role select in the reply to a start refused
+// for having no caller role.
+const refusalRoleMenuID = "/start/bind-role"
 
 // Register attaches all routes to the given router.
 func (h *CommandHandlers) Register(r handler.Router) {
@@ -111,6 +133,14 @@ func (h *CommandHandlers) Register(r handler.Router) {
 	r.ButtonComponent("/status/show", h.withStatusAccessButton(h.handleStatusButton))
 	r.ButtonComponent("/status/priority/{state}", h.withStatusAccessButton(h.handlePriorityToggle))
 	r.ButtonComponent("/status/stop", h.withStatusAccessButton(h.handleStopButton))
+	r.SelectMenuComponent(refusalRoleMenuID, h.withGuildSelectMenu(h.handleRefusalRoleMenu))
+
+	// First-run setup wizard
+	r.SelectMenuComponent(wizardRoleID, h.withGuildSelectMenu(h.handleWizardRole))
+	r.SelectMenuComponent(wizardOwnerChannelID, h.withGuildSelectMenu(h.handleWizardOwnerChannel))
+	r.SelectMenuComponent(wizardSpeakerChannelRoute, h.withGuildSelectMenu(h.handleWizardSpeakerChannel))
+	r.ButtonComponent(wizardRefreshID, h.withGuildButton(h.handleWizardRefresh))
+	r.ButtonComponent(wizardStartID, h.withGuildButton(h.handleWizardStart))
 
 	// Main setup menu components
 	r.SelectMenuComponent("/setup/bind-role", h.withGuildSelectMenu(h.handleBindRoleMenu))

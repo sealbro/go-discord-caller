@@ -26,6 +26,7 @@ const localeAutoValue = "auto"
 //   - Row 1: language select menu (per-guild locale pin)
 //   - Row 2: owner voice-channel select menu
 //   - Row 3: "Bind Roles" (red until a capture role is bound), "Bind Speakers" buttons; "Add Speaker" appended when an uninvited pool bot is available, then "Reset Ally Code"
+//   - Row 4: link to the setup guide when one is configured (row 3 can already hold Discord's five buttons)
 func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.Localizer) (string, []discord.LayoutComponent) {
 	status := h.manager.GetStatus(guildID)
 	ownerBotID := h.manager.OwnerBotID()
@@ -61,6 +62,7 @@ func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.
 		buttons = append(buttons, discord.NewSecondaryButton(loc.T("btn.priority_default_off"), "/setup/priority-default"))
 	}
 	components = append(components, discord.NewActionRow(buttons...))
+	components = append(components, h.buttonRow(loc)...)
 
 	return status.Render(loc), components
 }
@@ -114,7 +116,7 @@ func (h *CommandHandlers) buildRolesPageMessage(guildID snowflake.ID, loc *i18n.
 		discord.NewSecondaryButton(loc.T("btn.main_menu"), "/speakers/menu"),
 	))
 
-	return loc.T("setup.roles_title") + "\n" + loc.T("setup.roles_hint") + "\n" + status.Render(loc), components
+	return loc.T("setup.roles_title") + "\n" + loc.T("setup.roles_hint") + "\n" + loc.T("setup.roles_create_hint") + "\n" + status.Render(loc), components
 }
 
 // buildSpeakersPageMessage builds a paginated "Bind Speakers" sub-page.

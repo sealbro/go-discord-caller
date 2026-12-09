@@ -9,7 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Mixed audio can follow the channel's bitrate**: when two or more callers are mixed, the mix is encoded at the voice channel's bitrate, up to `MIXER_MAX_BITRATE`. The default cap is `64000`, the old fixed rate, so nothing changes until it is raised. With `128000`, channels on boosted servers sound as good as Discord allows. A single caller is still relayed untouched.
+- **Pick the capture role from the refusal**: when `/start` is refused because no capture role is set, an administrator gets a role picker right in the reply, so the role is bound without opening `/setup`. The reply also says how to create a role if none fits: it needs no permissions and should go to shot callers only. `/setup` → **Bind Roles** now says the same.
+- **Fix a missing speaker from the refusal**: when `/start` is refused because no speaker bot is ready, an administrator gets the fix in the reply: an invite button when no speaker bot is in the server yet, otherwise a button that opens **Bind Speakers**.
+- **Setup guide link**: with `SETUP_GUIDE_URL` set, the `/setup` menu, the setup wizard and every refusal that setup can fix link to that guide. Unset, no Guide button is shown.
+- **Setup wizard**: on a server where a raid cannot start yet, `/setup` and `/start` walk an administrator through the caller role, the shot caller's channel and a first speaker bot, one step at a time. After the invite, the wizard moves on by itself once the speaker bot joins, and asks for its channel. **▶ Start raid** then starts a first raid in Many Callers mode. A `/start` refused for a missing owner channel offers to continue in the wizard. Once a raid can start, `/setup` opens the full menu as before.
+- **Caller modes explain themselves**: each choice of `/start mode:` now says who is heard where. Discord can take up to an hour to show the new names.
 - **Mixed bitrate metric**: `gdc.mixer.encoded.bytes.total` counts the bytes each guild's mixers encode, so the bitrate mixes actually go out at shows in Grafana.
+
+### Fixed
+- **Joining with a code says when the owner channel is missing**: the reply named a failed join instead of the missing channel.
 
 ## [0.19.2] - 2026-12-07
 

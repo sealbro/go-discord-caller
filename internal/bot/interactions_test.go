@@ -57,6 +57,7 @@ type interactionHarness struct {
 	client    *bot.Client
 	followups chan string
 	buttons   chan []string
+	handlers  *CommandHandlers
 }
 
 type interactionResponse struct {
@@ -81,6 +82,7 @@ func newInteractionHarness(t *testing.T, m *fakeManager) *interactionHarness {
 			Components []struct {
 				Components []struct {
 					CustomID string `json:"custom_id"`
+					URL      string `json:"url"`
 				} `json:"components"`
 			} `json:"components"`
 		}
@@ -88,6 +90,10 @@ func newInteractionHarness(t *testing.T, m *fakeManager) *interactionHarness {
 		var ids []string
 		for _, row := range raw.Components {
 			for _, c := range row.Components {
+				if c.URL != "" {
+					ids = append(ids, linkID(c.URL))
+					continue
+				}
 				ids = append(ids, c.CustomID)
 			}
 		}
@@ -105,6 +111,7 @@ func newInteractionHarness(t *testing.T, m *fakeManager) *interactionHarness {
 	})
 
 	h := NewCommandHandlers(m, newTestBotMetrics(t), i18n.MustBundle())
+	h.SetGuideURL(testGuideURL)
 	r := handler.New()
 	h.Register(r)
 	return &interactionHarness{
@@ -120,8 +127,31 @@ func newInteractionHarness(t *testing.T, m *fakeManager) *interactionHarness {
 		},
 		followups: followups,
 		buttons:   buttons,
+		handlers:  h,
 	}
 }
+
+func (h *interactionHarness) commandHandlers() *CommandHandlers { return h.handlers }
+
+// noFollowUpNow fails if a REST message was already sent, for code that sends
+// synchronously; why names the case that must stay silent.
+func (h *interactionHarness) noFollowUpNow(why string) {
+	h.t.Helper()
+	select {
+	case msg := <-h.followups:
+		h.t.Fatalf("%s sent a message: %q", why, msg)
+	default:
+	}
+}
+
+// linkID names a link button among a follow-up's component IDs, which link
+// buttons do not have.
+func linkID(url string) string { return "link:" + url }
+
+// testGuideURL is the setup guide the harness configures, as SETUP_GUIDE_URL would.
+const testGuideURL = "https://example.org/setup-guide"
+
+var guideID = linkID(testGuideURL)
 
 // roundTripFunc answers REST calls in memory, so a harness can run inside a
 // synctest bubble, where a real socket is never durably blocked.
@@ -537,8 +567,9 @@ func TestStartReplyCountsJoinedSpeakers(t *testing.T) {
 
 func TestSetupCommand(t *testing.T) {
 	t.Parallel()
-	t.Run("opens the main menu", func(t *testing.T) {
-		h := newInteractionHarness(t, &fakeManager{})
+	t.Run("opens the main menu once a raid can start", func(t *testing.T) {
+		ready := newWizardServer().withRole().withOwnerChannel().withSpeaker(wizardSpeaker1, boundChannel+1)
+		h := newInteractionHarness(t, ready.manager())
 		resp := h.dispatch(slashPayload(memberJSON(permAdmin), "setup"))
 		msg := resp.data.(discord.MessageCreate)
 		if !strings.HasPrefix(msg.Content, mainMenuStart(en)) || len(msg.Components) == 0 {
@@ -682,6 +713,7 @@ func TestStartCommandFollowUps(t *testing.T) {
 		opts    []string
 		want    string
 		started bool
+		guide   bool // a refusal fixed by setup links the guide
 	}{
 		{name: "relay code", m: &fakeManager{startFn: func(guild.RaidMode) (ally.Code, error) { return "ABCD2345", nil }},
 			want: en.T("raid.started_with_code", "Code", "ABCD2345"), started: true},
@@ -690,20 +722,21 @@ func TestStartCommandFollowUps(t *testing.T) {
 		{name: "skipped speakers", m: &fakeManager{missingFn: func() []manager.ChannelAccessWarning { return warning }},
 			want: en.T("raid.started") + formatSkippedSpeakers(en, warning), started: true},
 		{name: "access blocked", m: &fakeManager{accessFn: func() []manager.ChannelAccessWarning { return warning }},
-			want: en.T("raid.start_blocked_permissions") + formatAccessWarnings(en, warning)},
-		{name: "no bound speakers", m: &fakeManager{startFn: failStart(manager.ErrNoBoundSpeakers)}, want: en.T("raid.no_bound_speakers"), started: true},
+			want: en.T("raid.start_blocked_permissions") + formatAccessWarnings(en, warning), guide: true},
+		{name: "no bound speakers", m: &fakeManager{startFn: failStart(manager.ErrNoBoundSpeakers)}, want: en.T("raid.no_bound_speakers"), started: true, guide: true},
 		{name: "session exists", m: &fakeManager{startFn: failStart(manager.ErrSessionExists)}, want: en.T("raid.already_active"), started: true},
-		{name: "no owner channel", m: &fakeManager{startFn: failStart(manager.ErrNoOwnerChannel)}, want: en.T("raid.no_owner_channel"), started: true},
-		{name: "no caller role", m: &fakeManager{startFn: failStart(manager.ErrNoCallerRole)}, want: en.T("raid.no_caller_role"), started: true},
-		{name: "no deafen permission", m: &fakeManager{startFn: failStart(manager.ErrNoDeafenPermission)}, want: en.T("raid.no_deafen_permission"), started: true},
+		{name: "no owner channel", m: &fakeManager{startFn: failStart(manager.ErrNoOwnerChannel)}, want: en.T("raid.no_owner_channel"), started: true, guide: true},
+		{name: "no caller role", m: &fakeManager{startFn: failStart(manager.ErrNoCallerRole)}, want: en.T("raid.no_caller_role"), started: true, guide: true},
+		{name: "no deafen permission", m: &fakeManager{startFn: failStart(manager.ErrNoDeafenPermission)}, want: en.T("raid.no_deafen_permission"), started: true, guide: true},
 		{name: "other error", m: &fakeManager{startFn: failStart(boom)}, want: en.T("raid.start_failed"), started: true},
 		{name: "stopped while starting", m: &fakeManager{startFn: failStart(fmt.Errorf("join speakers: %w", context.Canceled))}, want: en.T("raid.stopped"), started: true},
 
 		{name: "join access blocked", opts: withCode, m: &fakeManager{accessFn: func() []manager.ChannelAccessWarning { return warning }},
-			want: en.T("raid.join_blocked_permissions") + formatAccessWarnings(en, warning)},
-		{name: "join no bound speakers", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrNoBoundSpeakers)}, want: en.T("raid.no_bound_speakers"), started: true},
-		{name: "join no caller role", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrNoCallerRole)}, want: en.T("raid.no_caller_role"), started: true},
-		{name: "join no deafen permission", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrNoDeafenPermission)}, want: en.T("raid.no_deafen_permission"), started: true},
+			want: en.T("raid.join_blocked_permissions") + formatAccessWarnings(en, warning), guide: true},
+		{name: "join no bound speakers", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrNoBoundSpeakers)}, want: en.T("raid.no_bound_speakers"), started: true, guide: true},
+		{name: "join no caller role", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrNoCallerRole)}, want: en.T("raid.no_caller_role"), started: true, guide: true},
+		{name: "join no deafen permission", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrNoDeafenPermission)}, want: en.T("raid.no_deafen_permission"), started: true, guide: true},
+		{name: "join no owner channel", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrNoOwnerChannel)}, want: en.T("raid.no_owner_channel"), started: true, guide: true},
 		{name: "join session exists", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrSessionExists)}, want: en.T("raid.already_active"), started: true},
 		{name: "join locked out", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrJoinLockedOut)}, want: en.T("raid.join_locked_out"), started: true},
 		{name: "join code with no running raid", opts: withCode, m: &fakeManager{joinFn: failJoin(unknownCode)}, want: en.T("raid.join_no_session", "Code", "CODE2345"), started: true},
@@ -718,10 +751,179 @@ func TestStartCommandFollowUps(t *testing.T) {
 			if got := h.followUp(); got != tt.want {
 				t.Errorf("follow-up = %q, want %q", got, tt.want)
 			}
+			if got := slices.Contains(<-h.buttons, guideID); got != tt.guide {
+				t.Errorf("guide link offered = %v, want %v", got, tt.guide)
+			}
 			tt.m.mu.Lock()
 			defer tt.m.mu.Unlock()
 			if attempted := len(tt.m.startModes)+len(tt.m.joinCodes) > 0; attempted != tt.started {
 				t.Errorf("raid attempted = %v, want %v", attempted, tt.started)
+			}
+		})
+	}
+}
+
+// permAdminManage is what Discord sends for an administrator: computed
+// permissions, with every bit set, not the Administrator bit alone.
+const permAdminManage = "40"
+
+func TestNoCallerRoleRefusalOffersTheRole(t *testing.T) {
+	t.Parallel()
+	refusals := map[string]struct {
+		m    func() *fakeManager
+		opts []string
+	}{
+		// The wizard covers a server with no role; this is a role deleted after the check.
+		"start": {func() *fakeManager {
+			m := newWizardServer().withRole().withOwnerChannel().withSpeaker(wizardSpeaker1, boundChannel+1).manager()
+			m.startFn = failStart(manager.ErrNoCallerRole)
+			return m
+		}, nil},
+		"join": {func() *fakeManager { return &fakeManager{joinFn: failJoin(manager.ErrNoCallerRole)} },
+			[]string{stringOption("code", "CODE2345")}},
+	}
+	for name, r := range refusals {
+		t.Run(name+"/admin gets a role select", func(t *testing.T) {
+			t.Parallel()
+			h := newInteractionHarness(t, r.m())
+			h.dispatch(slashPayload(memberJSON(permAdminManage), "start", r.opts...))
+			if got, want := h.followUp(), en.T("raid.no_caller_role_pick"); got != want {
+				t.Errorf("follow-up = %q, want %q", got, want)
+			}
+			if got, want := <-h.buttons, []string{refusalRoleMenuID, guideID}; !slices.Equal(got, want) {
+				t.Errorf("refusal components = %v, want %v", got, want)
+			}
+		})
+		t.Run(name+"/manager keeps the setup hint", func(t *testing.T) {
+			t.Parallel()
+			h := newInteractionHarness(t, r.m())
+			h.dispatch(slashPayload(memberJSON(permManage), "start", r.opts...))
+			if got, want := h.followUp(), en.T("raid.no_caller_role"); got != want {
+				t.Errorf("follow-up = %q, want %q", got, want)
+			}
+			if got, want := <-h.buttons, []string{guideID}; !slices.Equal(got, want) {
+				t.Errorf("refusal components = %v, want only the guide %v", got, want)
+			}
+		})
+	}
+
+	t.Run("picking a role binds it and says to start again", func(t *testing.T) {
+		t.Parallel()
+		m := &fakeManager{}
+		h := newInteractionHarness(t, m)
+		resp := h.dispatch(componentPayload(memberJSON(permAdmin), refusalRoleMenuID, componentRole, roleSelectData(selectedRole)))
+		upd := wantUpdate(t, resp, en.T("raid.caller_role_bound", "Role", "<@&"+selectedRole.String()+">"))
+		if upd.Components == nil || len(*upd.Components) != 0 {
+			t.Errorf("bound reply still carries components: %v", upd.Components)
+		}
+		want := bindCall{"bind-role", "caller", selectedRole.String()}
+		if len(m.bindings) != 1 || m.bindings[0] != want {
+			t.Errorf("bindings = %v, want [%v]", m.bindings, want)
+		}
+	})
+}
+
+// Joining with a relay code bypasses the setup wizard, so the refusal itself
+// carries the fix.
+func TestNoBoundSpeakersRefusalOffersTheFix(t *testing.T) {
+	t.Parallel()
+	const invitable snowflake.ID = 601
+	withSpeaker := func(snowflake.ID) guild.Status {
+		st := guild.NewStatus(testGuildID, 0)
+		st.Speakers[speakerA] = &guild.Speaker{}
+		return *st
+	}
+	nextSpeaker := func() (snowflake.ID, bool) { return invitable, true }
+	tests := []struct {
+		name    string
+		perms   string
+		status  func(snowflake.ID) guild.Status
+		next    func() (snowflake.ID, bool)
+		want    string
+		buttons []string
+	}{
+		{"admin, no speaker in the server", permAdminManage, nil, nextSpeaker,
+			en.T("raid.no_speakers_invite"), []string{linkID(installURL(invitable, testGuildID)), guideID}},
+		{"admin, speakers not bound", permAdminManage, withSpeaker, nextSpeaker,
+			en.T("raid.no_bound_speakers"), []string{"/speakers/page/0", guideID}},
+		{"admin, no speaker left to invite", permAdminManage, nil, nil,
+			en.T("raid.no_bound_speakers"), []string{guideID}},
+		{"manager cannot run setup", permManage, nil, nextSpeaker,
+			en.T("raid.no_bound_speakers"), []string{guideID}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			h := newInteractionHarness(t, &fakeManager{
+				joinFn:        failJoin(manager.ErrNoBoundSpeakers),
+				statusFn:      tt.status,
+				nextSpeakerFn: tt.next,
+			})
+			h.dispatch(slashPayload(memberJSON(tt.perms), "start", stringOption("code", "CODE2345")))
+			if got := h.followUp(); got != tt.want {
+				t.Errorf("follow-up = %q, want %q", got, tt.want)
+			}
+			if got := <-h.buttons; !slices.Equal(got, tt.buttons) {
+				t.Errorf("refusal components = %v, want %v", got, tt.buttons)
+			}
+		})
+	}
+}
+
+func TestNoOwnerChannelRefusalContinuesInTheWizard(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		name    string
+		perms   string
+		buttons []string
+	}{
+		{"admin", permAdminManage, []string{wizardRefreshID, guideID}},
+		{"manager", permManage, []string{guideID}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			// The wizard covers a server with no owner channel; this is a channel
+			// deleted after the check.
+			m := newWizardServer().withRole().withOwnerChannel().withSpeaker(wizardSpeaker1, boundChannel+1).manager()
+			m.startFn = failStart(manager.ErrNoOwnerChannel)
+			h := newInteractionHarness(t, m)
+			h.dispatch(slashPayload(memberJSON(tt.perms), "start"))
+			if got, want := h.followUp(), en.T("raid.no_owner_channel"); got != want {
+				t.Errorf("follow-up = %q, want %q", got, want)
+			}
+			if got := <-h.buttons; !slices.Equal(got, tt.buttons) {
+				t.Errorf("refusal components = %v, want %v", got, tt.buttons)
+			}
+		})
+	}
+	t.Run("the button opens the wizard on the refusal", func(t *testing.T) {
+		t.Parallel()
+		h := newInteractionHarness(t, newWizardServer().withRole().manager())
+		wantUpdate(t, h.dispatch(componentPayload(memberJSON(permAdmin), wizardRefreshID, componentBtn, "")), wizardHeader(2))
+	})
+}
+
+func TestGuideLinkFollowsConfiguration(t *testing.T) {
+	t.Parallel()
+	const custom = "https://example.org/our-guide"
+	for _, tt := range []struct {
+		name    string
+		url     string
+		buttons []string
+	}{
+		{"own guide", custom, []string{linkID(custom)}},
+		{"no guide", "", nil},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			h := newInteractionHarness(t, &fakeManager{startFn: failStart(manager.ErrNoDeafenPermission)})
+			h.handlers.SetGuideURL(tt.url)
+			h.dispatch(slashPayload(memberJSON(permManage), "start"))
+			if got, want := h.followUp(), en.T("raid.no_deafen_permission"); got != want {
+				t.Errorf("follow-up = %q, want %q", got, want)
+			}
+			if got := <-h.buttons; !slices.Equal(got, tt.buttons) {
+				t.Errorf("refusal components = %v, want %v", got, tt.buttons)
 			}
 		})
 	}
@@ -880,8 +1082,10 @@ func TestCallerRoleCannotChangeDuringRaid(t *testing.T) {
 	t.Parallel()
 	m := &fakeManager{hasActiveFn: func(snowflake.ID) bool { return true }}
 	h := newInteractionHarness(t, m)
-	resp := h.dispatch(componentPayload(memberJSON(permAdmin), "/setup/bind-role", componentRole, roleSelectData(selectedRole)))
-	wantEphemeral(t, resp, en.T("setup.blocked_active_raid"))
+	for _, customID := range []string{"/setup/bind-role", refusalRoleMenuID, wizardRoleID} {
+		resp := h.dispatch(componentPayload(memberJSON(permAdmin), customID, componentRole, roleSelectData(selectedRole)))
+		wantEphemeral(t, resp, en.T("setup.blocked_active_raid"))
+	}
 	if len(m.bindings) != 0 {
 		t.Errorf("bindings = %v, want none", m.bindings)
 	}
@@ -893,10 +1097,14 @@ func TestSelectMenusRejectUnexpectedDataType(t *testing.T) {
 	textData := `"values":["x"]`
 	channelData := channelSelectData(boundChannel)
 	for name, payload := range map[string]string{
-		"role menu":     componentPayload(who, "/setup/bind-role", componentText, textData),
-		"locale":        componentPayload(who, "/setup/locale", componentChan, channelData),
-		"owner channel": componentPayload(who, "/owner/bind-channel", componentText, textData),
-		"speaker":       componentPayload(who, fmt.Sprintf("/speakers/bind-channel/%s/0", speakerA), componentText, textData),
+		"role menu":      componentPayload(who, "/setup/bind-role", componentText, textData),
+		"refusal role":   componentPayload(who, refusalRoleMenuID, componentText, textData),
+		"wizard role":    componentPayload(who, wizardRoleID, componentText, textData),
+		"wizard owner":   componentPayload(who, wizardOwnerChannelID, componentText, textData),
+		"wizard speaker": componentPayload(who, wizardSpeakerChannelID(speakerA), componentText, textData),
+		"locale":         componentPayload(who, "/setup/locale", componentChan, channelData),
+		"owner channel":  componentPayload(who, "/owner/bind-channel", componentText, textData),
+		"speaker":        componentPayload(who, fmt.Sprintf("/speakers/bind-channel/%s/0", speakerA), componentText, textData),
 	} {
 		t.Run(name, func(t *testing.T) {
 			t.Parallel()
@@ -1101,6 +1309,12 @@ func TestSetupComponentsRequireAdministrator(t *testing.T) {
 		"reset ally code":    componentPayload("%s", "/setup/reset-ally-code", componentBtn, ""),
 		"priority default":   componentPayload("%s", "/setup/priority-default", componentBtn, ""),
 		"bind caller role":   componentPayload("%s", "/setup/bind-role", componentRole, roleSelectData(selectedRole)),
+		"refusal role pick":  componentPayload("%s", refusalRoleMenuID, componentRole, roleSelectData(selectedRole)),
+		"wizard role":        componentPayload("%s", wizardRoleID, componentRole, roleSelectData(selectedRole)),
+		"wizard owner chan":  componentPayload("%s", wizardOwnerChannelID, componentChan, channelSelectData(boundChannel)),
+		"wizard speaker":     componentPayload("%s", wizardSpeakerChannelID(speakerA), componentChan, channelSelectData(boundChannel)),
+		"wizard refresh":     componentPayload("%s", wizardRefreshID, componentBtn, ""),
+		"wizard start":       componentPayload("%s", wizardStartID, componentBtn, ""),
 		"bind manager role":  componentPayload("%s", "/setup/bind-manager-role", componentRole, roleSelectData(selectedRole)),
 		"bind locale":        componentPayload("%s", "/setup/locale", componentText, `"values":["de"]`),
 		"bind owner channel": componentPayload("%s", "/owner/bind-channel", componentChan, channelSelectData(boundChannel)),
@@ -1130,7 +1344,7 @@ func TestRoleMenuRefusesUnassignableRoles(t *testing.T) {
 		{"everyone", roleSelectData(testGuildID)},
 		{"managed", managedRoleSelectData(selectedRole)},
 	}
-	for _, customID := range []string{"/setup/bind-role", "/setup/bind-manager-role"} {
+	for _, customID := range []string{"/setup/bind-role", "/setup/bind-manager-role", refusalRoleMenuID, wizardRoleID} {
 		for _, tt := range tests {
 			t.Run(customID+"/"+tt.name, func(t *testing.T) {
 				t.Parallel()

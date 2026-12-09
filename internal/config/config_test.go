@@ -117,3 +117,25 @@ func TestLoadReadsEnvironment(t *testing.T) {
 		t.Errorf("Load = %+v, want owner token, AllowBots and MixerMaxBitrate 96000", cfg)
 	}
 }
+
+func TestSetupGuideURL(t *testing.T) {
+	const guide = "https://example.org/guide"
+	for _, tt := range []struct {
+		name  string
+		value string
+		want  string
+	}{
+		{"empty hides the guide", "", ""},
+		{"own guide", guide, guide},
+		{"spaces around it", "  " + guide + " ", guide},
+		{"not a web link", "guide.example.org", ""},
+		{"other scheme", "ftp://example.org/guide", ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("SETUP_GUIDE_URL", tt.value)
+			if got := setupGuideURL(); got != tt.want {
+				t.Errorf("setupGuideURL() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}

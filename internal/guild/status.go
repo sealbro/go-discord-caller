@@ -182,6 +182,8 @@ func (s Status) Render(loc Translator) string {
 			if s.CaptureRoleLacksPriority && s.CallerRoleID != nil {
 				fmt.Fprintf(&sb, "%s\n", t("status.priority_no_permission", "Role", "<@&"+s.CallerRoleID.String()+">"))
 			}
+		} else {
+			fmt.Fprintf(&sb, "\n**%s:** %s\n", t("status.priority_mode"), t("status.priority_mode_off"))
 		}
 	} else {
 		fmt.Fprintf(&sb, "\n**%s:** %s\n", raidLabel, t("status.raid_inactive"))
@@ -239,6 +241,8 @@ func englishStatusFallback(key string, args ...any) string {
 		return "Priority mode"
 	case "status.priority_mode_on":
 		return "on: callers are heard only while holding Push to Talk (Priority)"
+	case "status.priority_mode_off":
+		return "off: callers are heard whenever they speak"
 	case "status.raid_inactive":
 		return "⚫ inactive"
 	case "status.bots_header":

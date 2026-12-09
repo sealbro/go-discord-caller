@@ -100,6 +100,35 @@ func TestSetupPriorityDefaultButton(t *testing.T) {
 	}
 }
 
+// A priority button labelled only with its action ("Turn priority mode off")
+// reads like a state, so a manager could not tell whether priority mode was
+// on. Every label must name the current state before the action.
+func TestPriorityButtonsNameTheCurrentState(t *testing.T) {
+	t.Parallel()
+	pairs := []struct{ on, off string }{
+		{on: "btn.priority_turn_off", off: "btn.priority_turn_on"},
+		{on: "btn.priority_default_on", off: "btn.priority_default_off"},
+	}
+	for _, p := range pairs {
+		if got := en.T(p.on); !strings.Contains(got, "ON ·") {
+			t.Errorf("%s = %q while priority is on, want it to say ON before the action", p.on, got)
+		}
+		if got := en.T(p.off); !strings.Contains(got, "OFF ·") {
+			t.Errorf("%s = %q while priority is off, want it to say OFF before the action", p.off, got)
+		}
+	}
+	for _, code := range i18n.SupportedBundleLocales() {
+		loc := i18n.MustBundle().For(code, "")
+		for _, p := range pairs {
+			for _, key := range []string{p.on, p.off} {
+				if got := loc.T(key); !strings.Contains(got, " · ") {
+					t.Errorf("%s %s = %q, want the state, then \" · \", then the action", code, key, got)
+				}
+			}
+		}
+	}
+}
+
 func TestStatusPriorityButton(t *testing.T) {
 	t.Parallel()
 	always := func(snowflake.ID) bool { return true }

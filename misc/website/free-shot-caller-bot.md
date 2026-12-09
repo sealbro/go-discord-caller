@@ -1,5 +1,5 @@
 ---
-title: "Free Shot Caller Bot vs Paid Shot-Caller Services"
+title: "Free Shotcaller Bot for Discord vs Paid Shot-Caller Services"
 description: >-
   Why pay a monthly subscription for a Discord shot caller bot? go-discord-caller
   is a free, source-available, self-hosted alternative to paid shot-caller services —
@@ -12,7 +12,7 @@ keywords: >-
   discord voice coordination bot, free discord voice relay
 ---
 
-# A Free Shot-Caller Bot vs Paid Shot-Caller Services
+# A Free Shotcaller Bot vs Paid Shot-Caller Services
 
 Most Discord shot-caller and shotcaller bots are paid, hosted services — a "speak once, reach every squad" workflow gated behind a monthly subscription, with tiers that cap how many servers and parties you can use. **go-discord-caller** gives you the same workflow for free: it's source-available and self-hosted, so you run it with your own Discord bot tokens with no plan tiers, no party limits, and end-to-end encrypted audio. The free hosted bot has 10 speaker bots, and more can be added on request.
 

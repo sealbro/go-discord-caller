@@ -1,7 +1,7 @@
-site_name: go-discord-caller
+site_name: GoCaller
 site_description: >-
-  Free, source-available, self-hosted Discord shot caller and voice relay bot written
-  in Go. One shot caller speaks and their voice is broadcast live to multiple
+  GoCaller (go-discord-caller) is a free, source-available Discord shotcaller and
+  voice relay bot written in Go. One shot caller speaks and their voice is broadcast live to multiple
   speaker bots across one or many Discord servers, with mix-minus mixing and DAVE
   end-to-end encryption.
 site_author: sealbro

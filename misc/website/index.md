@@ -1,5 +1,5 @@
 ---
-title: "Free Discord Shot Caller & Voice Relay Bot"
+title: "Free Discord Shotcaller Bot & Voice Relay"
 description: >-
   Free Discord shot caller and voice relay bot. One caller speaks and every squad
   channel hears it live, across one or many Discord servers, with three caller modes,

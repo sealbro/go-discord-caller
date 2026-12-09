@@ -7,11 +7,13 @@ import (
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
+	"github.com/disgoorg/disgo/rest"
 	"github.com/disgoorg/snowflake/v2"
 	"github.com/sealbro/go-discord-caller/internal/ally"
 	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/i18n"
 	"github.com/sealbro/go-discord-caller/internal/manager"
+	"github.com/sealbro/go-discord-caller/internal/store"
 	"go.opentelemetry.io/otel/trace"
 )
 
@@ -23,6 +25,9 @@ func (h *CommandHandlers) handleSetup(guildID snowflake.ID, loc *i18n.Localizer,
 	}
 
 	h.manager.EnsureGuildReady(guildID)
+	if h.needsWizard(guildID) {
+		return h.openWizard(guildID, loc, e)
+	}
 	msg, components := h.buildMainSetupMessage(guildID, loc)
 	return e.CreateMessage(discord.MessageCreate{
 		Content:    msg,
@@ -50,6 +55,15 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 	}
 	hasCode := code != ""
 
+	// An administrator on a server that cannot host a raid yet gets the setup
+	// wizard instead of one refusal per missing piece; it ends in a start.
+	if !hasCode && h.isAdminAuthorized(e.Member()) {
+		h.manager.EnsureGuildReady(guildID)
+		if h.needsWizard(guildID) {
+			return h.openWizard(guildID, loc, e)
+		}
+	}
+
 	if err := e.DeferCreateMessage(true); err != nil {
 		return err
 	}
@@ -76,7 +90,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 			h.manager.EnsureGuildReady(guildID)
 			if warnings := h.manager.CheckGuildChannelAccess(guildID); len(warnings) > 0 {
 				cancelFunc()
-				h.followUp(e, loc.T("raid.join_blocked_permissions")+formatAccessWarnings(loc, warnings))
+				h.followUpRefusal(e, loc, loc.T("raid.join_blocked_permissions")+formatAccessWarnings(loc, warnings))
 				return
 			}
 			skipped := formatSkippedSpeakers(loc, h.manager.SpeakersWithMissingChannel(guildID))
@@ -92,15 +106,19 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				slog.WarnContext(cmdCtx, "failed to join relay session",
 					slog.String("guildID", guildID.String()), slog.Any("err", err))
 				if errors.Is(err, manager.ErrNoBoundSpeakers) {
-					h.followUp(e, loc.T("raid.no_bound_speakers"))
+					h.followUpNoBoundSpeakers(e, loc, guildID)
 					return
 				}
 				if errors.Is(err, manager.ErrNoCallerRole) {
-					h.followUp(e, loc.T("raid.no_caller_role"))
+					h.followUpNoCallerRole(e, loc)
 					return
 				}
 				if errors.Is(err, manager.ErrNoDeafenPermission) {
-					h.followUp(e, loc.T("raid.no_deafen_permission"))
+					h.followUpRefusal(e, loc, loc.T("raid.no_deafen_permission"))
+					return
+				}
+				if errors.Is(err, manager.ErrNoOwnerChannel) {
+					h.followUpRefusal(e, loc, loc.T("raid.no_owner_channel"))
 					return
 				}
 				if errors.Is(err, manager.ErrJoinLockedOut) {
@@ -135,13 +153,19 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 		mode = guild.RaidModeOneCaller
 	}
 
-	cmdCtx := e.Ctx
+	h.startHostRaid(e, e.Ctx, guildID, loc, mode, startOpts)
+	return nil
+}
+
+// startHostRaid starts a raid hosted by guildID and reports the outcome as a
+// follow-up to e, which has already been answered or deferred.
+func (h *CommandHandlers) startHostRaid(e interactionReply, cmdCtx context.Context, guildID snowflake.ID, loc *i18n.Localizer, mode guild.RaidMode, startOpts []manager.StartOption) {
 	ctx, cancelFunc := context.WithCancel(trace.ContextWithSpan(context.Background(), trace.SpanFromContext(cmdCtx)))
 	go func() {
 		h.manager.EnsureGuildReady(guildID)
 		if warnings := h.manager.CheckGuildChannelAccess(guildID); len(warnings) > 0 {
 			cancelFunc()
-			h.followUp(e, loc.T("raid.start_blocked_permissions")+formatAccessWarnings(loc, warnings))
+			h.followUpRefusal(e, loc, loc.T("raid.start_blocked_permissions")+formatAccessWarnings(loc, warnings))
 			return
 		}
 		missing := h.manager.SpeakersWithMissingChannel(guildID)
@@ -158,7 +182,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 			slog.WarnContext(cmdCtx, "failed to start voice raid",
 				slog.String("guildID", guildID.String()), slog.Any("err", err))
 			if errors.Is(err, manager.ErrNoBoundSpeakers) {
-				h.followUp(e, loc.T("raid.no_bound_speakers"))
+				h.followUpNoBoundSpeakers(e, loc, guildID)
 				return
 			}
 			if errors.Is(err, manager.ErrSessionExists) {
@@ -166,15 +190,15 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				return
 			}
 			if errors.Is(err, manager.ErrNoOwnerChannel) {
-				h.followUp(e, loc.T("raid.no_owner_channel"))
+				h.followUpNoOwnerChannel(e, loc)
 				return
 			}
 			if errors.Is(err, manager.ErrNoCallerRole) {
-				h.followUp(e, loc.T("raid.no_caller_role"))
+				h.followUpNoCallerRole(e, loc)
 				return
 			}
 			if errors.Is(err, manager.ErrNoDeafenPermission) {
-				h.followUp(e, loc.T("raid.no_deafen_permission"))
+				h.followUpRefusal(e, loc, loc.T("raid.no_deafen_permission"))
 				return
 			}
 			h.followUp(e, loc.T("raid.start_failed")+skipped)
@@ -198,8 +222,6 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 		slog.InfoContext(cmdCtx, "voice raid started")
 		h.followUpWithRaidButtons(e, loc, msg)
 	}()
-
-	return nil
 }
 
 // speakersJoinedLine reports how many of the speakers the raid tried are now in
@@ -341,7 +363,7 @@ func stopButton(loc *i18n.Localizer) discord.ButtonComponent {
 
 // followUpWithRaidButtons is followUp with buttons to show the status and to
 // stop the raid that just started or was joined.
-func (h *CommandHandlers) followUpWithRaidButtons(e *handler.CommandEvent, loc *i18n.Localizer, content string) {
+func (h *CommandHandlers) followUpWithRaidButtons(e interactionReply, loc *i18n.Localizer, content string) {
 	msg := ephemeral(content)
 	msg.Components = []discord.LayoutComponent{discord.NewActionRow(statusButton(loc), stopButton(loc))}
 	if _, err := e.CreateFollowupMessage(msg); err != nil {
@@ -362,8 +384,98 @@ func (h *CommandHandlers) priorityLines(guildID snowflake.ID, loc *i18n.Localize
 	return lines
 }
 
+// followUpNoCallerRole refuses a raid that has no caller role. An administrator
+// gets a role select in the reply to bind one without opening /setup. Anyone
+// else only gets the hint, since binding roles needs Administrator.
+func (h *CommandHandlers) followUpNoCallerRole(e interactionReply, loc *i18n.Localizer) {
+	if !h.isAdminAuthorized(e.Member()) {
+		h.followUpRefusal(e, loc, loc.T("raid.no_caller_role"))
+		return
+	}
+	rows := []discord.LayoutComponent{
+		discord.NewActionRow(discord.NewRoleSelectMenu(refusalRoleMenuID, loc.T("setup.select_caller_role")).WithMinValues(1)),
+	}
+	h.followUpComponents(e, loc.T("raid.no_caller_role_pick"), append(rows, h.buttonRow(loc)...)...)
+}
+
+// followUpNoBoundSpeakers refuses a raid with no speaker ready to join. An
+// administrator gets the button that fixes it: an invite when no speaker bot is
+// in the server yet, otherwise the Bind Speakers page.
+func (h *CommandHandlers) followUpNoBoundSpeakers(e interactionReply, loc *i18n.Localizer, guildID snowflake.ID) {
+	if !h.isAdminAuthorized(e.Member()) {
+		h.followUpRefusal(e, loc, loc.T("raid.no_bound_speakers"))
+		return
+	}
+	if len(h.manager.GetStatus(guildID).Speakers) == 0 {
+		if botID, ok := h.manager.NextSpeakerID(guildID); ok {
+			h.followUpComponents(e, loc.T("raid.no_speakers_invite"),
+				h.buttonRow(loc, discord.NewLinkButton(loc.T("btn.invite"), installURL(botID, guildID)))...)
+			return
+		}
+		h.followUpRefusal(e, loc, loc.T("raid.no_bound_speakers"))
+		return
+	}
+	h.followUpComponents(e, loc.T("raid.no_bound_speakers"),
+		h.buttonRow(loc, discord.NewPrimaryButton(loc.T("btn.bind_speakers"), "/speakers/page/0"))...)
+}
+
+// interactionReply is an answered or deferred interaction that can still send
+// follow-up messages: a slash command or a component.
+type interactionReply interface {
+	CreateFollowupMessage(discord.MessageCreate, ...rest.RequestOpt) (*discord.Message, error)
+	Member() *discord.ResolvedMember
+}
+
+// followUpNoOwnerChannel refuses a raid whose owner bot has no channel. An
+// administrator can continue in the setup wizard, which asks for it.
+func (h *CommandHandlers) followUpNoOwnerChannel(e interactionReply, loc *i18n.Localizer) {
+	if !h.isAdminAuthorized(e.Member()) {
+		h.followUpRefusal(e, loc, loc.T("raid.no_owner_channel"))
+		return
+	}
+	h.followUpComponents(e, loc.T("raid.no_owner_channel"),
+		h.buttonRow(loc, discord.NewPrimaryButton(loc.T("btn.continue_setup"), wizardRefreshID))...)
+}
+
+// followUpRefusal sends a refusal the reader can fix by setting the server up,
+// with a link to the setup guide when one is configured.
+func (h *CommandHandlers) followUpRefusal(e interactionReply, loc *i18n.Localizer, content string) {
+	h.followUpComponents(e, content, h.buttonRow(loc)...)
+}
+
+func (h *CommandHandlers) followUpComponents(e interactionReply, content string, rows ...discord.LayoutComponent) {
+	msg := ephemeral(content)
+	msg.Components = rows
+	if _, err := e.CreateFollowupMessage(msg); err != nil {
+		slog.Warn("failed to send follow-up message", slog.Any("err", err))
+	}
+}
+
+// handleRefusalRoleMenu binds the caller role picked in a refused start's reply
+// and replaces the reply, whose select no longer applies.
+func (h *CommandHandlers) handleRefusalRoleMenu(guildID snowflake.ID, loc *i18n.Localizer, data discord.SelectMenuInteractionData, e *handler.ComponentEvent) error {
+	if h.manager.SetupLocked(guildID) {
+		return e.CreateMessage(ephemeral(loc.T("setup.blocked_active_raid")))
+	}
+	roleData, ok := data.(discord.RoleSelectMenuInteractionData)
+	if !ok {
+		return e.CreateMessage(ephemeral(loc.T("err.unexpected_data_type")))
+	}
+	roles := roleData.Roles()
+	if len(roles) == 0 {
+		return e.CreateMessage(ephemeral(loc.T("raid.no_caller_role_pick")))
+	}
+	if !isBindableRole(guildID, roles[0]) {
+		return e.CreateMessage(ephemeral(loc.T("err.role_not_bindable")))
+	}
+	h.manager.BindRole(guildID, store.RoleTypeCaller, roles[0].ID)
+	return e.UpdateMessage(discord.NewMessageUpdate().
+		WithContent(loc.T("raid.caller_role_bound", "Role", "<@&"+roles[0].ID.String()+">")).
+		ClearComponents())
+}
+
 // followUp sends an ephemeral follow-up message after a deferred response.
-func (h *CommandHandlers) followUp(e *handler.CommandEvent, content string) {
+func (h *CommandHandlers) followUp(e interactionReply, content string) {
 	if _, err := e.CreateFollowupMessage(ephemeral(content)); err != nil {
 		slog.Warn("failed to send follow-up message", slog.Any("err", err))
 	}

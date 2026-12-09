@@ -46,6 +46,8 @@ type fakeManager struct {
 	missingFn       func() []manager.ChannelAccessWarning
 	ensureReadyFn   func(snowflake.ID)
 	nextSpeakerFn   func() (snowflake.ID, bool)
+	boundFn         func(guildID, botID snowflake.ID) (snowflake.ID, bool)
+	onBind          func(bindCall) // after a binding is recorded
 	toggleFn        func(snowflake.ID, bool) error
 
 	locale      string
@@ -252,8 +254,11 @@ func (f *fakeManager) EnsureGuildReady(g snowflake.ID) {
 }
 func (f *fakeManager) record(op, target, value string) {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.bindings = append(f.bindings, bindCall{op, target, value})
+	f.mu.Unlock()
+	if f.onBind != nil {
+		f.onBind(bindCall{op, target, value})
+	}
 }
 func (f *fakeManager) BindRole(_ snowflake.ID, rt store.RoleType, role snowflake.ID) {
 	f.record("bind-role", string(rt), role.String())
@@ -268,7 +273,10 @@ func (f *fakeManager) BindChannel(_ snowflake.ID, sp snowflake.ID, ch snowflake.
 func (f *fakeManager) UnbindChannel(_ snowflake.ID, sp snowflake.ID) {
 	f.record("unbind-channel", sp.String(), "")
 }
-func (f *fakeManager) GetBoundChannel(snowflake.ID, snowflake.ID) (snowflake.ID, bool) {
+func (f *fakeManager) GetBoundChannel(g, botID snowflake.ID) (snowflake.ID, bool) {
+	if f.boundFn != nil {
+		return f.boundFn(g, botID)
+	}
 	return 0, false
 }
 func (f *fakeManager) OwnerBotID() snowflake.ID { return fakeOwnerBotID }
@@ -308,7 +316,10 @@ func (f *fakeManager) NextSpeakerID(snowflake.ID) (snowflake.ID, bool) {
 	}
 	return 0, false
 }
-func (f *fakeManager) HasAvailableToken(snowflake.ID) bool { return false }
+func (f *fakeManager) HasAvailableToken(g snowflake.ID) bool {
+	_, ok := f.NextSpeakerID(g)
+	return ok
+}
 func (f *fakeManager) GetStatus(g snowflake.ID) guild.Status {
 	if f.statusFn != nil {
 		return f.statusFn(g)
@@ -481,7 +492,7 @@ func TestOnGuildMemberJoinAndLeave_BotOnly(t *testing.T) {
 	const guildID, userID = snowflake.ID(10), snowflake.ID(20)
 	fire := map[string]func(f *fakeManager, isBot bool){
 		"join": func(f *fakeManager, isBot bool) {
-			onGuildMemberAdd(f)(&events.GuildMemberJoin{
+			onGuildMemberAdd(f, nil)(&events.GuildMemberJoin{
 				GenericGuildMember: &events.GenericGuildMember{
 					GenericEvent: events.NewGenericEvent(newTestClient(), 0, 0),
 					GuildID:      guildID,

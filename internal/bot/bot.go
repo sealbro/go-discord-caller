@@ -210,6 +210,7 @@ func New(cfg *config.Config, st store.Store, meter metric.Meter) (*Bot, error) {
 
 	// Wire command handlers.
 	cmdHandlers := NewCommandHandlers(managerSvc, &metrics.Bot, bundle)
+	cmdHandlers.SetGuideURL(cfg.SetupGuideURL)
 	cmdHandlers.Register(r)
 
 	b := &Bot{
@@ -226,7 +227,7 @@ func New(cfg *config.Config, st store.Store, meter metric.Meter) (*Bot, error) {
 
 	// Built before the listeners are attached so onGuildJoin can call back into
 	// b.syncGuildCommands. No network I/O happens here — the gateway opens in Run.
-	client.AddEventListeners(EventListeners(managerSvc, b.syncGuildCommands)...)
+	client.AddEventListeners(EventListeners(managerSvc, b.syncGuildCommands, cmdHandlers.SpeakerJoined)...)
 
 	return b, nil
 }

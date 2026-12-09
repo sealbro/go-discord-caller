@@ -19,12 +19,13 @@ type GuildCommandSyncer func(ctx context.Context, guildID snowflake.ID)
 
 // EventListeners returns all event listeners to register with the owner bot client.
 // Called by the production bot and by the E2E harness so both use identical handler logic.
-func EventListeners(managerSvc ManagerService, syncGuild GuildCommandSyncer) []bot.EventListener {
+// speakerJoined, if given, runs after a joining bot has been registered as a speaker.
+func EventListeners(managerSvc ManagerService, syncGuild GuildCommandSyncer, speakerJoined ...func(guildID, userID snowflake.ID)) []bot.EventListener {
 	return []bot.EventListener{
 		bot.NewListenerFunc(onReady(managerSvc, newReadyGuard())),
 		bot.NewListenerFunc(onGuildJoin(managerSvc, syncGuild)),
 		bot.NewListenerFunc(onGuildLeave(managerSvc)),
-		bot.NewListenerFunc(onGuildMemberAdd(managerSvc)),
+		bot.NewListenerFunc(onGuildMemberAdd(managerSvc, speakerJoined)),
 		bot.NewListenerFunc(onGuildMemberLeave(managerSvc)),
 		bot.NewListenerFunc(onGuildMemberUpdate(managerSvc)),
 		bot.NewListenerFunc(onGuildChannelDelete(managerSvc)),
@@ -90,13 +91,18 @@ func onGuildLeave(m ManagerService) func(*events.GuildLeave) {
 // onGuildMemberAdd is called whenever a new member joins a guild.
 // If the member is an unregistered pool speaker bot it is automatically
 // registered, mirroring the startup seeding logic in SeedExistingSpeakers.
-func onGuildMemberAdd(m ManagerService) func(*events.GuildMemberJoin) {
+func onGuildMemberAdd(m ManagerService, speakerJoined []func(guildID, userID snowflake.ID)) func(*events.GuildMemberJoin) {
 	return func(e *events.GuildMemberJoin) {
 		if !e.Member.User.Bot {
 			return
 		}
 
-		go m.TrySeedMember(e.GuildID, e.Member.User.ID)
+		go func() {
+			m.TrySeedMember(e.GuildID, e.Member.User.ID)
+			for _, notify := range speakerJoined {
+				notify(e.GuildID, e.Member.User.ID)
+			}
+		}()
 	}
 }
 

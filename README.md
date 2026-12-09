@@ -1,6 +1,6 @@
 # go-discord-caller
 
-A Go Discord bot that captures voice audio and relays it live to every bound speaker bot — across one or multiple Discord servers simultaneously. Supports single-caller broadcast and full multi-channel conference modes with mix-minus audio mixing.
+A Go Discord bot that captures voice audio and relays it live to every bound speaker bot — across one or multiple Discord servers simultaneously. Supports single-caller broadcast and full multi-channel conference modes with mix-minus audio mixing. Premium voice quality for free, in every caller mode.
 
 If this project is useful to you, please consider giving it a ⭐ on GitHub — it helps others discover the project and motivates continued development.
 
@@ -14,9 +14,8 @@ If this project is useful to you, please consider giving it a ⭐ on GitHub — 
 Don't want to host anything? Click the **Try the bot** badge above to invite the hosted owner bot to your server, then follow [Discord app setup → step 2](#2-finish-the-bot-setup) to bind roles and add speaker bots via `/setup`.
 
 > The hosted bot is ready to use — invite it and run `/setup`. It is free and runs at
-> the maintainer's expense, so it has a limited number of speakers, and at peak times,
-> when load is high, its capacity may be limited. Want unlimited speakers or full
-> control? Self-host it with your own owner + speaker bot tokens.
+> the maintainer's expense, so it has a limited number of speakers. Want unlimited
+> speakers or full control? Self-host it with your own owner + speaker bot tokens.
 
 ## How it works
 
@@ -186,6 +185,7 @@ Configuration is loaded from environment variables (a `.env` file in the working
 | `DISCORD_SPEAKER_BOT_TOKEN_N` | ⚠️       | … any numeric suffix; gaps in numbering are supported                                                   |
 | `SESSION_IDLE_TIMEOUT`        | ❌        | How long a voice raid may stay [idle](docs/VOICE_FLOW.md#when-a-raid-ends) before it stops (default: `10m`; `0` disables) |
 | `MIXER_MAX_BITRATE`           | ❌        | Highest bitrate for mixed audio, which follows the voice channel's bitrate up to it: `8000`–`510000` bit/s (default: `64000`) |
+| `SETUP_GUIDE_URL`             | ❌        | Where the Guide buttons in `/setup`, the setup wizard and refusals link to, e.g. `https://go-discord-caller.sealbro.dev/get-started/#set-up`; empty or unset hides them |
 | `STORE_PATH`                  | ❌        | Path to the YAML persistence file (default: `store.yaml`)                                               |
 | `OTEL_ENDPOINT`               | ❌        | OTLP gRPC endpoint for traces, metrics, and logs (e.g. `alloy:4317`); empty or unset disables telemetry |
 | `PYROSCOPE_ENDPOINT`          | ❌        | Pyroscope push URL for continuous profiling (e.g. `http://alloy:4040`); empty or unset disables it      |

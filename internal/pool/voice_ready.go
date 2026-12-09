@@ -3,6 +3,7 @@ package pool
 import (
 	"slices"
 	"sync"
+	"time"
 
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
@@ -16,12 +17,27 @@ type voiceReadyWatchers struct {
 	mu       sync.Mutex
 	handlers map[voice.Gateway]func()
 	speaking map[voice.Gateway]func(userID snowflake.ID, flags voice.SpeakingFlags)
+	lost     map[voice.Gateway]*lostWatch
+}
+
+type lostWatch struct {
+	deadline time.Duration
+	f        func()
+	pending  *time.Timer
+}
+
+func (lw *lostWatch) stop() {
+	if lw.pending != nil {
+		lw.pending.Stop()
+		lw.pending = nil
+	}
 }
 
 func newVoiceReadyWatchers() *voiceReadyWatchers {
 	return &voiceReadyWatchers{
 		handlers: make(map[voice.Gateway]func()),
 		speaking: make(map[voice.Gateway]func(snowflake.ID, voice.SpeakingFlags)),
+		lost:     make(map[voice.Gateway]*lostWatch),
 	}
 }
 
@@ -29,11 +45,16 @@ func (w *voiceReadyWatchers) handle(gw voice.Gateway, op voice.Opcode, _ int, da
 	switch op {
 	case voice.OpcodeReady:
 		w.mu.Lock()
+		w.cameBack(gw)
 		f := w.handlers[gw]
 		w.mu.Unlock()
 		if f != nil {
 			f()
 		}
+	case voice.OpcodeResumed:
+		w.mu.Lock()
+		w.cameBack(gw)
+		w.mu.Unlock()
 	case voice.OpcodeSpeaking:
 		d, ok := data.(voice.GatewayMessageDataSpeaking)
 		if !ok {
@@ -60,10 +81,54 @@ func (w *voiceReadyWatchers) watchSpeaking(conn voice.Conn, f func(userID snowfl
 	w.mu.Unlock()
 }
 
+func (w *voiceReadyWatchers) watchLost(conn voice.Conn, deadline time.Duration, f func()) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if old := w.lost[conn.Gateway()]; old != nil {
+		old.stop()
+	}
+	w.lost[conn.Gateway()] = &lostWatch{deadline: deadline, f: f}
+}
+
+// closed starts the deadline for a close disgo reopens by itself. A second close
+// while one is pending keeps the first deadline, so a reopen that keeps failing
+// fast cannot postpone the report forever.
+func (w *voiceReadyWatchers) closed(gw voice.Gateway, reconnect bool) {
+	if !reconnect {
+		return
+	}
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	lw := w.lost[gw]
+	if lw == nil || lw.pending != nil {
+		return
+	}
+	lw.pending = time.AfterFunc(lw.deadline, func() {
+		w.mu.Lock()
+		fire := w.lost[gw] == lw && lw.pending != nil
+		lw.pending = nil
+		w.mu.Unlock()
+		if fire {
+			lw.f()
+		}
+	})
+}
+
+// cameBack must be called with w.mu held.
+func (w *voiceReadyWatchers) cameBack(gw voice.Gateway) {
+	if lw := w.lost[gw]; lw != nil {
+		lw.stop()
+	}
+}
+
 func (w *voiceReadyWatchers) forget(conn voice.Conn) {
 	w.mu.Lock()
 	delete(w.handlers, conn.Gateway())
 	delete(w.speaking, conn.Gateway())
+	if lw := w.lost[conn.Gateway()]; lw != nil {
+		lw.stop()
+		delete(w.lost, conn.Gateway())
+	}
 	w.mu.Unlock()
 }
 
@@ -93,7 +158,7 @@ func newConn(guildID, userID snowflake.ID, stateUpdate voice.StateUpdateFunc, re
 		}),
 		voice.WithConnAudioReceiverCreateFunc(newOwnedAudioReceiver),
 		voice.WithConnGatewayConfigOpts(voice.WithGatewayCloseObserver(func(err error) {
-			observeGatewayClose(guildID, userID, err)
+			defaultReadyWatchers.closed(conn.Gateway(), observeGatewayClose(guildID, userID, err))
 		})),
 	)...)
 	stopLatency = watchVoiceLatency(guildID, userID, latency)
@@ -114,6 +179,15 @@ func VoiceConnOpt() voice.ManagerConfigOpt {
 // the gateway's listen goroutine, so it must not block.
 func OnVoiceReady(conn voice.Conn, f func()) {
 	defaultReadyWatchers.watch(conn, f)
+}
+
+// OnVoiceLost runs f once when conn's voice gateway closes without being asked
+// to and has not come back with Ready or Resumed within resumeDeadline. disgo
+// retries the reopen with no deadline, so a voice server that accepts the socket
+// and never answers leaves the bot silent until Discord itself drops the voice
+// session, about 30 s later.
+func OnVoiceLost(conn voice.Conn, resumeDeadline time.Duration, f func()) {
+	defaultReadyWatchers.watchLost(conn, resumeDeadline, f)
 }
 
 // OnVoiceSpeaking runs f for every speaking message of conn's voice gateway,

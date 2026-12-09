@@ -23,6 +23,11 @@ const reconnectBackoff = 2 * time.Second
 // the budget already expired when the retry is due.
 const reconnectBudget = 2*pool.VoiceJoinCost + reconnectBackoff
 
+// voiceLostDeadline is how long a voice socket disgo is reopening by itself may
+// stay without Ready or Resumed before the bot is rejoined. Left alone, Discord
+// drops the voice session after about 30 s and only then reports the leave.
+const voiceLostDeadline = 5 * time.Second
+
 // voiceLeaveTimeout is the maximum time to wait for a voice Leave call.
 // Using context.Background() without a deadline risks hanging forever if Discord
 // is unresponsive during session teardown.

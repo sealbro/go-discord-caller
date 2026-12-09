@@ -94,6 +94,7 @@ const (
 	RejoinMoved        RejoinReason = "moved"
 	RejoinEncryptStall RejoinReason = "encrypt_stall"
 	RejoinFreshGateway RejoinReason = "fresh_gateway"
+	RejoinVoiceLost    RejoinReason = "voice_lost"
 )
 
 // ReconnectBotChannel reconnects a bot to its bound voice channel in the given guild.

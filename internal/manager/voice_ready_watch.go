@@ -46,6 +46,9 @@ func (m *Service) watchVoiceReady(guildID, botUserID snowflake.ID, conn voice.Co
 	pool.OnVoiceReady(conn, func() {
 		go m.reapplyAfterVoiceReady(guildID, botUserID, conn)
 	})
+	pool.OnVoiceLost(conn, voiceLostDeadline, func() {
+		go m.ReconnectBotChannel(context.Background(), guildID, botUserID, RejoinVoiceLost)
+	})
 	// Every capturing conn passes through here, rejoins included, so the
 	// priority key is watched on each of them too.
 	pool.OnVoiceSpeaking(conn, func(userID snowflake.ID, flags voice.SpeakingFlags) {

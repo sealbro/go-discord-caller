@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Speakers come back after a dropped voice connection within seconds**: when a bot's voice connection dropped and Discord never answered the reconnect, the bot stayed silent for about 30 s until Discord reported it out of voice. It is now rejoined after 5 s. The rejoin metric counts these with reason `voice_lost`.
+
 ## [0.20.0] - 2026-12-09
 
 ### Added

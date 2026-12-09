@@ -577,7 +577,7 @@ may call; the key decides when.
 
 | Where | Sets | Lasts |
 |---|---|---|
-| `/setup` button "Priority mode by default" | the server's default, saved; off unless set | until changed |
+| `/setup` button "Priority by default" | the server's default, saved; off unless set | until changed |
 | `/start priority:true` / `false` | this raid, instead of the default | the raid |
 | `/status` button (managers, during a raid) | switches the running raid | the raid; the default is not changed |
 

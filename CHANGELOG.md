@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+- **Priority buttons show whether priority mode is on**: the `/status` switch and the `/setup` default button now name the current state before the action, such as "Priority: ON · turn off", and `/status` shows "Priority mode: off" while a raid runs without it. Before, a button labelled with its action alone read like the state.
 - **Speakers come back after a dropped voice connection within seconds**: when a bot's voice connection dropped and Discord never answered the reconnect, the bot stayed silent for about 30 s until Discord reported it out of voice. It is now rejoined after 5 s. The rejoin metric counts these with reason `voice_lost`.
 
 ## [0.20.0] - 2026-12-09

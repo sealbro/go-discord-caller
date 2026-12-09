@@ -244,7 +244,9 @@ func TestRenderKeepsConfigFieldsOnConsecutiveLinesAndListsOwner(t *testing.T) {
 	}
 }
 
-func TestRenderShowsPriorityModeOnlyDuringASession(t *testing.T) {
+// A manager reading /status must see whether priority mode is on or off: with
+// the line shown only while on, "off" read the same as "not reported".
+func TestRenderShowsPriorityStateDuringASession(t *testing.T) {
 	s := *NewStatus(1, 2)
 	s.PriorityMode = true
 
@@ -253,13 +255,13 @@ func TestRenderShowsPriorityModeOnlyDuringASession(t *testing.T) {
 	}
 
 	s.Session = &Session{}
-	if got := s.Render(nil); !strings.Contains(got, "Priority mode") {
-		t.Fatalf("priority mode missing during a session:\n%s", got)
+	if got := s.Render(nil); !strings.Contains(got, "**Priority mode:** on") {
+		t.Fatalf("priority mode not shown as on during a session:\n%s", got)
 	}
 
 	s.PriorityMode = false
-	if got := s.Render(nil); strings.Contains(got, "Priority mode") {
-		t.Fatalf("priority mode shown while off:\n%s", got)
+	if got := s.Render(nil); !strings.Contains(got, "**Priority mode:** off") {
+		t.Fatalf("priority mode not shown as off during a session:\n%s", got)
 	}
 }
 

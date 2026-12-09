@@ -38,6 +38,7 @@
     var allies = form.elements.allies.value === "yes";
     var hosted = form.elements.host.value === "hosted";
     var bots = n === 1 ? "1 speaker bot" : n + " speaker bots";
+    var priority = form.elements.talk.value === "priority";
 
     var steps = [];
     if (hosted) {
@@ -50,7 +51,8 @@
     }
     steps.push(
       "Create a role in Server Settings → Roles, for example <strong>Caller</strong>. It needs " +
-        "<strong>no permissions</strong>. Give it to " + mode.callers + ", not the whole raid: " +
+        (priority ? "only the <strong>Priority Speaker</strong> permission" : "<strong>no permissions</strong>") +
+        ". Give it to " + mode.callers + ", not the whole raid: " +
         "everyone with it is relayed, open microphones included."
     );
     steps.push(
@@ -64,7 +66,19 @@
           "<strong>Bind Speakers</strong>, until you have " + bots + ", one for each channel besides the shot caller's."
       );
     }
-    steps.push("Raid night: " + mode.raid + " <code>" + mode.start + "</code>. <code>/stop</code> ends the raid.");
+    if (priority) {
+      steps.push(
+        "Each caller adds two keybinds in Discord's <strong>desktop app</strong>, User Settings → Keybinds: " +
+          "<strong>Push to Talk (Priority)</strong> (hold while speaking) and <strong>Voice Activity Priority</strong> " +
+          "(press, then speak). Neither exists on a phone or in a browser. " +
+          'More: <a href="../guides/teamspeak-alternative/#whisper-style-calls-with-priority-mode">priority mode</a>.'
+      );
+    }
+    var start = mode.start + (priority ? " priority:True" : "");
+    steps.push(
+      "Raid night: " + mode.raid + " <code>" + start + "</code>. <code>/stop</code> ends the raid." +
+        (priority ? " To always start in priority mode, turn on <strong>Priority mode by default</strong> in <code>/setup</code>." : "")
+    );
     if (allies) {
       steps.push(
         "Allies: share the relay code from the start reply or <code>/status</code>. They do the same steps in " +
@@ -76,7 +90,8 @@
     }
 
     out.textContent = "";
-    out.appendChild(el("p", "<strong>You need:</strong> " + channels + " channels: 1 owner bot and " + bots + ", mode <strong>" + mode.name + "</strong>."));
+    out.appendChild(el("p", "<strong>You need:</strong> " + channels + " channels: 1 owner bot and " + bots + ", mode <strong>" + mode.name + "</strong>" +
+      (priority ? ", priority mode" : "") + "."));
     if (hosted && n > HOSTED_SPEAKERS) {
       out.appendChild(
         el(
@@ -94,7 +109,7 @@
     out.appendChild(list);
   }
 
-  var LAST_STEP = 5;
+  var LAST_STEP = 6;
   var STORE_KEY = "gdc-planner";
   var STORE_TTL = 24 * 60 * 60 * 1000;
 
@@ -119,6 +134,7 @@
         at: saved ? saved.at : Date.now(),
         step: step,
         mode: f.mode.value,
+        talk: f.talk.value,
         channels: f.channels.value,
         allies: f.allies.value,
         host: f.host.value,
@@ -129,6 +145,7 @@
   function restore(form, saved) {
     var f = form.elements;
     if (MODES[saved.mode]) f.mode.value = saved.mode;
+    if (saved.talk === "always" || saved.talk === "priority") f.talk.value = saved.talk;
     var n = parseInt(saved.channels, 10);
     if (n >= 2 && n <= 26) f.channels.value = String(n);
     if (saved.allies === "yes" || saved.allies === "no") f.allies.value = saved.allies;
@@ -171,8 +188,11 @@
 
     // Without the script every question shows at once; with it, one at a time.
     nav.hidden = false;
+    var talkHint = form.querySelector("[data-talk-hint]");
     var showChannels = function () {
       form.elements.channelsOut.value = form.elements.channels.value;
+      // The desktop-app warning only matters once the second key is picked.
+      talkHint.hidden = form.elements.talk.value !== "priority";
     };
     form.addEventListener("input", function () {
       showChannels();

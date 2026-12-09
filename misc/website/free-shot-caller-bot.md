@@ -14,11 +14,11 @@ keywords: >-
 
 # A Free Shot-Caller Bot vs Paid Shot-Caller Services
 
-Most Discord shot-caller and shotcaller bots are paid, hosted services — a "speak once, reach every squad" workflow gated behind a monthly subscription, with tiers that cap how many servers and parties you can use. **go-discord-caller** gives you the same workflow for free: it's source-available and self-hosted, so you run it with your own Discord bot tokens with no plan tiers, no party limits, and end-to-end encrypted audio. The free hosted bot has 11 speaker bots, and more can be added on request.
+Most Discord shot-caller and shotcaller bots are paid, hosted services — a "speak once, reach every squad" workflow gated behind a monthly subscription, with tiers that cap how many servers and parties you can use. **go-discord-caller** gives you the same workflow for free: it's source-available and self-hosted, so you run it with your own Discord bot tokens with no plan tiers, no party limits, and end-to-end encrypted audio. The free hosted bot has 10 speaker bots, and more can be added on request.
 
 [:simple-discord: Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038){ .md-button .md-button--primary }
 
-*The hosted bot is free to use; at peak times, when load is high, capacity may be limited — see the [terms](terms.md). The software itself is free to self-host under the Elastic License 2.0 — self-hosting has no fee, now or later.*
+*The hosted bot is free to use, see the [terms](terms.md). The software itself is free to self-host under the Elastic License 2.0 — self-hosting has no fee, now or later.*
 [:material-github: Self-host it (GitHub)](https://github.com/sealbro/go-discord-caller){ .md-button }
 
 ## Comparison
@@ -41,7 +41,7 @@ Most Discord shot-caller and shotcaller bots are paid, hosted services — a "sp
 ## Why teams switch from paid services
 
 - **No subscription** — host it once and run as many relays as you want.
-- **No server or party caps when self-hosted** — relay across any number of Discord servers with as many speaker channels as you bind. The hosted bot has 11 speaker bots, and more can be added on request.
+- **No server or party caps when self-hosted** — relay across any number of Discord servers with as many speaker channels as you bind. The hosted bot has 10 speaker bots, and more can be added on request.
 - **Full conference mode** — not just one-way broadcast: everyone can hear everyone with mix-minus echo prevention (`/start mode:many`).
 - **Whisper-style calls** — priority mode keeps a caller's party talk in their own channel and relays only what they say with Discord's priority key.
 - **Privacy** — self-hosted with DAVE end-to-end encryption; your audio never sits on a third-party service.

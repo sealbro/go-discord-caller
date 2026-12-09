@@ -68,8 +68,9 @@ func ForgetVoiceRegion(botID, guildID snowflake.ID) {
 // only for closes it did not initiate itself, so a Leave never reaches it, and
 // neither does a leave whose voice-state update arrives before the socket closes:
 // disgo closes the conn on that update first. Its own log line for the close is
-// silent unless VOICE_LOG_LEVEL is set.
-func observeGatewayClose(guildID, botID snowflake.ID, err error) {
+// silent unless VOICE_LOG_LEVEL is set. It reports whether disgo reopens the
+// socket by itself.
+func observeGatewayClose(guildID, botID snowflake.ID, err error) bool {
 	code, reconnect := "read_error", true
 	var closeErr *websocket.CloseError
 	switch {
@@ -88,6 +89,7 @@ func observeGatewayClose(guildID, botID snowflake.ID, err error) {
 	if m, ok := regionMetrics.Load(botID); ok {
 		m.(*telemetry.VoiceRegionMetrics).GatewayClosed(guildID, botID, code, reconnect)
 	}
+	return reconnect
 }
 
 // staleAfterHeartbeats is how many heartbeat intervals without an ACK it takes

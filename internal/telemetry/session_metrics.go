@@ -77,7 +77,7 @@ func (s *SessionMetrics) init(meter metric.Meter) (err error) {
 		return
 	}
 	if s.botRejoin, err = meter.Float64Histogram("gdc.voice.rejoin.duration",
-		metric.WithDescription("Time a bot took to rejoin its bound channel during a raid, from the moment the rejoin started; the sample count is the number of rejoins. Labels: guild_id, bot_id, reason (left_voice, moved, encrypt_stall, fresh_gateway), outcome (rejoined, failed, abandoned when the raid ended or the bot or channel went away first)."),
+		metric.WithDescription("Time a bot took to rejoin its bound channel during a raid, from the moment the rejoin started; the sample count is the number of rejoins. Labels: guild_id, bot_id, reason (left_voice, moved, encrypt_stall, fresh_gateway, voice_lost), outcome (rejoined, failed, abandoned when the raid ended or the bot or channel went away first)."),
 		metric.WithUnit("s"),
 		metric.WithExplicitBucketBoundaries(1, 3, 5, 10, 15, 30),
 	); err != nil {

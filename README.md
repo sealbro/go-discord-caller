@@ -8,6 +8,7 @@ If this project is useful to you, please consider giving it a ⭐ on GitHub — 
 [![GitHub release](https://badgen.net/github/release/sealbro/go-discord-caller?icon=github&label=go-discord-caller)](https://github.com/sealbro/go-discord-caller/)
 [![Docker pulls](https://badgen.net/docker/pulls/sealbro/go-discord-caller?icon=docker&label=go-discord-caller)](https://hub.docker.com/r/sealbro/go-discord-caller/)
 [![Try the bot](https://img.shields.io/badge/Try%20the%20bot-Invite%20to%20Discord-5865F2?logo=discord&logoColor=white)](https://discord.com/oauth2/authorize?client_id=1484911601210495038&scope=bot&permissions=281475021800704)
+[![Discord Bots](https://top.gg/api/widget/servers/1484911601210495038.svg)](https://top.gg/bot/1484911601210495038)
 
 ## Try it out
 

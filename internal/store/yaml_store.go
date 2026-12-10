@@ -500,6 +500,13 @@ func (s *YAMLStore) SetPriorityModeDefault(guildID snowflake.ID, on bool) {
 	s.markDirty()
 }
 
+func (s *YAMLStore) DeleteGuild(guildID snowflake.ID) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	guildMaps{s.channels, s.roles, s.relayCodes, s.locales, s.disabled, s.priority}.deleteGuild(guildID)
+	s.markDirty()
+}
+
 func (s *YAMLStore) PriorityModeDefault(guildID snowflake.ID) bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()

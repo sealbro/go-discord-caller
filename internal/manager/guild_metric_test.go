@@ -149,6 +149,56 @@ func TestForgetGuild_DropsGuildState(t *testing.T) {
 	}
 }
 
+// The privacy policy promises a server's stored setup is deleted when the bot
+// is removed from it.
+func TestForgetGuild_DeletesStoredSetup(t *testing.T) {
+	t.Parallel()
+	h := newGuildMetricHarness(t)
+	const speaker, channel, role = snowflake.ID(5101), snowflake.ID(5102), snowflake.ID(5103)
+	st := h.svc.store
+	for _, g := range []snowflake.ID{testGuildID, otherGuildID} {
+		h.joinGuild(g)
+		st.BindChannel(g, speaker, channel)
+		st.BindRole(g, store.RoleTypeCaller, role)
+		st.GetOrCreateAllyCode(g)
+		st.BindLocale(g, "de")
+		st.SetSpeakerEnabled(g, speaker, false)
+		st.SetPriorityModeDefault(g, true)
+	}
+
+	h.svc.ForgetGuild(context.Background(), testGuildID)
+
+	if got := storedSetup(st, testGuildID, speaker); len(got) > 0 {
+		t.Errorf("guild %s setup kept after the bot left: %v", testGuildID, got)
+	}
+	if got := storedSetup(st, otherGuildID, speaker); len(got) != 6 {
+		t.Errorf("guild %s setup = %v after another guild's leave, want all 6 fields", otherGuildID, got)
+	}
+}
+
+func storedSetup(st store.Store, guildID, speaker snowflake.ID) []string {
+	var kept []string
+	if _, ok := st.GetBoundChannel(guildID, speaker); ok {
+		kept = append(kept, "channel")
+	}
+	if _, ok := st.GetBoundRole(guildID, store.RoleTypeCaller); ok {
+		kept = append(kept, "role")
+	}
+	if _, ok := st.GetAllyCode(guildID); ok {
+		kept = append(kept, "relay code")
+	}
+	if _, ok := st.GetLocale(guildID); ok {
+		kept = append(kept, "locale")
+	}
+	if !st.IsSpeakerEnabled(guildID, speaker) {
+		kept = append(kept, "speaker disabled")
+	}
+	if st.PriorityModeDefault(guildID) {
+		kept = append(kept, "priority default")
+	}
+	return kept
+}
+
 // gdc.discord.guild is the one per-guild series: it names the guild for
 // dashboard joins and its value is how many bots the guild has, so cardinality
 // does not grow with the pool and no bot's user ID is exported.

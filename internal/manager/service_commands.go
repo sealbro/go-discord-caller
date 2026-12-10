@@ -141,8 +141,8 @@ func (m *Service) ToggleSpeaker(guildID, speakerID snowflake.ID, enabled bool) e
 	return nil
 }
 
-// ForgetGuild stops the guild's raid and drops its state after the owner bot
-// leaves the server.
+// ForgetGuild stops the guild's raid and drops its state, stored setup included,
+// after the owner bot leaves the server.
 func (m *Service) ForgetGuild(ctx context.Context, guildID snowflake.ID) {
 	if err := m.StopVoiceRaid(ctx, guildID); err != nil && !errors.Is(err, ErrNoActiveSession) {
 		slog.Warn("failed to stop raid of a guild the bot left",
@@ -151,6 +151,7 @@ func (m *Service) ForgetGuild(ctx context.Context, guildID snowflake.ID) {
 	m.mu.Lock()
 	delete(m.statuses, guildID)
 	m.mu.Unlock()
+	m.store.DeleteGuild(guildID)
 }
 
 // RemoveSpeaker removes a speaker from a guild's status when they leave the server.

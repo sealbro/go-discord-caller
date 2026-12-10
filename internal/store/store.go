@@ -3,6 +3,7 @@ package store
 import (
 	"crypto/rand"
 	"encoding/base32"
+	"maps"
 	"strings"
 	"sync"
 
@@ -69,8 +70,30 @@ type Store interface {
 	// PriorityModeDefault reports guildID's default; off unless set.
 	PriorityModeDefault(guildID snowflake.ID) bool
 
+	// DeleteGuild removes everything stored for guildID.
+	DeleteGuild(guildID snowflake.ID)
+
 	// Close flushes any pending writes and releases resources.
 	Close()
+}
+
+// guildMaps are the per-guild maps both stores keep, so one helper can clear a guild.
+type guildMaps struct {
+	channels   map[botKey]snowflake.ID
+	roles      map[roleKey]snowflake.ID
+	relayCodes map[snowflake.ID]string
+	locales    map[snowflake.ID]string
+	disabled   map[botKey]struct{}
+	priority   map[snowflake.ID]struct{}
+}
+
+func (g guildMaps) deleteGuild(guildID snowflake.ID) {
+	maps.DeleteFunc(g.channels, func(k botKey, _ snowflake.ID) bool { return k.guildID == guildID })
+	maps.DeleteFunc(g.roles, func(k roleKey, _ snowflake.ID) bool { return k.guildID == guildID })
+	maps.DeleteFunc(g.disabled, func(k botKey, _ struct{}) bool { return k.guildID == guildID })
+	delete(g.relayCodes, guildID)
+	delete(g.locales, guildID)
+	delete(g.priority, guildID)
 }
 
 // generateAllyCode creates a cryptographically random 8-character uppercase code.
@@ -223,6 +246,12 @@ func (s *InMemoryStore) IsSpeakerEnabled(guildID, userID snowflake.ID) bool {
 }
 
 func (s *InMemoryStore) Close() {}
+
+func (s *InMemoryStore) DeleteGuild(guildID snowflake.ID) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	guildMaps{s.channels, s.roles, s.relayCodes, s.locales, s.disabled, s.priority}.deleteGuild(guildID)
+}
 
 func (s *InMemoryStore) SetPriorityModeDefault(guildID snowflake.ID, on bool) {
 	s.mu.Lock()

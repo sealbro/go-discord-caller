@@ -495,3 +495,52 @@ func TestYAMLStore_PriorityModeDefault(t *testing.T) {
 		t.Errorf("an off default is written to the file; absent must mean off:\n%s", data)
 	}
 }
+
+func TestYAMLStore_DeleteGuildPersists(t *testing.T) {
+	s := newTestStore(t)
+	for _, g := range []snowflake.ID{guild1, guild2} {
+		s.BindChannel(g, user1, chan1)
+		s.BindRole(g, RoleTypeCaller, role1)
+		s.BindRole(g, RoleTypeManager, role2)
+		s.GetOrCreateAllyCode(g)
+		s.BindLocale(g, "ru")
+		s.SetSpeakerEnabled(g, user1, false)
+		s.SetPriorityModeDefault(g, true)
+	}
+
+	s.DeleteGuild(guild1)
+	s2 := reopen(t, s)
+
+	if got := setupFields(s2, guild1); len(got) > 0 {
+		t.Errorf("deleted guild still on disk: %v", got)
+	}
+	if got := setupFields(s2, guild2); len(got) != 7 {
+		t.Errorf("other guild after the delete = %v, want all 7 fields", got)
+	}
+}
+
+func setupFields(s Store, guildID snowflake.ID) []string {
+	var kept []string
+	if _, ok := s.GetBoundChannel(guildID, user1); ok {
+		kept = append(kept, "channel")
+	}
+	if _, ok := s.GetBoundRole(guildID, RoleTypeCaller); ok {
+		kept = append(kept, "caller role")
+	}
+	if _, ok := s.GetBoundRole(guildID, RoleTypeManager); ok {
+		kept = append(kept, "manager role")
+	}
+	if _, ok := s.GetAllyCode(guildID); ok {
+		kept = append(kept, "relay code")
+	}
+	if _, ok := s.GetLocale(guildID); ok {
+		kept = append(kept, "locale")
+	}
+	if !s.IsSpeakerEnabled(guildID, user1) {
+		kept = append(kept, "speaker disabled")
+	}
+	if s.PriorityModeDefault(guildID) {
+		kept = append(kept, "priority default")
+	}
+	return kept
+}

@@ -38,7 +38,15 @@ type Harness struct {
 	Listener        *Listener
 	daveStalls      *dave.EncryptStalls      // routed to the newest manager, like activeListeners
 	activeListeners []disgobot.EventListener // current per-test listeners; swapped in newManagerForGuild
+	shutdownTimeout time.Duration            // zero means defaultShutdownTimeout
 }
+
+// defaultShutdownTimeout bounds Shutdown. disgo's REST Close holds the bucket
+// map lock while it waits for every bucket, and a request in flight needs that
+// lock to release its bucket, so without a deadline Close never returns.
+//
+// UPSTREAM(disgo v0.20.0): fixed on disgo main, not yet released.
+const defaultShutdownTimeout = 15 * time.Second
 
 func NewHarness(ctx context.Context, cfg *Config) (*Harness, error) {
 	h := &Harness{Cfg: cfg}
@@ -255,7 +263,15 @@ func (h *Harness) RegisterCleanup(t testing.TB, mgr *manager.Service, stops ...f
 
 // Shutdown closes all bot connections. Call once after all tests complete.
 func (h *Harness) Shutdown(ctx context.Context) {
-	h.Pool.Shutdown(ctx)
+	timeout := h.shutdownTimeout
+	if timeout == 0 {
+		timeout = defaultShutdownTimeout
+	}
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	if h.Pool != nil {
+		h.Pool.Shutdown(ctx)
+	}
 	if h.Speaker != nil {
 		h.Speaker.Close(ctx)
 	}

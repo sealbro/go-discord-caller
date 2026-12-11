@@ -118,10 +118,13 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 		return
 	}
 	started := time.Now()
+	connOpen, connInBoundChannel := m.currentConnState(guildID, botUserID, channelID)
 	slog.InfoContext(ctx, "reconnect: rejoining bound channel",
 		slog.String("guildID", guildID.String()),
 		slog.String("botUserID", botUserID.String()),
 		slog.String("reason", string(reason)),
+		slog.Bool("connOpen", connOpen),
+		slog.Bool("connInBoundChannel", connInBoundChannel),
 	)
 	outcome := "abandoned"
 	defer func() {
@@ -214,6 +217,22 @@ func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID sn
 		slog.String("reason", string(reason)),
 		slog.Duration("took", time.Since(started)),
 	)
+}
+
+// currentConnState reports whether the bot still holds a voice conn in the guild
+// as a rejoin starts, and whether that conn is in the bound channel. A leave
+// event for a bot that is still connected where it belongs is a stale one.
+func (m *Service) currentConnState(guildID, botUserID, boundChID snowflake.ID) (open, inBoundChannel bool) {
+	vm, ok := m.voiceManagers().VoiceManager(botUserID)
+	if !ok || vm == nil {
+		return false, false
+	}
+	conn := vm.GetConn(guildID)
+	if conn == nil {
+		return false, false
+	}
+	cur := conn.ChannelID()
+	return true, cur != nil && *cur == boundChID
 }
 
 // storeApplier saves a reconnectApplier for the given guild+bot pair.

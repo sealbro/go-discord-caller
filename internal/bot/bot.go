@@ -131,6 +131,8 @@ type Bot struct {
 	bundle        *i18n.Bundle
 	daveStats     *dave.Stats
 	daveMetrics   *telemetry.DaveMetrics
+
+	shutdownTimeout time.Duration // zero means defaultShutdownTimeout
 }
 
 // New creates and configures a new Bot instance. It performs no network I/O —
@@ -246,16 +248,7 @@ func (b *Bot) Run(ctx context.Context) error {
 	if err := b.client.OpenGateway(ctx); err != nil {
 		return err
 	}
-	defer func() {
-		// Graceful shutdown: stop all raids, close all speaker gateways, then the owner gateway.
-		shutdownCtx := context.Background()
-		b.manager.Shutdown(shutdownCtx)
-		// Backstop for any audio sender whose conn never went through
-		// GuildVoice.Leave — disgo's Conn.Close leaves them running.
-		pool.CloseAllAudioSenders()
-		b.client.Close(shutdownCtx)
-		b.store.Close()
-	}()
+	defer b.shutdown()
 
 	// Wait for the Ready event to deliver guild IDs, then sync slash commands.
 	var guildIDs []snowflake.ID
@@ -361,4 +354,29 @@ func connectPool(ctx context.Context, poolSvc *pool.Service, tokens []string) er
 	}
 	slog.InfoContext(ctx, "speaker pool ready", slog.Int("total", total))
 	return nil
+}
+
+// defaultShutdownTimeout keeps shutdown under the 30 s an orchestrator usually
+// waits before killing the process, so the store is always closed. disgo's REST
+// Close never returns while a request is in flight: it holds the bucket map
+// lock the request needs to release its bucket.
+//
+// UPSTREAM(disgo v0.20.0): fixed on disgo main, not yet released.
+const defaultShutdownTimeout = 25 * time.Second
+
+// shutdown stops all raids, closes all speaker gateways, then the owner
+// gateway, and finally the store.
+func (b *Bot) shutdown() {
+	timeout := b.shutdownTimeout
+	if timeout == 0 {
+		timeout = defaultShutdownTimeout
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), timeout)
+	defer cancel()
+	b.manager.Shutdown(ctx)
+	// Backstop for any audio sender whose conn never went through
+	// GuildVoice.Leave — disgo's Conn.Close leaves them running.
+	pool.CloseAllAudioSenders()
+	b.client.Close(ctx)
+	b.store.Close()
 }

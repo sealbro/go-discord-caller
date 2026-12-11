@@ -1,8 +1,11 @@
 package manager
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"log/slog"
+	"strings"
 	"testing"
 	"testing/synctest"
 
@@ -97,5 +100,64 @@ func TestReconnectBotChannel_NoRaidRecordsNothing(t *testing.T) {
 
 	if got := rejoins(t, reader); len(got) != 0 {
 		t.Errorf("rejoin samples = %v with no raid running, want none", got)
+	}
+}
+
+// The rejoin log says whether the bot still held a conn in its bound channel,
+// which tells a stale leave event (bot still connected) from a real one.
+func TestReconnectBotChannel_LogsConnStateAtStart(t *testing.T) {
+	bound := roleTestChannels[testGuildID][1]
+	cases := []struct {
+		name    string
+		arrange func(f *callerRoleFixture)
+		want    string
+	}{
+		{
+			name:    "still in the bound channel",
+			arrange: func(f *callerRoleFixture) { f.speakerConn.channelID = bound },
+			want:    "connOpen=true connInBoundChannel=true",
+		},
+		{
+			name:    "in another channel",
+			arrange: func(f *callerRoleFixture) { f.speakerConn.channelID = bound + 1 },
+			want:    "connOpen=true connInBoundChannel=false",
+		},
+		{
+			name: "conn already closed",
+			arrange: func(f *callerRoleFixture) {
+				f.speakerVM.conn = nil
+				f.speakerVM.onOpen = func() { f.speakerVM.conn = f.speakerConn }
+			},
+			want: "connOpen=false connInBoundChannel=false",
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			// The bound-channel case waits out waitSpeakerConnDrained's 500 ms poll.
+			synctest.Test(t, func(t *testing.T) {
+				logs := &bytes.Buffer{}
+				prevLogger := slog.Default()
+				slog.SetDefault(slog.New(slog.NewTextHandler(logs, nil)))
+				t.Cleanup(func() { slog.SetDefault(prevLogger) })
+
+				f := withCallerRole(newCallerRoleFixture(t))
+				f.m.mu.Lock()
+				f.m.statuses[testGuildID].Session = &guild.Session{GuildID: testGuildID}
+				f.m.mu.Unlock()
+				tc.arrange(f)
+
+				f.m.ReconnectBotChannel(context.Background(), testGuildID, roleTestSpeakerID, RejoinLeftVoice)
+
+				var line string
+				for l := range strings.Lines(logs.String()) {
+					if strings.Contains(l, "reconnect: rejoining bound channel") {
+						line = l
+					}
+				}
+				if !strings.Contains(line, tc.want) {
+					t.Errorf("rejoin log line = %q, want it to carry %q", line, tc.want)
+				}
+			})
+		})
 	}
 }

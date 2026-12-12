@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.2] - 2026-12-12
+
 ### Fixed
 - **Shutdown can no longer hang and lose the last setup change**: if a Discord request was still running when the bot was stopped, shutdown waited forever and the process was killed before the store was saved. Shutdown now finishes within 25 s, under the usual 30 s before an orchestrator kills the process.
+
+### Changed
+- **Rejoin log shows the voice connection state**: the line logged when a speaker rejoins its channel now says whether it was still connected there.
 
 ## [0.20.1] - 2026-12-10
 

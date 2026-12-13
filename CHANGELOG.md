@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.3] - 2026-12-13
+
 ### Added
 - **CPU profiles per server**: raid and rejoin work is tagged with the server ID in CPU profiles, so the cost of each server's raids can be compared.
 

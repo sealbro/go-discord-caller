@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **CPU profiles per server**: raid and rejoin work is tagged with the server ID in CPU profiles, so the cost of each server's raids can be compared.
+
 ### Fixed
 - **A replaced speaker connection no longer comes back**: after a Discord outage, a speaker bot's old connection could reconnect next to its replacement and stay open until the next restart.
 

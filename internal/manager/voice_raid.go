@@ -43,6 +43,13 @@ func leaveWithoutCancel(ctx context.Context, gv pool.GuildVoice, guildID snowfla
 // Returns the effective RaidMode (which may differ from the requested mode).
 // The session ends automatically when the host ends or ctx is cancelled.
 func (m *Service) JoinSession(ctx context.Context, guestGuildID snowflake.ID, cancelFunc context.CancelFunc, guestMode guild.RaidMode, code ally.Code, opts ...StartOption) (effectiveMode guild.RaidMode, err error) {
+	withGuildProfileLabel(ctx, guestGuildID, func(ctx context.Context) {
+		effectiveMode, err = m.joinSession(ctx, guestGuildID, cancelFunc, guestMode, code, opts...)
+	})
+	return effectiveMode, err
+}
+
+func (m *Service) joinSession(ctx context.Context, guestGuildID snowflake.ID, cancelFunc context.CancelFunc, guestMode guild.RaidMode, code ally.Code, opts ...StartOption) (effectiveMode guild.RaidMode, err error) {
 	raidStart := time.Now()
 	if !m.starting.tryBegin(guestGuildID, cancelFunc) {
 		return guestMode, ErrSessionExists
@@ -329,6 +336,13 @@ func (m *Service) stopSession(ctx context.Context, guildID snowflake.ID, want *g
 // mode controls which channels capture audio; guests can always join via the relay code.
 // Returns the relay session code.
 func (m *Service) StartVoiceRaid(ctx context.Context, guildID snowflake.ID, cancelFunc context.CancelFunc, mode guild.RaidMode, opts ...StartOption) (code ally.Code, err error) {
+	withGuildProfileLabel(ctx, guildID, func(ctx context.Context) {
+		code, err = m.startVoiceRaid(ctx, guildID, cancelFunc, mode, opts...)
+	})
+	return code, err
+}
+
+func (m *Service) startVoiceRaid(ctx context.Context, guildID snowflake.ID, cancelFunc context.CancelFunc, mode guild.RaidMode, opts ...StartOption) (code ally.Code, err error) {
 	raidStart := time.Now()
 	if !m.starting.tryBegin(guildID, cancelFunc) {
 		return "", ErrSessionExists

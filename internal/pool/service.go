@@ -377,10 +377,33 @@ func (s *Service) reconnect(ctx context.Context, botUserID snowflake.ID) bool {
 	s.poolClients[botUserID] = newClient
 	s.mu.Unlock()
 	if old != nil {
-		old.Close(ctx)
+		retire(ctx, old)
 	}
 	slog.InfoContext(ctx, "pool: reconnected speaker gateway", slog.String("botUserID", botUserID.String()))
 	return true
+}
+
+// retire closes a client the pool has replaced.
+//
+// UPSTREAM(disgo v0.20.0): Gateway.Close does not stop a reconnect loop that is
+// already running, so a gateway that dropped can connect again after it is
+// closed: a second session on the bot's token that the pool no longer holds.
+// Closing the gateway once more when it reports Ready or Resumed ends it.
+func retire(ctx context.Context, c *bot.Client) {
+	if c.EventManager != nil && c.Gateway != nil {
+		closeAgain := func() {
+			go func() {
+				closeCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				c.Gateway.Close(closeCtx)
+			}()
+		}
+		c.AddEventListeners(
+			bot.NewListenerFunc(func(*events.Ready) { closeAgain() }),
+			bot.NewListenerFunc(func(*events.Resumed) { closeAgain() }),
+		)
+	}
+	c.Close(ctx)
 }
 
 // StartWatchdog starts a background goroutine that periodically monitors every

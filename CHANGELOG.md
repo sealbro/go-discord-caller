@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A replaced speaker connection no longer comes back**: after a Discord outage, a speaker bot's old connection could reconnect next to its replacement and stay open until the next restart.
+
 ## [0.20.2] - 2026-12-12
 
 ### Fixed

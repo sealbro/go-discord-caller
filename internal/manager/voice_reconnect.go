@@ -102,6 +102,12 @@ const (
 // No-op if there is no active session, the bot has no bound channel, or a reconnect
 // for this bot is already in flight (prevents the leave→reconnect→leave→... loop).
 func (m *Service) ReconnectBotChannel(ctx context.Context, guildID, botUserID snowflake.ID, reason RejoinReason) {
+	withGuildProfileLabel(ctx, guildID, func(ctx context.Context) {
+		m.reconnectBotChannel(ctx, guildID, botUserID, reason)
+	})
+}
+
+func (m *Service) reconnectBotChannel(ctx context.Context, guildID, botUserID snowflake.ID, reason RejoinReason) {
 	// Guard: one reconnect attempt per (guild, bot) at a time.
 	// Calling Leave below fires another GuildVoiceLeave which would re-enter here;
 	// tryLock makes that second call a no-op.

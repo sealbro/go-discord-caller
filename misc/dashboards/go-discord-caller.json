@@ -6147,7 +6147,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "100 * sum by (region, airport) (label_replace(count_over_time(gdc_voice_server_region{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\", region=~\"$region\"}[$__range]), \"airport\", \"$1\", \"region\", \"^[a-z]+-([a-z]{3})$\")) / scalar(sum(sum by (region, airport) (label_replace(count_over_time(gdc_voice_server_region{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\", region=~\"$region\"}[$__range]), \"airport\", \"$1\", \"region\", \"^[a-z]+-([a-z]{3})$\"))))",
+                        "expr": "100 * sum by (region, airport) (label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(label_replace(count_over_time(gdc_voice_server_region{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\", region=~\"$region\"}[$__range]), \"airport\", \"$1\", \"region\", \"^[a-z]+-([a-z]{3})$\"), \"airport\", \"ams\", \"region\", \"weu\"), \"airport\", \"waw\", \"region\", \"eeu\"), \"airport\", \"sin\", \"region\", \"seas\"), \"airport\", \"iad\", \"region\", \"enam\"), \"airport\", \"dfw\", \"region\", \"snam|us-south\"), \"airport\", \"hel\", \"region\", \"finland\"), \"airport\", \"scl\", \"region\", \"santiago\"), \"airport\", \"icn\", \"region\", \"south-korea\"), \"airport\", \"bbu\", \"region\", \"c-otp\")) / scalar(sum(count_over_time(gdc_voice_server_region{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\", region=~\"$region\"}[$__range])))",
                         "instant": true,
                         "legendFormat": "{{region}}",
                         "range": false,
@@ -6176,7 +6176,7 @@
               ]
             }
           },
-          "description": "Where the Discord voice servers are: each marker is a voice region (the airport code in the media server hostname), coloured by its share of voice-connection time over the selected range. Legacy city-named regions without a code are not plotted.",
+          "description": "Where the Discord voice servers are: each marker is a voice region (the airport code in the media server hostname), coloured by its share of voice-connection time over the selected range. Regions named without an airport code (weu, eeu, enam, snam, seas and the city-named ones) are placed at a nearby hub, so their markers are approximate. A new region of that kind is not plotted until it is added to the query.",
           "id": 55,
           "links": [],
           "title": "Voice Server Map",

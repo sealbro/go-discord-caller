@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Raids start faster in modes where speakers do not capture**: the owner bot waited until every speaker was server-deafened, and those requests queue on Discord's per-server rate limit, so a start could take up to 4 s longer than the joins themselves. Speakers are now deafened in the background once they are in their channel.
+
 ## [0.20.3] - 2026-12-13
 
 ### Added

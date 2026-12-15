@@ -266,6 +266,32 @@ func (c *deafController) Register(botID snowflake.ID, deaf bool) {
 	c.members[botID] = &deafMember{deaf: deaf, want: deaf}
 }
 
+// DeafenInBackground enrols a bot that does not capture and deafens it without
+// waiting for Discord. A raid start must not wait for it: every member update
+// in a guild queues on one rate limit, and the owner joins only after every
+// speaker is set up. The change goes through apply, so Close waits for it
+// before deciding what to undo.
+func (c *deafController) DeafenInBackground(botID snowflake.ID) {
+	if c == nil {
+		return
+	}
+	c.mu.Lock()
+	if c.closed {
+		c.mu.Unlock()
+		return
+	}
+	mem := &deafMember{want: true}
+	c.members[botID] = mem
+	if c.disabled {
+		c.mu.Unlock()
+		return
+	}
+	mem.inFlight = true
+	c.applying.Add(1)
+	c.mu.Unlock()
+	c.apply(botID, true)
+}
+
 // Forget stops managing a bot that has left voice for good, such as one whose
 // channel was deleted. Discord rejects a deaf change for a member out of voice,
 // so a flag it holds stays set until the bot's next join repairs it.

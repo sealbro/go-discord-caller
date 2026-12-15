@@ -237,15 +237,19 @@ func (m *Service) joinSpeakers(ctx context.Context, guildID snowflake.ID, candid
 				leaveWithoutCancel(ctx, gv, guildID)
 				return
 			}
-			deafCtx, endDeaf := startPhase(attachCtx, "voice.deaf.reconcile",
-				botAttr(sp.ID), attribute.Bool("deaf.want", !withCapture))
-			deafened := m.reconcileSpeakerDeaf(deafCtx, guildID, sp.ID, withCapture, deaf)
-			endDeaf(nil)
-			// The controller takes over from here: the router tells it when
-			// this speaker stops being a live capture source. A speaker that
-			// captures starts undeafened; one that does not starts deafened
-			// (or would have, had the guild granted the permission).
-			deaf.Register(sp.ID, deafened)
+			if withCapture {
+				// A capture source must hear from its first frame, so a flag
+				// stranded by an earlier session is cleared before it counts as
+				// joined. The router then tells the controller when this speaker
+				// stops being a live capture source.
+				deafCtx, endDeaf := startPhase(attachCtx, "voice.deaf.reconcile",
+					botAttr(sp.ID), attribute.Bool("deaf.want", false))
+				m.reconcileSpeakerDeaf(deafCtx, guildID, sp.ID, true, deaf)
+				endDeaf(nil)
+				deaf.Register(sp.ID, false)
+			} else {
+				deaf.DeafenInBackground(sp.ID)
+			}
 			m.storeApplier(guildID, sp.ID, m.buildApplier(guildID, sp.ID, chOut, handle, allowUser))
 			resultCh <- pipeline.SpeakerResult{Speaker: sp, ChOut: chOut, Handle: handle, GV: gv, Cleanup: cleanup}
 			endAttach(nil)

@@ -1023,7 +1023,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"})",
+                        "expr": "sum(gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) + count(count by (origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}))",
                         "instant": true,
                         "legendFormat": "Total"
                       },
@@ -1040,7 +1040,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"})",
+                        "expr": "sum(gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"}) + clamp(count(count by (origin_prometheus, bot_id) (max_over_time(gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}[2m]))) - sum(gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"}), 0, 1)",
                         "instant": true,
                         "legendFormat": "Connected"
                       },
@@ -1054,10 +1054,10 @@
               "transformations": []
             }
           },
-          "description": "Speaker bots in the pool, and how many have a live gateway connection. The owner bot is not counted.",
+          "description": "All bots, the owner bot and the speaker bots, and how many have a live gateway connection. Speakers are counted from the pool; the owner counts as connected while it has a gateway heartbeat in the last 2 min.",
           "id": 16,
           "links": [],
-          "title": "🤖 Speaker Bots",
+          "title": "🤖 Bots",
           "vizConfig": {
             "group": "stat",
             "kind": "VizConfig",
@@ -1125,7 +1125,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"})",
+                        "expr": "sum(gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) + count(count by (origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}))",
                         "instant": false,
                         "legendFormat": "Total",
                         "range": true
@@ -1143,7 +1143,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"})",
+                        "expr": "sum(gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"}) + clamp(count(count by (origin_prometheus, bot_id) (max_over_time(gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}[2m]))) - sum(gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"}), 0, 1)",
                         "instant": false,
                         "legendFormat": "Connected",
                         "range": true
@@ -1158,10 +1158,10 @@
               "transformations": []
             }
           },
-          "description": "Speaker bots in the pool, and how many have a live gateway connection. The owner bot is not counted.",
+          "description": "All bots, the owner bot and the speaker bots, and how many have a live gateway connection. Speakers are counted from the pool; the owner counts as connected while it has a gateway heartbeat in the last 2 min.",
           "id": 17,
           "links": [],
-          "title": "🤖 Speaker Bots Over Time",
+          "title": "🤖 Bots Over Time",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",

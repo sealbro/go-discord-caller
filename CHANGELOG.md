@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Audio jitter by voice region**: the metrics for frame arrival spacing and frames lost to jitter now carry the Discord voice region of the receiving bot, so loss can be traced to a far-away voice server. Dashboards that sum these metrics are unaffected.
+
 ### Fixed
 - **Raids start faster in modes where speakers do not capture**: the owner bot waited until every speaker was server-deafened, and those requests queue on Discord's per-server rate limit, so a start could take up to 4 s longer than the joins themselves. Speakers are now deafened in the background once they are in their channel.
 

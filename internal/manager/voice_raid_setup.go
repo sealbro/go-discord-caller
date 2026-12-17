@@ -296,7 +296,7 @@ func (m *Service) consumeSpeaker(ctx context.Context, guildID, speakerID snowfla
 	session.WithVoiceProvider(gm.Provider())
 
 	if withCapture {
-		session.WithVoiceReceiver(allowUser, gm.Receiver())
+		session.WithVoiceReceiver(allowUser, gm.Receiver(speakerID))
 	}
 
 	handle, cleanup, err := session.Apply(ctx, conn, chOut)

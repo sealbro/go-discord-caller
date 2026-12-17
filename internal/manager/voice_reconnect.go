@@ -286,7 +286,7 @@ func (m *Service) buildApplier(guildID, botID snowflake.ID, chOut <-chan []byte,
 
 		var receiver voice.OpusFrameReceiver = opus.NewEmptyVoiceReceiver()
 		if handle != nil {
-			receiver = opus.NewVoiceReceiver(botID, allowUser, gm.Receiver(), handle)
+			receiver = opus.NewVoiceReceiver(botID, allowUser, gm.Receiver(botID), handle)
 		}
 		conn.SetOpusFrameReceiver(receiver)
 

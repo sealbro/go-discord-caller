@@ -14,6 +14,7 @@ import (
 type GuildMetrics struct {
 	Opus    OpusRecorder
 	session *SessionMetrics
+	voice   *VoiceRegionMetrics
 	guildID snowflake.ID
 	ctx     context.Context
 }
@@ -25,6 +26,7 @@ func (m *Metrics) ForGuild(ctx context.Context, guildID snowflake.ID) GuildMetri
 	return GuildMetrics{
 		Opus:    m.Opus.For(guildID.String()),
 		session: &m.Session,
+		voice:   &m.Voice,
 		guildID: guildID,
 		ctx:     ctx,
 	}
@@ -53,9 +55,16 @@ func (g GuildMetrics) Provider() OpusRecorder {
 	return g.Opus.WithDrop(g.session.FrameDropper(g.ctx, g.guildID, DropPathProvider))
 }
 
-// Receiver returns an OpusRecorder pre-wired with the receiver drop counter.
-func (g GuildMetrics) Receiver() OpusRecorder {
-	return g.Opus.WithDrop(g.session.FrameDropper(g.ctx, g.guildID, DropPathReceiver))
+// Receiver returns an OpusRecorder for botID's voice receiver, pre-wired with
+// the receiver drop counter and labelled with the region botID's connection
+// landed on. The region is read once here: the join that precedes building a
+// receiver has already seen its VOICE_SERVER_UPDATE.
+func (g GuildMetrics) Receiver(botID snowflake.ID) OpusRecorder {
+	rec := g.Opus.WithDrop(g.session.FrameDropper(g.ctx, g.guildID, DropPathReceiver))
+	if g.voice != nil {
+		rec = rec.WithRegion(g.voice.Region(g.guildID, botID))
+	}
+	return rec
 }
 
 // Drop returns a counter func for the given pipeline stage.

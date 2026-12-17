@@ -116,17 +116,36 @@ type OpusRecorder struct {
 	// every call, so both are built once here.
 	record []metric.RecordOption
 	add    []metric.AddOption
-	drop   func() // optional drop counter; set via WithDrop
+	// Receive jitter and frame loss depend on the network path to the voice
+	// server, so a receiver's recorder labels them with its region as well.
+	// Empty until WithRegion; they then fall back to record and add.
+	networkRecord []metric.RecordOption
+	networkAdd    []metric.AddOption
+	guildID       string
+	drop          func() // optional drop counter; set via WithDrop
 }
 
 // For returns an OpusRecorder with guild_id pre-baked into every measurement.
 func (o *OpusMetrics) For(guildID string) OpusRecorder {
 	attr := metric.WithAttributes(attribute.String("guild_id", guildID))
 	return OpusRecorder{
-		m:      o,
-		record: []metric.RecordOption{attr},
-		add:    []metric.AddOption{attr},
+		m:       o,
+		record:  []metric.RecordOption{attr},
+		add:     []metric.AddOption{attr},
+		guildID: guildID,
 	}
+}
+
+// WithRegion returns a copy of the recorder whose receive jitter and frame
+// loss also carry region, the voice region of the receiving bot's connection.
+func (r OpusRecorder) WithRegion(region string) OpusRecorder {
+	attr := metric.WithAttributes(
+		attribute.String("guild_id", r.guildID),
+		attribute.String("region", region),
+	)
+	r.networkRecord = []metric.RecordOption{attr}
+	r.networkAdd = []metric.AddOption{attr}
+	return r
 }
 
 // WithDrop returns a copy of the recorder with fn registered as the drop callback.
@@ -190,7 +209,11 @@ func (r OpusRecorder) RecordReceiveInterval(ms float64) {
 	if r.m == nil {
 		return
 	}
-	r.m.receiveInterval.Record(context.Background(), ms, r.record...)
+	opts := r.record
+	if r.networkRecord != nil {
+		opts = r.networkRecord
+	}
+	r.m.receiveInterval.Record(context.Background(), ms, opts...)
 }
 
 // RecordSourceDepth records how many frames were already buffered in a mixer
@@ -224,5 +247,9 @@ func (r OpusRecorder) RecordSourceFramesLost() {
 	if r.m == nil {
 		return
 	}
-	r.m.sourceFramesLost.Add(context.Background(), 1, r.add...)
+	opts := r.add
+	if r.networkAdd != nil {
+		opts = r.networkAdd
+	}
+	r.m.sourceFramesLost.Add(context.Background(), 1, opts...)
 }

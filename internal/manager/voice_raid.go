@@ -144,7 +144,7 @@ func (m *Service) joinSession(ctx context.Context, guestGuildID snowflake.ID, ca
 		ownerSetup := NewVoiceConnSetup(m.ownerBotID).WithVoiceProvider(guestGm.Provider())
 		if guestMode.WithCapture() {
 			m.prefetchChannelMembers(ownerCtx, conn, m.ownerBotID, guestGuildID)
-			ownerSetup.WithVoiceReceiver(allowUser.Admit, guestGm.Receiver())
+			ownerSetup.WithVoiceReceiver(allowUser.Admit, guestGm.Receiver(m.ownerBotID))
 		}
 		ownerChOut = make(chan []byte, opus.AudioChanBuf)
 		applyCtx, endApply := startPhase(ownerCtx, "voice.conn.apply", botAttr(m.ownerBotID))
@@ -411,7 +411,7 @@ func (m *Service) startVoiceRaid(ctx context.Context, guildID snowflake.ID, canc
 	}
 	undo.leaveOwner = func() { leaveWithoutCancel(ctx, ov, guildID) }
 	m.prefetchChannelMembers(ownerCtx, conn, m.ownerBotID, guildID)
-	ownerSetup := NewVoiceConnSetup(m.ownerBotID).WithVoiceReceiver(allowUser.Admit, gm.Receiver())
+	ownerSetup := NewVoiceConnSetup(m.ownerBotID).WithVoiceReceiver(allowUser.Admit, gm.Receiver(m.ownerBotID))
 	// In multi-channel capture modes the owner bot must also play back the
 	// mixed audio from other channels into its own channel (mix-minus).
 	var chOwnerOut chan []byte

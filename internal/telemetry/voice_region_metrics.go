@@ -90,12 +90,7 @@ func (v *VoiceRegionMetrics) init(meter metric.Meter) error {
 // GatewayClosed counts one voice websocket close for botID in guildID. code is
 // Discord's close code, or a word when the socket failed without one.
 func (v *VoiceRegionMetrics) GatewayClosed(guildID, botID snowflake.ID, code string, reconnect bool) {
-	v.mu.RLock()
-	region := v.regions[voiceRegionKey{guildID: guildID, botID: botID}]
-	v.mu.RUnlock()
-	if region == "" {
-		region = "unknown"
-	}
+	region := v.Region(guildID, botID)
 	v.closes.Add(context.Background(), 1, metric.WithAttributes(
 		attribute.String("guild_id", guildID.String()),
 		attribute.String("bot_id", botID.String()),
@@ -171,6 +166,20 @@ func (v *VoiceRegionMetrics) SetRegion(guildID, botID snowflake.ID, endpoint str
 	v.mu.Lock()
 	v.regions[voiceRegionKey{guildID: guildID, botID: botID}] = region
 	v.mu.Unlock()
+}
+
+// unknownRegion labels a connection whose VOICE_SERVER_UPDATE has not been seen.
+const unknownRegion = "unknown"
+
+// Region returns the voice region botID's connection in guildID landed on, or
+// "unknown" before its VOICE_SERVER_UPDATE has been seen.
+func (v *VoiceRegionMetrics) Region(guildID, botID snowflake.ID) string {
+	v.mu.RLock()
+	defer v.mu.RUnlock()
+	if region, ok := v.regions[voiceRegionKey{guildID: guildID, botID: botID}]; ok {
+		return region
+	}
+	return unknownRegion
 }
 
 // ForgetRegion drops the series for a bot that has left voice in a guild.

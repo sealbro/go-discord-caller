@@ -36,7 +36,7 @@ func (v *VoiceConnSetup) WithVoiceProvider(metrics telemetry.OpusRecorder) *Voic
 
 // WithVoiceReceiver captures incoming voice frames filtered by allowUser.
 // metrics carries both the histogram recorder and (optionally) the drop callback —
-// build it via GuildMetrics.Receiver() to wire both in one shot.
+// build it via GuildMetrics.Receiver to wire both in one shot.
 //
 // A FanoutHandle is created and attached to the receiver so the wiring code
 // can later call handle.Install with the topology-specific targets. Frames

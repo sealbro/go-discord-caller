@@ -12072,6 +12072,82 @@
             "version": "13.1.0-24779284961"
           }
         }
+      },
+      "panel-72": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "query": {
+                      "group": "",
+                      "kind": "DataQuery",
+                      "spec": {
+                        "expr": "sum by (continent) (label_replace(label_replace(label_replace(label_replace(count_over_time(gdc_voice_server_region{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__range]), \"continent\", \"Other\", \"\", \"\"), \"continent\", \"Europe\", \"region\", \"weu|eeu|finland|rotterdam|frankfurt|russia|.*-(ams|arn|ath|bru|cdg|cph|dub|dus|fra|hel|lhr|lis|mad|man|mrs|muc|mxp|osl|otp|prg|rix|sof|vie|waw|zrh)\"), \"continent\", \"America\", \"region\", \"enam|wnam|snam|us-.*|brazil|santiago|buenos-aires|.*-(atl|bog|bos|dfw|den|eze|ewr|gru|iad|lax|lim|mia|ord|scl|sea|sjc|yul|yyz)\"), \"continent\", \"Asia-Pacific\", \"region\", \"seas|neas|apac|oc|japan|hongkong|singapore|south-korea|india|sydney|.*-(bkk|bom|cgk|del|hkg|hnd|icn|kix|maa|mel|mnl|nrt|sin|syd|tpe|akl)\"))",
+                        "instant": true,
+                        "legendFormat": "{{continent}}",
+                        "range": false
+                      },
+                      "version": "v0"
+                    },
+                    "refId": "A"
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Share of voice-connection time per continent over the selected range, grouped from the Voice Region panel. Asia-Pacific includes Australia. Other holds regions not mapped yet.",
+          "id": 72,
+          "links": [],
+          "title": "Voice Region by Continent",
+          "vizConfig": {
+            "group": "piechart",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "displayLabels": [
+                  "percent"
+                ],
+                "legend": {
+                  "displayMode": "list",
+                  "placement": "right",
+                  "showLegend": true,
+                  "values": []
+                },
+                "pieType": "donut",
+                "reduceOptions": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "fields": "",
+                  "values": false
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "single",
+                  "sort": "none"
+                }
+              }
+            },
+            "version": "13.1.0-24779284961"
+          }
+        }
       }
     },
     "layout": {
@@ -12125,8 +12201,21 @@
                 "name": "panel-38"
               },
               "height": 8,
-              "width": 9,
-              "x": 15,
+              "width": 8,
+              "x": 11,
+              "y": 13
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-72"
+              },
+              "height": 8,
+              "width": 5,
+              "x": 19,
               "y": 13
             }
           },
@@ -12450,7 +12539,7 @@
                 "name": "panel-34"
               },
               "height": 8,
-              "width": 9,
+              "width": 5,
               "x": 6,
               "y": 13
             }

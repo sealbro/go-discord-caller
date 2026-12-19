@@ -5,7 +5,7 @@ site_description: >-
   speaker bots across one or many Discord servers, with mix-minus mixing and DAVE
   end-to-end encryption.
 site_author: sealbro
-site_url: https://go-discord-caller.sealbro.dev/
+site_url: https://gocaller.bot/
 
 repo_name: sealbro/go-discord-caller
 repo_url: https://github.com/sealbro/go-discord-caller

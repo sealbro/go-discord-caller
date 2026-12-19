@@ -186,7 +186,7 @@ Configuration is loaded from environment variables (a `.env` file in the working
 | `DISCORD_SPEAKER_BOT_TOKEN_N` | ⚠️       | … any numeric suffix; gaps in numbering are supported                                                   |
 | `SESSION_IDLE_TIMEOUT`        | ❌        | How long a voice raid may stay [idle](docs/VOICE_FLOW.md#when-a-raid-ends) before it stops (default: `10m`; `0` disables) |
 | `MIXER_MAX_BITRATE`           | ❌        | Highest bitrate for mixed audio, which follows the voice channel's bitrate up to it: `8000`–`510000` bit/s (default: `64000`) |
-| `SETUP_GUIDE_URL`             | ❌        | Where the Guide buttons in `/setup`, the setup wizard and refusals link to, e.g. `https://go-discord-caller.sealbro.dev/get-started/#set-up`; empty or unset hides them |
+| `SETUP_GUIDE_URL`             | ❌        | Where the Guide buttons in `/setup`, the setup wizard and refusals link to, e.g. `https://gocaller.bot/get-started/#set-up`; empty or unset hides them |
 | `STORE_PATH`                  | ❌        | Path to the YAML persistence file (default: `store.yaml`)                                               |
 | `OTEL_ENDPOINT`               | ❌        | OTLP gRPC endpoint for traces, metrics, and logs (e.g. `alloy:4317`); empty or unset disables telemetry |
 | `PYROSCOPE_ENDPOINT`          | ❌        | Pyroscope push URL for continuous profiling (e.g. `http://alloy:4040`); empty or unset disables it      |

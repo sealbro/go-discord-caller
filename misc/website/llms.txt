@@ -4,25 +4,25 @@
 
 ## Docs
 
-- [Home](https://go-discord-caller.sealbro.dev/): what it does, hosted or self-hosted
-- [Get started](https://go-discord-caller.sealbro.dev/get-started/): modes, setup steps, quick start, self-hosting
-- [Setup planner](https://go-discord-caller.sealbro.dev/setup-planner/): pick a mode and count the speaker bots you need
-- [Free vs paid shot-caller bots](https://go-discord-caller.sealbro.dev/free-shot-caller-bot/)
-- [How it works](https://go-discord-caller.sealbro.dev/voice-flow/)
-- [Troubleshooting](https://go-discord-caller.sealbro.dev/troubleshooting/): no sound, a silent squad channel, choppy or late audio, reading Discord's voice debug panel
-- [Audio latency](https://go-discord-caller.sealbro.dev/latency/)
-- [Bot permissions](https://go-discord-caller.sealbro.dev/permissions/)
+- [Home](https://gocaller.bot/): what it does, hosted or self-hosted
+- [Get started](https://gocaller.bot/get-started/): modes, setup steps, quick start, self-hosting
+- [Setup planner](https://gocaller.bot/setup-planner/): pick a mode and count the speaker bots you need
+- [Free vs paid shot-caller bots](https://gocaller.bot/free-shot-caller-bot/)
+- [How it works](https://gocaller.bot/voice-flow/)
+- [Troubleshooting](https://gocaller.bot/troubleshooting/): no sound, a silent squad channel, choppy or late audio, reading Discord's voice debug panel
+- [Audio latency](https://gocaller.bot/latency/)
+- [Bot permissions](https://gocaller.bot/permissions/)
 
 ## Guides
 
-- [Can a Discord bot be in multiple voice channels?](https://go-discord-caller.sealbro.dev/guides/bot-in-multiple-voice-channels/)
-- [TeamSpeak and Mumble alternative](https://go-discord-caller.sealbro.dev/guides/teamspeak-alternative/)
-- [Throne and Liberty](https://go-discord-caller.sealbro.dev/guides/throne-and-liberty-shot-caller-bot/)
-- [Albion Online](https://go-discord-caller.sealbro.dev/guides/albion-online-shot-caller-bot/)
-- [Guild Wars 2](https://go-discord-caller.sealbro.dev/guides/guild-wars-2-shot-caller-bot/)
-- [World of Warcraft](https://go-discord-caller.sealbro.dev/guides/world-of-warcraft-shot-caller-bot/)
-- [Where Winds Meet](https://go-discord-caller.sealbro.dev/guides/where-winds-meet-shot-caller-bot/)
-- [Aion 2](https://go-discord-caller.sealbro.dev/guides/aion-2-shot-caller-bot/)
+- [Can a Discord bot be in multiple voice channels?](https://gocaller.bot/guides/bot-in-multiple-voice-channels/)
+- [TeamSpeak and Mumble alternative](https://gocaller.bot/guides/teamspeak-alternative/)
+- [Throne and Liberty](https://gocaller.bot/guides/throne-and-liberty-shot-caller-bot/)
+- [Albion Online](https://gocaller.bot/guides/albion-online-shot-caller-bot/)
+- [Guild Wars 2](https://gocaller.bot/guides/guild-wars-2-shot-caller-bot/)
+- [World of Warcraft](https://gocaller.bot/guides/world-of-warcraft-shot-caller-bot/)
+- [Where Winds Meet](https://gocaller.bot/guides/where-winds-meet-shot-caller-bot/)
+- [Aion 2](https://gocaller.bot/guides/aion-2-shot-caller-bot/)
 
 ## Source
 

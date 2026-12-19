@@ -10,5 +10,5 @@ contact_links:
     url: https://github.com/sealbro/go-discord-caller/security/advisories/new
     about: Report privately. Never open a public issue for a security problem.
   - name: Documentation
-    url: https://go-discord-caller.sealbro.dev/
+    url: https://gocaller.bot/
     about: Setup guide, voice flow, latency and metrics docs.

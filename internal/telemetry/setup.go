@@ -150,7 +150,7 @@ func Setup(ctx context.Context, endpoint string, level slog.Level) (shutdown fun
 		return nil, err
 	}
 	mp := metric.NewMeterProvider(
-		metric.WithReader(metric.NewPeriodicReader(metricExporter, metric.WithInterval(15*time.Second))),
+		metric.WithReader(metric.NewPeriodicReader(metricExporter)),
 		metric.WithResource(res),
 	)
 	steps = append(steps, mp.Shutdown)

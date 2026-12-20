@@ -157,7 +157,7 @@ Instruments are defined in `internal/telemetry/`, split by subsystem:
 `bot_metrics.go`, `pool_metrics.go`, `session_metrics.go`, `opus_metrics.go`,
 `dave_metrics.go`, `process_metrics.go`.
 `metrics.go` wires them together (`NewMetrics`); `setup.go` configures the OTLP
-exporters (traces, metrics, logs) and the periodic metric reader (15 s interval).
+exporters (traces, metrics, logs) and the periodic metric reader (60 s interval, or `OTEL_METRIC_EXPORT_INTERVAL` in milliseconds).
 
 Per-guild recorders are obtained via `Metrics.ForGuild(ctx, guildID)`
 (`guild_metrics.go`), which bakes the `guild_id` attribute once and returns a

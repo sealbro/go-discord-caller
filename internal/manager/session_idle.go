@@ -23,6 +23,9 @@ type occupancyProbe interface {
 	EnumerateUnmutedCallers(channelID, roleID snowflake.ID) []snowflake.ID
 	// Listeners lists every non-bot member in the channel.
 	Listeners(channelID snowflake.ID) []snowflake.ID
+	// Unidentified counts occupants Listeners and the caller lookups skip
+	// because their member is not cached.
+	Unidentified(channelID snowflake.ID) int
 }
 
 // idleStopTimeout bounds the auto-stop teardown. The session context is torn
@@ -111,6 +114,60 @@ func (w *sessionPresenceWatcher) busy(interval time.Duration) bool {
 	return w.spokeRecently(interval) && w.hasAudience()
 }
 
+type idleReason string
+
+const (
+	idleNoCaller     idleReason = "no_caller"
+	idleCallersMuted idleReason = "callers_muted"
+	idleNoListener   idleReason = "no_listener"
+	idleCallerSilent idleReason = "callers_silent"
+)
+
+// idleReport is what the watcher saw when it stopped a session.
+type idleReport struct {
+	reason         idleReason
+	callers        int
+	unmutedCallers int
+	listeners      int
+	unidentified   int
+	lastSpeech     string
+}
+
+func (w *sessionPresenceWatcher) report() idleReport {
+	role := w.callerRole()
+	r := idleReport{lastSpeech: w.lastSpeechAge()}
+	for _, ch := range w.channels {
+		r.callers += len(w.probe.EnumerateCallers(ch, role))
+		r.unmutedCallers += len(w.probe.EnumerateUnmutedCallers(ch, role))
+		r.unidentified += w.probe.Unidentified(ch)
+	}
+	for _, ch := range w.listenerChannels {
+		r.listeners += len(w.probe.Listeners(ch))
+	}
+	switch {
+	case r.callers == 0:
+		r.reason = idleNoCaller
+	case r.unmutedCallers == 0:
+		r.reason = idleCallersMuted
+	case !w.hasAudience():
+		r.reason = idleNoListener
+	default:
+		r.reason = idleCallerSilent
+	}
+	return r
+}
+
+func (w *sessionPresenceWatcher) lastSpeechAge() string {
+	if w.lastHeard == nil {
+		return "unknown"
+	}
+	at := w.lastHeard()
+	if at.IsZero() {
+		return "never"
+	}
+	return time.Since(at).Round(time.Second).String()
+}
+
 // Run polls every sessionPresenceInterval until ctx is cancelled or until the
 // session has had nothing to relay continuously for w.idleTimeout — in which
 // case it stops the session and returns. No-op when idleTimeout <= 0 or no channels
@@ -138,9 +195,16 @@ func (w *sessionPresenceWatcher) Run(ctx context.Context) {
 				continue
 			}
 			if time.Since(emptySince) >= w.idleTimeout {
+				r := w.report()
 				slog.Info("session idle: no caller speaking to a listener, stopping voice raid",
 					slog.String("guildID", w.guildID.String()),
 					slog.Duration("idleTimeout", w.idleTimeout),
+					slog.String("reason", string(r.reason)),
+					slog.Int("callers", r.callers),
+					slog.Int("unmutedCallers", r.unmutedCallers),
+					slog.Int("listeners", r.listeners),
+					slog.Int("unidentified", r.unidentified),
+					slog.String("lastSpeech", r.lastSpeech),
 				)
 				w.stop()
 				return

@@ -471,6 +471,21 @@ func (p *cacheVoiceProbe) Listeners(channelID snowflake.ID) []snowflake.ID {
 	return users
 }
 
+// Unidentified counts the voice states in channelID whose member is not cached.
+func (p *cacheVoiceProbe) Unidentified(channelID snowflake.ID) int {
+	caches := p.svc.ownerClient.Caches
+	count := 0
+	for vs := range caches.VoiceStates(p.guildID) {
+		if vs.ChannelID == nil || *vs.ChannelID != channelID {
+			continue
+		}
+		if _, ok := caches.Member(p.guildID, vs.UserID); !ok {
+			count++
+		}
+	}
+	return count
+}
+
 // EnumerateCallers returns the user IDs of cached non-bot members in
 // channelID whose role set contains roleID. When roleID == 0 (no caller role
 // bound) nobody counts — matching AllowFilter semantics.

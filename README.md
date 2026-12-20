@@ -189,6 +189,7 @@ Configuration is loaded from environment variables (a `.env` file in the working
 | `SETUP_GUIDE_URL`             | ❌        | Where the Guide buttons in `/setup`, the setup wizard and refusals link to, e.g. `https://gocaller.bot/get-started/#set-up`; empty or unset hides them |
 | `STORE_PATH`                  | ❌        | Path to the YAML persistence file (default: `store.yaml`)                                               |
 | `OTEL_ENDPOINT`               | ❌        | OTLP gRPC endpoint for traces, metrics, and logs (e.g. `alloy:4317`); empty or unset disables telemetry |
+| `OTEL_METRIC_EXPORT_INTERVAL` | ❌        | How often metrics are sent, in milliseconds (default: `60000`) |
 | `PYROSCOPE_ENDPOINT`          | ❌        | Pyroscope push URL for continuous profiling (e.g. `http://alloy:4040`); empty or unset disables it      |
 | `LOG_LEVEL`                   | ❌        | Minimum log level: `debug`, `info`, `warn`, `error` (default: `info`)                                   |
 | `VOICE_LOG_LEVEL`             | ❌        | Log level for disgo's voice layer: `debug`, `info`, `warn`, `error` or `off` (default: `off`; `warn` helps debug audio) |

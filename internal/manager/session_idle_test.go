@@ -22,6 +22,7 @@ type occupancy struct {
 	callers []snowflake.ID
 	unmuted []snowflake.ID
 	humans  []snowflake.ID
+	unknown int
 }
 
 // voiceOccupancy is the watcher's probe over several channels.
@@ -32,6 +33,7 @@ func (v voiceOccupancy) EnumerateUnmutedCallers(ch, _ snowflake.ID) []snowflake.
 	return v[ch].unmuted
 }
 func (v voiceOccupancy) Listeners(ch snowflake.ID) []snowflake.ID { return v[ch].humans }
+func (v voiceOccupancy) Unidentified(ch snowflake.ID) int         { return v[ch].unknown }
 
 // The owner bot captures in ownerChannel; the speakers play into speakerA and
 // speakerB.
@@ -176,6 +178,62 @@ func TestSessionIdle(t *testing.T) {
 	}
 }
 
+// The stop log is the only record of why a raid ended, so it must tell a raid
+// nobody could hear from one whose listeners the cache failed to identify.
+func TestSessionIdle_Report(t *testing.T) {
+	callers := occupancy{callers: []snowflake.ID{1, 2}, unmuted: []snowflake.ID{2}, humans: []snowflake.ID{1, 2}}
+	const quiet = 90 * time.Second
+	cases := []struct {
+		name      string
+		probe     voiceOccupancy
+		neverSaid bool
+		want      idleReport
+	}{
+		{
+			name:  "no caller",
+			probe: voiceOccupancy{speakerA: {humans: []snowflake.ID{3}}},
+			want:  idleReport{reason: idleNoCaller, listeners: 1, lastSpeech: "1m30s"},
+		},
+		{
+			name:      "callers muted",
+			probe:     voiceOccupancy{ownerChannel: {callers: []snowflake.ID{1}}, speakerA: {humans: []snowflake.ID{3}}},
+			neverSaid: true,
+			want:      idleReport{reason: idleCallersMuted, callers: 1, listeners: 1, lastSpeech: "never"},
+		},
+		{
+			name:  "speaker channels empty",
+			probe: voiceOccupancy{ownerChannel: callers},
+			want:  idleReport{reason: idleNoListener, callers: 2, unmutedCallers: 1, lastSpeech: "1m30s"},
+		},
+		{
+			name:  "people in a speaker channel the cache cannot identify",
+			probe: voiceOccupancy{ownerChannel: callers, speakerB: {unknown: 4}},
+			want:  idleReport{reason: idleNoListener, callers: 2, unmutedCallers: 1, unidentified: 4, lastSpeech: "1m30s"},
+		},
+		{
+			name:  "callers silent in front of listeners",
+			probe: voiceOccupancy{ownerChannel: callers, speakerA: {humans: []snowflake.ID{3}}, speakerB: {humans: []snowflake.ID{4, 5}}},
+			want:  idleReport{reason: idleCallerSilent, callers: 2, unmutedCallers: 1, listeners: 3, lastSpeech: "1m30s"},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				w := newTestWatcher(tc.probe, func() {})
+				spoke := time.Now()
+				if tc.neverSaid {
+					spoke = time.Time{}
+				}
+				w.lastHeard = func() time.Time { return spoke }
+				time.Sleep(quiet)
+				if got := w.report(); got != tc.want {
+					t.Errorf("report = %+v, want %+v", got, tc.want)
+				}
+			})
+		})
+	}
+}
+
 // newTestWatcher watches ownerChannel, speakerA and speakerB, with the speakers
 // playing into the last two and a caller speaking on every poll.
 func newTestWatcher(probe voiceOccupancy, stop func()) *sessionPresenceWatcher {
@@ -240,7 +298,13 @@ func TestCacheVoiceProbe_UnmutedCallersSkipMutedMembers(t *testing.T) {
 		caches.AddVoiceState(discord.VoiceState{GuildID: testGuildID, ChannelID: &ch, UserID: c.id, SelfMute: c.selfMute, GuildMute: c.srvMute})
 	}
 
+	ch := channel
+	caches.AddVoiceState(discord.VoiceState{GuildID: testGuildID, ChannelID: &ch, UserID: 14})
+
 	probe := &cacheVoiceProbe{svc: h.svc, guildID: testGuildID}
+	if got := probe.Unidentified(channel); got != 1 {
+		t.Errorf("want the 1 occupant without a cached member, got %d", got)
+	}
 	if got := probe.EnumerateCallers(channel, role); len(got) != 3 {
 		t.Errorf("want all 3 callers, muted or not, got %v", got)
 	}

@@ -5,6 +5,7 @@ import (
 	"context"
 	"runtime/pprof"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/disgoorg/snowflake/v2"
@@ -14,7 +15,30 @@ import (
 // labelProbe stands in for a goroutine the voice library starts while a bot
 // joins. It parks until released, so it shows in the goroutine profile with
 // the labels it inherited.
-func labelProbe(release <-chan struct{}) { <-release }
+func labelProbe(started chan<- struct{}, release <-chan struct{}) {
+	close(started)
+	<-release
+}
+
+// openWithLabelProbe is a voice conn open that starts a labelProbe. It returns
+// once the probe runs, because a goroutine that has not been scheduled yet is
+// missing from the profile. The probes are gone when the test ends, so the next
+// one cannot find them.
+func openWithLabelProbe(t *testing.T) func(context.Context) error {
+	t.Helper()
+	release := make(chan struct{})
+	var probes sync.WaitGroup
+	t.Cleanup(func() {
+		close(release)
+		probes.Wait()
+	})
+	return func(context.Context) error {
+		started := make(chan struct{})
+		probes.Go(func() { labelProbe(started, release) })
+		<-started
+		return nil
+	}
+}
 
 // probeLabels returns the "# labels:" line of labelProbe's goroutine in the
 // goroutine profile, or "" when it carries none.
@@ -58,12 +82,7 @@ func TestRaidGoroutinesCarryTheGuildProfileLabel(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			f := withCallerRole(newCallerRoleFixture(t))
-			release := make(chan struct{})
-			defer close(release)
-			f.ownerConn.open = func(context.Context) error {
-				go labelProbe(release)
-				return nil
-			}
+			f.ownerConn.open = openWithLabelProbe(t)
 
 			ctx, cancel := context.WithCancel(context.Background())
 			defer cancel()
@@ -86,12 +105,7 @@ func TestRejoinGoroutinesCarryTheGuildProfileLabel(t *testing.T) {
 	if err != nil {
 		t.Fatalf("StartVoiceRaid: %v", err)
 	}
-	release := make(chan struct{})
-	defer close(release)
-	f.ownerConn.open = func(context.Context) error {
-		go labelProbe(release)
-		return nil
-	}
+	f.ownerConn.open = openWithLabelProbe(t)
 
 	f.m.ReconnectBotChannel(ctx, testGuildID, testBotID, RejoinLeftVoice)
 

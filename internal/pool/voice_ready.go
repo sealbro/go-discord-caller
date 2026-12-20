@@ -1,8 +1,11 @@
 package pool
 
 import (
+	"context"
+	"errors"
 	"slices"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/disgoorg/disgo/voice"
@@ -134,17 +137,34 @@ func (w *voiceReadyWatchers) forget(conn voice.Conn) {
 
 var defaultReadyWatchers = newVoiceReadyWatchers()
 
+var errConnRemoved = errors.New("voice conn already removed")
+
 // newConn builds disgo's conn with the Ready dispatcher and an owned audio
 // receiver (see newOwnedAudioReceiver) installed, and releases everything
 // attached to the conn — ready watch, audio sender, audio receiver and latency
 // source — when disgo removes it. disgo removes a conn it closes itself, such
 // as on a voice-server disconnect, and a later Leave then finds nothing to
 // release. A reopen keeps the conn and all of it.
+//
+// A removed conn can no longer change the bot's voice state. A voice state
+// belongs to the bot, not the conn, and a conn closed while disgo was reopening
+// it closes itself again up to 30 s later, which would take the bot out of the
+// channel its replacement has joined.
+//
+// UPSTREAM(disgo v0.20.0): connImpl.Close does not stop handleGatewayClose's reopen.
 func newConn(guildID, userID snowflake.ID, stateUpdate voice.StateUpdateFunc, removeConn func(), opts ...voice.ConnConfigOpt) voice.Conn {
 	var conn voice.Conn
 	var stopLatency func()
 	latency := &ackLatency{}
-	conn = voice.NewConn(guildID, userID, stateUpdate, func() {
+	var removed atomic.Bool
+	updateUnlessRemoved := func(ctx context.Context, guildID snowflake.ID, channelID *snowflake.ID, selfMute, selfDeaf bool) error {
+		if removed.Load() {
+			return errConnRemoved
+		}
+		return stateUpdate(ctx, guildID, channelID, selfMute, selfDeaf)
+	}
+	conn = voice.NewConn(guildID, userID, updateUnlessRemoved, func() {
+		removed.Store(true)
 		removeConn()
 		stopLatency()
 		defaultReadyWatchers.forget(conn)
@@ -182,10 +202,9 @@ func OnVoiceReady(conn voice.Conn, f func()) {
 }
 
 // OnVoiceLost runs f once when conn's voice gateway closes without being asked
-// to and has not come back with Ready or Resumed within resumeDeadline. disgo
-// retries the reopen with no deadline, so a voice server that accepts the socket
-// and never answers leaves the bot silent until Discord itself drops the voice
-// session, about 30 s later.
+// to and has not come back with Ready or Resumed within resumeDeadline. A reopen
+// that Discord never answers otherwise leaves the bot silent until disgo gives up
+// on it 30 s later and leaves the channel.
 func OnVoiceLost(conn voice.Conn, resumeDeadline time.Duration, f func()) {
 	defaultReadyWatchers.watchLost(conn, resumeDeadline, f)
 }

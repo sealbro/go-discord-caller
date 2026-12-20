@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **A speaker that recovered from a dropped voice connection no longer drops out again**: the bot was rejoined after 5 s, but its old connection kept trying to reopen, gave up about 30 s after the drop and took the bot out of the channel a second time. Each drop now costs one short outage instead of two.
+
 ## [0.20.4] - 2026-12-20
 
 ### Added

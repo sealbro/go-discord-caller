@@ -24,8 +24,8 @@ const reconnectBackoff = 2 * time.Second
 const reconnectBudget = 2*pool.VoiceJoinCost + reconnectBackoff
 
 // voiceLostDeadline is how long a voice socket disgo is reopening by itself may
-// stay without Ready or Resumed before the bot is rejoined. Left alone, Discord
-// drops the voice session after about 30 s and only then reports the leave.
+// stay without Ready or Resumed before the bot is rejoined. Left alone, disgo
+// gives up after 30 s and leaves the channel, and only then is the leave reported.
 const voiceLostDeadline = 5 * time.Second
 
 // voiceLeaveTimeout is the maximum time to wait for a voice Leave call.

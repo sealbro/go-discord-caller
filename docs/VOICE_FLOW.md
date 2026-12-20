@@ -725,6 +725,8 @@ The first poll that is not busy records the time; a busy poll clears it; the ses
 
 **Listener channels** are the channels a bot plays into (`Service.sessionChannels`): every speaker's bound channel, plus the owner's in capture modes (`RaidMode.WithCapture`), where the owner plays the other channels back. A human in the caller's own channel hears the caller directly, so the relay does not play a channel back to itself and they do not count. Callers are looked for in all watched channels: the owner's bound channel and each speaker's, read once when the session starts. Everything comes from the owner bot's cache (`cacheVoiceProbe.EnumerateCallers`, `EnumerateUnmutedCallers`, `Listeners`), so a member the cache holds without roles does not count as a caller.
 
+**Why a raid stopped.** The stop is logged with a `reason` (`no_caller`, `callers_muted`, `no_listener` or `callers_silent`), how many callers, unmuted callers and listeners the bot saw at that moment, how long ago it last heard a caller (`lastSpeech`), and `unidentified`: people in the watched channels whose member is not in the cache. Those count as neither callers nor listeners, so a `no_listener` stop with `unidentified` above 0 may have had an audience.
+
 `hasAudience` still errs toward keeping a session alive in the star mode: a caller in one speaker channel counts a listener in another speaker channel, though star only plays the owner's channel into speakers.
 
 | Case | Stops | Test |

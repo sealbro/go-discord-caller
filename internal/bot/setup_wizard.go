@@ -101,6 +101,22 @@ type wizardState struct {
 	unbound *guild.Speaker // a speaker that still needs a channel
 }
 
+// missing names what the wizard asks for, for the logs.
+func (st wizardState) missing() string {
+	switch {
+	case st.step == wizardStepRole:
+		return "caller_role"
+	case st.step == wizardStepOwnerChannel:
+		return "owner_channel"
+	case st.step == wizardStepSpeakers && st.unbound != nil:
+		return "speaker_channel"
+	case st.step == wizardStepSpeakers:
+		return "speaker"
+	default:
+		return "nothing"
+	}
+}
+
 func (h *CommandHandlers) wizardState(guildID snowflake.ID) wizardState {
 	status := h.manager.GetStatus(guildID)
 	var st wizardState
@@ -184,7 +200,7 @@ func (h *CommandHandlers) buildWizardMessage(guildID snowflake.ID, loc *i18n.Loc
 	}
 }
 
-// openWizard answers /setup with the wizard.
+// openWizard answers /setup or /start with the wizard.
 func (h *CommandHandlers) openWizard(guildID snowflake.ID, loc *i18n.Localizer, e *handler.CommandEvent) error {
 	h.wizards.forget(guildID)
 	msg, components := h.buildWizardMessage(guildID, loc)
@@ -192,6 +208,10 @@ func (h *CommandHandlers) openWizard(guildID snowflake.ID, loc *i18n.Localizer, 
 		return err
 	}
 	h.wizards.remember(guildID, loc, editResponse(e.UpdateInteractionResponse))
+	slog.InfoContext(e.Ctx, "setup wizard opened",
+		slog.String("guildID", guildID.String()),
+		slog.String("command", e.Data.CommandName()),
+		slog.String("missing", h.wizardState(guildID).missing()))
 	return nil
 }
 

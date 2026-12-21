@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"slices"
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
@@ -90,6 +91,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 			h.manager.EnsureGuildReady(guildID)
 			if warnings := h.manager.CheckGuildChannelAccess(guildID); len(warnings) > 0 {
 				cancelFunc()
+				h.logAccessRefusal(cmdCtx, "failed to join relay session", guildID, warnings)
 				h.followUpRefusal(e, loc, loc.T("raid.join_blocked_permissions")+formatAccessWarnings(loc, warnings))
 				return
 			}
@@ -165,6 +167,7 @@ func (h *CommandHandlers) startHostRaid(e interactionReply, cmdCtx context.Conte
 		h.manager.EnsureGuildReady(guildID)
 		if warnings := h.manager.CheckGuildChannelAccess(guildID); len(warnings) > 0 {
 			cancelFunc()
+			h.logAccessRefusal(cmdCtx, "failed to start voice raid", guildID, warnings)
 			h.followUpRefusal(e, loc, loc.T("raid.start_blocked_permissions")+formatAccessWarnings(loc, warnings))
 			return
 		}
@@ -222,6 +225,22 @@ func (h *CommandHandlers) startHostRaid(e interactionReply, cmdCtx context.Conte
 		slog.InfoContext(cmdCtx, "voice raid started")
 		h.followUpWithRaidButtons(e, loc, msg)
 	}()
+}
+
+var errMissingChannelPermissions = errors.New("missing channel permissions")
+
+func (h *CommandHandlers) logAccessRefusal(ctx context.Context, msg string, guildID snowflake.ID, denied []manager.ChannelAccessWarning) {
+	ownerID := h.manager.OwnerBotID()
+	ownerDenied := slices.ContainsFunc(denied, func(w manager.ChannelAccessWarning) bool { return w.BotID == ownerID })
+	speakersDenied := len(denied)
+	if ownerDenied {
+		speakersDenied--
+	}
+	slog.WarnContext(ctx, msg,
+		slog.String("guildID", guildID.String()),
+		slog.Any("err", errMissingChannelPermissions),
+		slog.Bool("ownerDenied", ownerDenied),
+		slog.Int("speakersDenied", speakersDenied))
 }
 
 // speakersJoinedLine reports how many of the speakers the raid tried are now in

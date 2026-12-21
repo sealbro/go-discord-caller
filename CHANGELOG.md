@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Log says why `/start` did not start a raid**: a start or a join refused for missing channel permissions is now logged like every other refusal, with whether the owner bot and how many speakers lack them. Opening the setup wizard is logged with the command used and what the server still has to set up.
+
 ### Fixed
 - **A speaker that recovered from a dropped voice connection no longer drops out again**: the bot was rejoined after 5 s, but its old connection kept trying to reopen, gave up about 30 s after the drop and took the bot out of the channel a second time. Each drop now costs one short outage instead of two.
 

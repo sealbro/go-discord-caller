@@ -1362,10 +1362,7 @@ func TestRoleMenuRefusesUnassignableRoles(t *testing.T) {
 
 func TestStartCommandLogsCarryNoRelayCode(t *testing.T) {
 	const hostCode, guessedCode = "HOSTCODE", "GUESS234"
-	var buf syncBuffer
-	prev := slog.Default()
-	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelInfo})))
-	t.Cleanup(func() { slog.SetDefault(prev) })
+	buf := captureInfoLogs(t)
 
 	host := newInteractionHarness(t, &fakeManager{startFn: func(guild.RaidMode) (ally.Code, error) { return hostCode, nil }})
 	host.dispatch(slashPayload(memberJSON(permManage), "start"))
@@ -1384,6 +1381,63 @@ func TestStartCommandLogsCarryNoRelayCode(t *testing.T) {
 			t.Errorf("log carries a relay code (%s):\n%s", code, out)
 		}
 	}
+}
+
+// A /start or /setup that ends without a raid leaves a log line saying why, or
+// a server that gives up there cannot be told from one that never tried.
+func TestCommandsThatStartNoRaidLogWhy(t *testing.T) {
+	denied := func() []manager.ChannelAccessWarning {
+		return []manager.ChannelAccessWarning{
+			{BotID: fakeOwnerBotID, ChannelID: boundChannel},
+			{BotID: speakerA, ChannelID: boundChannel + 1},
+			{BotID: speakerA + 1, ChannelID: boundChannel + 2},
+		}
+	}
+	const refusal = `err="missing channel permissions" ownerDenied=true speakersDenied=2`
+	tests := []struct {
+		name     string
+		m        *fakeManager
+		perms    string
+		command  string
+		opts     []string
+		followUp bool
+		want     string
+	}{
+		{"start refused for permissions", &fakeManager{accessFn: denied}, permManage, "start", nil, true,
+			`level=WARN msg="failed to start voice raid" guildID=` + testGuildID.String() + " " + refusal},
+		{"join refused for permissions", &fakeManager{accessFn: denied}, permManage, "start", []string{stringOption("code", "CODE2345")}, true,
+			`level=WARN msg="failed to join relay session" guildID=` + testGuildID.String() + " " + refusal},
+		{"start opens the wizard at the role", newWizardServer().manager(), permAdminManage, "start", nil, false,
+			`level=INFO msg="setup wizard opened" guildID=` + testGuildID.String() + " command=start missing=caller_role"},
+		{"setup opens the wizard at the owner channel", newWizardServer().withRole().manager(), permAdminManage, "setup", nil, false,
+			`level=INFO msg="setup wizard opened" guildID=` + testGuildID.String() + " command=setup missing=owner_channel"},
+		{"start opens the wizard with no speaker", newWizardServer().withRole().withOwnerChannel().manager(), permAdminManage, "start", nil, false,
+			`level=INFO msg="setup wizard opened" guildID=` + testGuildID.String() + " command=start missing=speaker"},
+		{"start opens the wizard at a speaker with no channel", newWizardServer().withRole().withOwnerChannel().withSpeaker(wizardSpeaker1, 0).manager(), permAdminManage, "start", nil, false,
+			`level=INFO msg="setup wizard opened" guildID=` + testGuildID.String() + " command=start missing=speaker_channel"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			logs := captureInfoLogs(t)
+			h := newInteractionHarness(t, tt.m)
+			h.dispatch(slashPayload(memberJSON(tt.perms), tt.command, tt.opts...))
+			if tt.followUp {
+				h.followUp()
+			}
+			if out := logs.String(); strings.Count(out, tt.want) != 1 {
+				t.Errorf("want one log line with\n%s\ngot:\n%s", tt.want, out)
+			}
+		})
+	}
+}
+
+func captureInfoLogs(t *testing.T) *syncBuffer {
+	t.Helper()
+	buf := &syncBuffer{}
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(buf, &slog.HandlerOptions{Level: slog.LevelInfo})))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+	return buf
 }
 
 // syncBuffer lets a test read what a handler goroutine is still logging.

@@ -1,6 +1,7 @@
 package pool
 
 import (
+	"context"
 	"errors"
 	"sync/atomic"
 	"testing"
@@ -136,14 +137,14 @@ func startRatchetlessSpeaker(t *testing.T, frames chan []byte, company channelCo
 		sessionOf(ratchetlessSession{}),
 		dave.NewStats(),
 		dave.WithEncryptStall(stallFrames, func(godave.UserID, godave.Callbacks, dave.Trace) { stalls.Add(1) }),
-	))
+	), withConnectedGateway())
 	conn := vm.CreateConn(snowflake.ID(502))
 	if company == withListener {
 		conn.DAVE().AddUser(godave.UserID("503"))
 	}
 	conn.SetOpusFrameProvider(opus.NewVoiceProvider(frames, telemetry.OpusRecorder{}))
 	t.Cleanup(func() {
-		defaultSenders.Close(conn)
+		conn.Close(context.Background())
 		time.Sleep(frameTime)
 	})
 	return &stalls

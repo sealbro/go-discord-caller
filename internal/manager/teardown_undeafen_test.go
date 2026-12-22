@@ -166,3 +166,64 @@ func testSpeakerSetupDoesNotWaitForDeafen(t *testing.T) {
 		t.Errorf("speaker undeafened %d times at teardown, want 1", got)
 	}
 }
+
+// overlapRest holds every member update until release is closed and records
+// the most that were in flight at once, per guild.
+type overlapRest struct {
+	rest.Rest
+	release chan struct{}
+
+	mu       sync.Mutex
+	inFlight map[snowflake.ID]int
+	most     map[snowflake.ID]int
+}
+
+func (r *overlapRest) UpdateMember(guildID, _ snowflake.ID, _ discord.MemberUpdate, _ ...rest.RequestOpt) (*discord.Member, error) {
+	r.mu.Lock()
+	r.inFlight[guildID]++
+	r.most[guildID] = max(r.most[guildID], r.inFlight[guildID])
+	r.mu.Unlock()
+	<-r.release
+	r.mu.Lock()
+	r.inFlight[guildID]--
+	r.mu.Unlock()
+	return &discord.Member{}, nil
+}
+
+// Every member update of a guild shares one disgo REST bucket, and disgo
+// v0.21.0's rate limiter reads that bucket unsynchronised while another request
+// on it is in flight (a debug log in Wait, before the bucket lock; seen by the
+// race detector in integration). The bucket runs them one at a time anyway, so
+// a guild's deaf changes go out one at a time and never overlap there. Other
+// guilds have their own bucket and must not wait.
+func TestMemberUpdatesOfAGuildDoNotOverlap(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const otherGuildID = snowflake.ID(791)
+		r := &overlapRest{release: make(chan struct{}), inFlight: map[snowflake.ID]int{}, most: map[snowflake.ID]int{}}
+		m := oneSpeakerService(t, snowflake.ID(792), snowflake.ID(793), &fakeVoiceManager{}, r)
+
+		var wg sync.WaitGroup
+		for _, c := range []struct{ guildID, speakerID snowflake.ID }{
+			{testGuildID, 794}, {testGuildID, 795}, {testGuildID, 796}, {otherGuildID, 797},
+		} {
+			wg.Go(func() {
+				if err := m.ensureSpeakerDeaf(context.Background(), c.guildID, c.speakerID, true); err != nil {
+					t.Errorf("ensureSpeakerDeaf: %v", err)
+				}
+			})
+		}
+		synctest.Wait()
+		r.mu.Lock()
+		otherInFlight := r.inFlight[otherGuildID]
+		r.mu.Unlock()
+		close(r.release)
+		wg.Wait()
+
+		if got := r.most[testGuildID]; got != 1 {
+			t.Errorf("%d member updates of one guild were in flight at once, want 1: they race inside disgo's shared REST bucket", got)
+		}
+		if otherInFlight != 1 {
+			t.Errorf("another guild's member update was not in flight while the first guild's were held: guilds must not wait for each other")
+		}
+	})
+}

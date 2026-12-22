@@ -177,7 +177,7 @@ func (h *CommandHandlers) buildWizardMessage(guildID snowflake.ID, loc *i18n.Loc
 				footer,
 			}
 		}
-		var buttons []discord.InteractiveComponent
+		var buttons []discord.ActionRowSubComponent
 		text := loc.T("wizard.invite")
 		if botID, ok := h.manager.NextSpeakerID(guildID); ok {
 			buttons = append(buttons,

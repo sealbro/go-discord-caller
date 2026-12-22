@@ -330,7 +330,7 @@ func (h *CommandHandlers) handleStatusButton(guildID snowflake.ID, loc *i18n.Loc
 // statusComponents offers a refresh to everyone, and to managers while a raid
 // runs the priority-mode switch and a stop button.
 func (h *CommandHandlers) statusComponents(guildID snowflake.ID, loc *i18n.Localizer, member *discord.ResolvedMember) []discord.LayoutComponent {
-	buttons := []discord.InteractiveComponent{statusButton(loc)}
+	buttons := []discord.ActionRowSubComponent{statusButton(loc)}
 	if h.offersPrioritySwitch(guildID, member) {
 		priority := discord.NewSecondaryButton(loc.T("btn.priority_turn_on"), "/status/priority/on")
 		if h.manager.PriorityMode(guildID) {

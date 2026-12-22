@@ -14,7 +14,7 @@ import (
 // disgo's Open and Close both block on nothing but the caller's context, and
 // the raid context they are given has no deadline.
 //
-// UPSTREAM(disgo v0.20.0): Open and Close bound nothing themselves.
+// UPSTREAM(disgo v0.21.0): Open and Close bound nothing themselves.
 //
 // A handshake that hangs is asked once more. Successful joins took at most 2.5 s
 // in production, and the hangs of 2026-11-19 were Discord accepting the bot
@@ -107,9 +107,7 @@ func (v GuildVoice) release(ctx context.Context, guildID snowflake.ID, timeout t
 	v.Leave(leaveCtx, guildID)
 }
 
-// Leave closes the bot's current voice connection in the guild, if any. The
-// conn's audio sender, which disgo's connImpl.Close leaves running, is stopped
-// when the conn is removed; see newConn.
+// Leave closes the bot's current voice connection in the guild, if any.
 func (v GuildVoice) Leave(ctx context.Context, guildID snowflake.ID) {
 	if conn := v.vm.GetConn(guildID); conn != nil {
 		conn.Close(ctx)

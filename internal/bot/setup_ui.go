@@ -48,7 +48,7 @@ func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.
 	if status.CallerRoleID == nil {
 		bindRoles = discord.NewDangerButton(loc.T("btn.bind_roles"), "/roles/menu")
 	}
-	buttons := []discord.InteractiveComponent{
+	buttons := []discord.ActionRowSubComponent{
 		bindRoles,
 		discord.NewPrimaryButton(loc.T("btn.bind_speakers"), "/speakers/page/0"),
 	}
@@ -142,7 +142,7 @@ func (h *CommandHandlers) buildSpeakersPageMessage(guildID snowflake.ID, loc *i1
 	var components []discord.LayoutComponent
 
 	// Row 1 — toggle buttons
-	var buttons []discord.InteractiveComponent
+	var buttons []discord.ActionRowSubComponent
 	enableLabel := loc.T("btn.enable")
 	disableLabel := loc.T("btn.disable")
 	for _, sp := range pageSpeakers {
@@ -188,7 +188,7 @@ func (h *CommandHandlers) buildSpeakersPageMessage(guildID snowflake.ID, loc *i1
 		}
 	}
 
-	navButtons := []discord.InteractiveComponent{
+	navButtons := []discord.ActionRowSubComponent{
 		discord.NewSecondaryButton(loc.T("btn.main_menu"), "/speakers/menu"),
 	}
 	for p := windowStart; p < windowEnd; p++ {

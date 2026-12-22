@@ -218,9 +218,6 @@ func TestAckLatencyGoesStaleWhenAcksStop(t *testing.T) {
 func TestOldConnTeardownKeepsNewConnLatency(t *testing.T) {
 	t.Parallel()
 
-	// The test must end before a heartbeat follows an ACK: disgo v0.20.0
-	// writes the heartbeat times from its listen goroutine unsynchronised, and
-	// the race detector flags the next heartbeat's read.
 	const (
 		guildID   = snowflake.ID(911)
 		botID     = snowflake.ID(912)

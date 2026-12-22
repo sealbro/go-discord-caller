@@ -74,16 +74,36 @@ func (m *Service) ensureSpeakerDeaf(ctx context.Context, guildID, speakerID snow
 		span.SetAttributes(attribute.Bool("deaf.cached", true))
 		return nil
 	}
-	// Every PATCH of a guild member shares one disgo REST bucket per guild, and
-	// the bucket mutex is held across the request — so N speakers' calls run one
-	// after another, a round trip each. That serialization is what this
-	// attribute exists to expose.
+	// Every PATCH of a guild member shares one disgo REST bucket per guild, so N
+	// speakers' calls run one after another, a round trip each. That
+	// serialization is what this attribute exists to expose.
 	span.SetAttributes(attribute.Bool("deaf.cached", false))
+	release, err := m.memberUpdateTurn(ctx, guildID)
+	if err != nil {
+		return fmt.Errorf("set server deaf=%t for speaker %s: %w", want, speakerID, err)
+	}
+	defer release()
 	if _, err := m.ownerClient.Rest.UpdateMember(guildID, speakerID,
 		discord.MemberUpdate{Deaf: &want}, rest.WithCtx(ctx)); err != nil {
 		return fmt.Errorf("set server deaf=%t for speaker %s: %w", want, speakerID, err)
 	}
 	return nil
+}
+
+// memberUpdateTurn waits until no other member update of guildID is in flight.
+// disgo's bucket runs them one at a time anyway, but its rate limiter reads the
+// bucket unsynchronised while another request on it is in flight.
+//
+// UPSTREAM(disgo v0.21.0): rateLimiterImpl.Wait logs the bucket's fields before locking it.
+func (m *Service) memberUpdateTurn(ctx context.Context, guildID snowflake.ID) (release func(), err error) {
+	v, _ := m.memberUpdateTurns.LoadOrStore(guildID, make(chan struct{}, 1))
+	turn := v.(chan struct{})
+	select {
+	case turn <- struct{}{}:
+		return func() { <-turn }, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
 }
 
 // reconcileSpeakerDeaf brings a freshly joined speaker's server-deaf flag in

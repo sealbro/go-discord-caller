@@ -56,7 +56,7 @@ RUN mkdir -p /licenses/debian && \
 
 FROM builder AS sec
 
-ARG GOSEC_VERSION=v2.30.0
+ARG GOSEC_VERSION=v2.31.0
 
 RUN go install github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION}
 

@@ -49,7 +49,7 @@ func (m *Service) OnEncryptStall(selfUserID godave.UserID, conn godave.Callbacks
 // disgo passes the voice.Conn as the DAVE session's callbacks; a report whose
 // callbacks are anything else resolves to nothing, so no rejoin happens.
 //
-// UPSTREAM(disgo v0.20.0): the DAVE session factory receives the conn itself
+// UPSTREAM(disgo v0.21.0): the DAVE session factory receives the conn itself
 // as its callbacks (voice/conn.go:81).
 func encryptStallTarget(selfUserID godave.UserID, conn godave.Callbacks) (guildID, botUserID snowflake.ID, ok bool) {
 	vc, isConn := conn.(voice.Conn)
@@ -322,7 +322,7 @@ func (m *Service) buildApplier(guildID, botID snowflake.ID, chOut <-chan []byte,
 // Polls the speaker's conn for up to 500ms; returns immediately once the
 // move is observed or if the conn is already gone.
 //
-// UPSTREAM(disgo v0.20.0): two bots' gateway listeners consume independent queues.
+// UPSTREAM(disgo v0.21.0): two bots' gateway listeners consume independent queues.
 func (m *Service) waitSpeakerConnDrained(guildID, botUserID, boundChID snowflake.ID) {
 	if botUserID == m.ownerBotID {
 		return // the owner's own listener fired this reconnect, so it has nothing left to drain

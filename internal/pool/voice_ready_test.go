@@ -6,7 +6,6 @@ import (
 	"net/http/httptest"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
@@ -125,9 +124,9 @@ func isWatched(gw voice.Gateway) bool {
 	return ok
 }
 
-// A conn disgo closes on its own — the voice server disconnecting the bot —
-// is already gone from the manager when our teardown runs, so Leave finds
-// nothing to forget and the watch would outlive the conn it holds.
+// A conn disgo closes on its own — Discord disconnecting the bot — is already
+// gone from the manager when our teardown runs, so Leave finds nothing to
+// forget and the watch would outlive the conn it holds.
 func TestReadyWatchForgottenWhenDisgoClosesTheConn(t *testing.T) {
 	t.Parallel()
 
@@ -137,10 +136,8 @@ func TestReadyWatchForgottenWhenDisgoClosesTheConn(t *testing.T) {
 		channelID = snowflake.ID(843)
 	)
 
-	closeNow := make(chan struct{})
-	srv, _ := closingVoiceServer(t, voice.GatewayCloseEventCodeDisconnected.Code, closeNow)
-	vm := newVoiceManager(userID, sessionOf(&epochSession{preparing: make(chan struct{})}), withDialer(trustingDialer(srv)))
-	conn := openVoiceConn(t, vm, srv, guildID, userID, channelID)
+	vm := newVoiceManager(userID, sessionOf(&epochSession{preparing: make(chan struct{})}), withConnectedGateway())
+	conn := vm.CreateConn(guildID)
 	gw := conn.Gateway()
 
 	OnVoiceReady(conn, func() {})
@@ -148,9 +145,9 @@ func TestReadyWatchForgottenWhenDisgoClosesTheConn(t *testing.T) {
 		t.Fatal("OnVoiceReady registered no watch")
 	}
 
-	close(closeNow)
-	if !eventually(5*time.Second, func() bool { return vm.GetConn(guildID) == nil }) {
-		t.Fatal("disgo never closed the conn after the voice server disconnected it")
+	disconnectByDiscord(vm, guildID, userID, channelID)
+	if vm.GetConn(guildID) != nil {
+		t.Fatal("precondition failed: disgo kept the conn after Discord disconnected the bot")
 	}
 
 	NewGuildVoice(vm, channelID).Leave(context.Background(), guildID)

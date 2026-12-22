@@ -108,7 +108,7 @@ func newTestListener(ctx context.Context, token string) (*Listener, error) {
 		),
 		bot.WithVoiceManagerConfigOpts(
 			voice.WithDaveSessionCreateFunc(golibdave.NewSession),
-			pool.SafeAudioSenderOpt(),
+			pool.AudioSenderOpt(),
 			pool.VoiceConnOpt(),
 			voice.WithLogger(slog.New(slog.DiscardHandler)),
 		),

@@ -1,9 +1,3 @@
-//go:build !race
-
-// disgo v0.20.0 reads Gateway.heartbeatCancel in CloseWithCode while the
-// heartbeat goroutine writes it, so every reconnect trips the race detector
-// regardless of our code. Drop this constraint once that is fixed upstream.
-
 package pool
 
 import (

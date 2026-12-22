@@ -43,12 +43,6 @@ func BuildCommands(bundle *i18n.Bundle) []discord.ApplicationCommandCreate {
 						{Name: def.T("cmd.start.opt.mode.choice.one_many"), NameLocalizations: bundle.NameLocalizations("cmd.start.opt.mode.choice.one_many"), Value: callerModeOneMany},
 					},
 				},
-				discord.ApplicationCommandOptionBool{
-					Name:                     "priority",
-					Description:              def.T("cmd.start.opt.priority.description"),
-					DescriptionLocalizations: bundle.DescriptionLocalizations("cmd.start.opt.priority.description"),
-					Required:                 false,
-				},
 				discord.ApplicationCommandOptionString{
 					Name:                     "code",
 					Description:              def.T("cmd.start.opt.code.description"),

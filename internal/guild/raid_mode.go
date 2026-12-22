@@ -164,10 +164,10 @@ func (m RaidMode) PrettyKey() string {
 // guild package can render readable strings without a localizer (logs, tests).
 // Keep in sync with en.yaml.
 var englishPretty = map[string]string{
-	"raid_mode.one_caller_host":       "One Caller (host)",
-	"raid_mode.many_callers_host":     "Many Callers (host)",
+	"raid_mode.one_caller_host":       "One shot caller (host)",
+	"raid_mode.many_callers_host":     "Squad callers (host)",
 	"raid_mode.listener_guest":        "Listener (guest)",
-	"raid_mode.caller_guest":          "Caller (guest)",
-	"raid_mode.one_many_callers_host": "One↔Many Callers (host)",
-	"raid_mode.one_many_caller_guest": "One↔Many Caller (guest)",
+	"raid_mode.caller_guest":          "Squad callers (guest)",
+	"raid_mode.one_many_callers_host": "Lead and squads (host)",
+	"raid_mode.one_many_caller_guest": "Lead and squads (guest)",
 }

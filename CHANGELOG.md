@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Log says why `/start` did not start a raid**: a start or a join refused for missing channel permissions is now logged like every other refusal, with whether the owner bot and how many speakers lack them. Opening the setup wizard is logged with the command used and what the server still has to set up.
 
 ### Changed
+- **Raid modes have clearer names**: One Caller is now **One shot caller**, Many Callers is **Squad callers** and One↔Many is **Lead and squads**, in every language. The modes work as before. The new names in the `/start` list may take up to an hour to appear.
+- **`/start` no longer has a `priority` option**: priority mode is set as the server default in `/setup` and switched for a running raid from `/status`. The option may take up to an hour to disappear, and until then it still works.
 - **Voice connections closed with code 4014 or 4022 are kept until Discord says what happened**: Discord also sends these codes when a bot is moved to another channel, so the voice library (disgo 0.21.0) now waits for the move or the removal that follows instead of leaving voice at once. For these codes, `gdc_voice_gateway_close_total` with `reconnect="false"` no longer means the bot left voice.
 
 ### Fixed

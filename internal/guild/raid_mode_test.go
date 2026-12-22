@@ -102,12 +102,12 @@ func TestRaidMode_Pretty(t *testing.T) {
 		mode RaidMode
 		want string
 	}{
-		{RaidModeOneCaller, "One Caller (host)"},
-		{RaidModeGuildCaller, "Many Callers (host)"},
+		{RaidModeOneCaller, "One shot caller (host)"},
+		{RaidModeGuildCaller, "Squad callers (host)"},
 		{RaidModeAllyListener, "Listener (guest)"},
-		{RaidModeAllyCaller, "Caller (guest)"},
-		{RaidModeOneManyGuildCaller, "One↔Many Callers (host)"},
-		{RaidModeOneManyAllyCaller, "One↔Many Caller (guest)"},
+		{RaidModeAllyCaller, "Squad callers (guest)"},
+		{RaidModeOneManyGuildCaller, "Lead and squads (host)"},
+		{RaidModeOneManyAllyCaller, "Lead and squads (guest)"},
 		{RaidMode("unknown"), "unknown"},
 	}
 	for _, tc := range cases {

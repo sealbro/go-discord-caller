@@ -54,6 +54,7 @@ type Service struct {
 	rejoinStalled      func(guildID, botUserID snowflake.ID)
 	starting           startGuard    // one raid start per guild at a time
 	raidDeaf           sync.Map      // guild ID → *deafController of the running raid
+	memberUpdateTurns  sync.Map      // guild ID → chan struct{}; see memberUpdateTurn
 	sessionIdleTimeout time.Duration // 0 disables; set via SetSessionIdleTimeout
 	mixerMaxBitrate    int           // set via SetMixerMaxBitrate; 0 means opus.DefaultMaxBitrate
 	reportedCallers    reportedCallers

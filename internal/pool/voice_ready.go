@@ -8,6 +8,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/disgoorg/disgo/gateway"
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
 )
@@ -139,19 +140,19 @@ var defaultReadyWatchers = newVoiceReadyWatchers()
 
 var errConnRemoved = errors.New("voice conn already removed")
 
-// newConn builds disgo's conn with the Ready dispatcher and an owned audio
-// receiver (see newOwnedAudioReceiver) installed, and releases everything
-// attached to the conn — ready watch, audio sender, audio receiver and latency
-// source — when disgo removes it. disgo removes a conn it closes itself, such
-// as on a voice-server disconnect, and a later Leave then finds nothing to
-// release. A reopen keeps the conn and all of it.
+// newConn builds disgo's conn with the Ready dispatcher installed, and releases
+// what is attached to the conn — ready watch and latency source — when disgo
+// removes it. disgo removes a conn it closes itself, such as when the bot is
+// disconnected from the channel, and a later Leave then finds nothing to
+// release. A reopen keeps the conn and all of it. disgo stops the conn's audio
+// sender and receiver itself.
 //
 // A removed conn can no longer change the bot's voice state. A voice state
 // belongs to the bot, not the conn, and a conn closed while disgo was reopening
 // it closes itself again up to 30 s later, which would take the bot out of the
 // channel its replacement has joined.
 //
-// UPSTREAM(disgo v0.20.0): connImpl.Close does not stop handleGatewayClose's reopen.
+// UPSTREAM(disgo v0.21.0): connImpl.Close does not stop handleGatewayClose's reopen.
 func newConn(guildID, userID snowflake.ID, stateUpdate voice.StateUpdateFunc, removeConn func(), opts ...voice.ConnConfigOpt) voice.Conn {
 	var conn voice.Conn
 	var stopLatency func()
@@ -168,28 +169,53 @@ func newConn(guildID, userID snowflake.ID, stateUpdate voice.StateUpdateFunc, re
 		removeConn()
 		stopLatency()
 		defaultReadyWatchers.forget(conn)
-		defaultSenders.Close(conn)
-		defaultReceivers.close(conn)
 	}, append(slices.Clip(opts),
 		voice.WithConnEventHandlerFunc(func(gw voice.Gateway, op voice.Opcode, seq int, data voice.GatewayMessageData) {
 			defaultReadyWatchers.handle(gw, op, seq, data)
 			defaultJoinTraces.voiceOp(userID, guildID, op)
 			latency.observe(op, data)
 		}),
-		voice.WithConnAudioReceiverCreateFunc(newOwnedAudioReceiver),
 		voice.WithConnGatewayConfigOpts(voice.WithGatewayCloseObserver(func(err error) {
 			defaultReadyWatchers.closed(conn.Gateway(), observeGatewayClose(guildID, userID, err))
 		})),
 	)...)
 	stopLatency = watchVoiceLatency(guildID, userID, latency)
-	return conn
+	return &leaveEchoFilter{Conn: conn}
+}
+
+// leaveEchoFilter keeps a conn from taking the echo of an earlier leave for its
+// own. Discord answers a leave with a voice-state update without a channel, and
+// a join sent right after the leave, as a rejoin or a retried join does, creates
+// the next conn before that echo arrives. disgo closes and removes a conn on
+// such an update, so the new conn would never connect. Discord reports the bot
+// in its channel before it can report it gone, so an update without a channel
+// that comes before the conn has been in one since Open is the echo.
+//
+// UPSTREAM(disgo v0.21.0): connImpl.HandleVoiceStateUpdate removes the conn on an update without a channel.
+type leaveEchoFilter struct {
+	voice.Conn
+	inChannel atomic.Bool
+}
+
+func (c *leaveEchoFilter) Open(ctx context.Context, channelID snowflake.ID, selfMute, selfDeaf bool) error {
+	c.inChannel.Store(false)
+	return c.Conn.Open(ctx, channelID, selfMute, selfDeaf)
+}
+
+func (c *leaveEchoFilter) HandleVoiceStateUpdate(update gateway.EventVoiceStateUpdate) {
+	if update.ChannelID == nil && !c.inChannel.Load() {
+		return
+	}
+	if update.ChannelID != nil {
+		c.inChannel.Store(true)
+	}
+	c.Conn.HandleVoiceStateUpdate(update)
 }
 
 // VoiceConnOpt installs newConn as a bot's voice conn factory: it dispatches
 // voice Ready to OnVoiceReady watchers and, when disgo removes a conn, forgets
-// its watch and stops its audio sender and receiver. Every client must pass it,
-// or its receivers outlive their conn, OnVoiceReady never fires for its conns,
-// and SafeAudioSenderOpt's senders are never stopped.
+// its watch. Every client must pass it, or OnVoiceReady never fires for its
+// conns.
 func VoiceConnOpt() voice.ManagerConfigOpt {
 	return voice.WithConnCreateFunc(newConn)
 }

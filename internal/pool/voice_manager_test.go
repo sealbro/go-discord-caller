@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/disgoorg/disgo/gateway"
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/godave"
 	"github.com/disgoorg/snowflake/v2"
@@ -22,22 +23,47 @@ func sessionOf(session godave.Session) godave.SessionCreateFunc {
 	return func(*slog.Logger, godave.UserID, godave.Callbacks) godave.Session { return session }
 }
 
-// newBareVoiceManager builds disgo's voice manager without this package's conn
-// wiring, as an upstream tripwire needs it.
-func newBareVoiceManager(botID snowflake.ID, session godave.SessionCreateFunc, opts ...voice.ManagerConfigOpt) voice.Manager {
+// newVoiceManager builds a voice manager wired as production wires every client.
+func newVoiceManager(botID snowflake.ID, session godave.SessionCreateFunc, opts ...voice.ManagerConfigOpt) voice.Manager {
 	return voice.NewManager(
 		func(context.Context, snowflake.ID, *snowflake.ID, bool, bool) error { return nil },
 		botID,
 		append([]voice.ManagerConfigOpt{
 			voice.WithDaveSessionCreateFunc(session),
 			voice.WithLogger(slog.New(slog.DiscardHandler)),
+			AudioSenderOpt(),
+			VoiceConnOpt(),
 		}, opts...)...,
 	)
 }
 
-// newVoiceManager builds a voice manager wired as production wires every client.
-func newVoiceManager(botID snowflake.ID, session godave.SessionCreateFunc, opts ...voice.ManagerConfigOpt) voice.Manager {
-	return newBareVoiceManager(botID, session, append([]voice.ManagerConfigOpt{SafeAudioSenderOpt(), VoiceConnOpt()}, opts...)...)
+// connectedGateway is a voice gateway that is connected on a DAVE protocol,
+// so disgo's audio loops let the DAVE session decide whether they run. It stays
+// connected after Close: a loop disgo leaves running then keeps reaching the
+// session, which is where these tests count and end it.
+type connectedGateway struct{ voice.Gateway }
+
+func (connectedGateway) Status() voice.Status     { return voice.StatusReady }
+func (connectedGateway) DaveProtocolVersion() int { return 1 }
+func (connectedGateway) Close()                   {}
+
+func withConnectedGateway() voice.ManagerConfigOpt {
+	return voice.WithConnConfigOpts(voice.WithConnGatewayCreateFunc(
+		func(godave.Session, voice.EventHandlerFunc, voice.CloseHandlerFunc, ...voice.GatewayConfigOpt) voice.Gateway {
+			return &connectedGateway{}
+		}))
+}
+
+// disconnectByDiscord delivers what Discord sends when a member disconnects the
+// bot: its voice state in the channel, as reported when it joined, then one
+// without a channel.
+func disconnectByDiscord(vm voice.Manager, guildID, botID, channelID snowflake.ID) {
+	joined := gateway.EventVoiceStateUpdate{}
+	joined.GuildID, joined.UserID, joined.ChannelID, joined.SessionID = guildID, botID, &channelID, "session"
+	vm.HandleVoiceStateUpdate(joined)
+	left := gateway.EventVoiceStateUpdate{}
+	left.GuildID, left.UserID, left.SessionID = guildID, botID, "session"
+	vm.HandleVoiceStateUpdate(left)
 }
 
 func trustingDialer(srv *httptest.Server) *websocket.Dialer {

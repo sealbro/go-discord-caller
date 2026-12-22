@@ -36,7 +36,7 @@ func regionSeries(t *testing.T, reader *sdkmetric.ManualReader) int {
 
 // The region is live state, and the GuildVoiceLeave event that retires it is
 // exactly the one this package already assumes can go missing — a degraded
-// conn, a gateway that dies mid-teardown (see AudioSenderRegistry). When it
+// conn, a gateway that dies mid-teardown. When it
 // does, the bot is reported as connected to that region for the rest of the
 // process's life, so teardown must retire the series itself.
 func TestLeaveForgetsTheVoiceRegion(t *testing.T) {

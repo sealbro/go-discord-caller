@@ -41,11 +41,8 @@ type Harness struct {
 	shutdownTimeout time.Duration            // zero means defaultShutdownTimeout
 }
 
-// defaultShutdownTimeout bounds Shutdown. disgo's REST Close holds the bucket
-// map lock while it waits for every bucket, and a request in flight needs that
-// lock to release its bucket, so without a deadline Close never returns.
-//
-// UPSTREAM(disgo v0.20.0): fixed on disgo main, not yet released.
+// defaultShutdownTimeout bounds Shutdown. disgo's REST Close waits for every
+// request in flight, so a request that hangs holds it up.
 const defaultShutdownTimeout = 15 * time.Second
 
 func NewHarness(ctx context.Context, cfg *Config) (*Harness, error) {

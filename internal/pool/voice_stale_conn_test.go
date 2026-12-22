@@ -4,6 +4,7 @@ import (
 	"context"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -22,13 +23,19 @@ const voiceCloseSessionInvalid = 4006
 // staleConnDiscord stands in for Discord's main gateway. It assigns a voice
 // server when the bot enters a channel, and stays silent when the bot asks for
 // the channel it is already in, which leaves disgo's own reopen unanswered.
+//
+// With echoLeaves, a leave is answered as Discord answers it, with a voice-state
+// update without a channel, which reaches the bot after the leave was sent: a
+// join sent right after the leave sees the echo first.
 type staleConnDiscord struct {
-	botID snowflake.ID
-	vm    voice.Manager
+	botID      snowflake.ID
+	vm         voice.Manager
+	echoLeaves bool
 
-	mu      sync.Mutex
-	channel snowflake.ID
-	leaves  []time.Time
+	mu          sync.Mutex
+	channel     snowflake.ID
+	leaves      []time.Time
+	pendingEcho bool
 }
 
 func (d *staleConnDiscord) updateVoiceState(_ context.Context, guildID snowflake.ID, channelID *snowflake.ID, _, _ bool) error {
@@ -37,13 +44,21 @@ func (d *staleConnDiscord) updateVoiceState(_ context.Context, guildID snowflake
 	if channelID == nil {
 		d.channel = 0
 		d.leaves = append(d.leaves, time.Now())
+		d.pendingEcho = d.echoLeaves
 		return nil
 	}
 	if d.channel == *channelID {
 		return nil
 	}
 	d.channel = *channelID
+	echo := d.pendingEcho
+	d.pendingEcho = false
 	go func() {
+		if echo {
+			left := gateway.EventVoiceStateUpdate{}
+			left.GuildID, left.UserID, left.SessionID = guildID, d.botID, "session"
+			d.vm.HandleVoiceStateUpdate(left)
+		}
 		update := gateway.EventVoiceStateUpdate{}
 		update.GuildID, update.UserID, update.ChannelID, update.SessionID = guildID, d.botID, channelID, "session"
 		d.vm.HandleVoiceStateUpdate(update)
@@ -64,13 +79,17 @@ type instantGateway struct {
 	voice.Gateway
 	onMessage voice.EventHandlerFunc
 	onClose   voice.CloseHandlerFunc
+	status    atomic.Int64
 }
 
 func newInstantGateway(_ godave.Session, onMessage voice.EventHandlerFunc, onClose voice.CloseHandlerFunc, _ ...voice.GatewayConfigOpt) voice.Gateway {
 	return &instantGateway{onMessage: onMessage, onClose: onClose}
 }
 
+func (g *instantGateway) Status() voice.Status { return voice.Status(g.status.Load()) }
+
 func (g *instantGateway) Open(context.Context, voice.State) error {
+	g.status.Store(int64(voice.StatusReady))
 	g.onMessage(g, voice.OpcodeSessionDescription, 0, voice.GatewayMessageDataSessionDescription{
 		Mode:      voice.EncryptionModeAEADXChaCha20Poly1305RTPSize,
 		SecretKey: make([]byte, 32),
@@ -78,7 +97,7 @@ func (g *instantGateway) Open(context.Context, voice.State) error {
 	return nil
 }
 
-func (g *instantGateway) Close() {}
+func (g *instantGateway) Close() { g.status.Store(int64(voice.StatusDisconnected)) }
 
 func (g *instantGateway) refuseReopen() {
 	g.onClose(g, &websocket.CloseError{Code: voiceCloseSessionInvalid})
@@ -105,7 +124,7 @@ func TestReplacedConnDoesNotTakeTheBotOutOfVoice(t *testing.T) {
 				const botID, guildID, channelID snowflake.ID = 871, 872, 873
 				discord := &staleConnDiscord{botID: botID}
 				discord.vm = voice.NewManager(discord.updateVoiceState, botID,
-					SafeAudioSenderOpt(), VoiceConnOpt(),
+					AudioSenderOpt(), VoiceConnOpt(),
 					voice.WithLogger(slog.New(slog.DiscardHandler)),
 					voice.WithConnConfigOpts(voice.WithConnGatewayCreateFunc(newInstantGateway)),
 				)
@@ -140,4 +159,37 @@ func TestReplacedConnDoesNotTakeTheBotOutOfVoice(t *testing.T) {
 			})
 		})
 	}
+}
+
+// Discord answers a leave with a voice-state update without a channel, and a
+// rejoin sent right after the leave — a reconnect, the retry of a hung join —
+// creates the new conn before that echo arrives. The echo belongs to the conn
+// that left: since disgo v0.21.0 a conn removes itself on such an update, so
+// one that took the echo for its own would never connect.
+func TestRejoinRightAfterLeaveConnects(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const botID, guildID, channelID snowflake.ID = 881, 882, 883
+		discord := &staleConnDiscord{botID: botID, echoLeaves: true}
+		discord.vm = voice.NewManager(discord.updateVoiceState, botID,
+			AudioSenderOpt(), VoiceConnOpt(),
+			voice.WithLogger(slog.New(slog.DiscardHandler)),
+			voice.WithConnConfigOpts(voice.WithConnGatewayCreateFunc(newInstantGateway)),
+		)
+		gv := NewGuildVoice(discord.vm, channelID).ForBot(botID)
+		if _, err := gv.Join(t.Context(), guildID); err != nil {
+			t.Fatalf("join: %v", err)
+		}
+
+		gv.Leave(t.Context(), guildID)
+		start := time.Now()
+		if _, err := gv.open(t.Context(), guildID, voiceJoinFirstTimeout); err != nil {
+			t.Fatalf("a join sent right after a leave failed after %v (%v): the echo of the leave closed the new conn",
+				time.Since(start), err)
+		}
+		if discord.vm.GetConn(guildID) == nil {
+			t.Fatal("the new conn is gone after the join: the echo of the leave removed it")
+		}
+		gv.Leave(t.Context(), guildID)
+		synctest.Wait()
+	})
 }

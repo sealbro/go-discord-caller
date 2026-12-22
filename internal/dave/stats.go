@@ -45,7 +45,7 @@ const (
 // decrypted — and the backend reports no error, making them invisible in the
 // logs.
 //
-// UPSTREAM(disgo v0.20.0): ReadPacket resolves an SSRC it has no SPEAKING op
+// UPSTREAM(disgo v0.21.0): ReadPacket resolves an SSRC it has no SPEAKING op
 // for to user "0" rather than skipping the packet.
 const UnknownUserID = "0"
 

@@ -18,14 +18,10 @@ import (
 // "unexpected EOF" is by far the most common one in production. When the
 // gateway has to re-identify, Discord replies with a fresh Ready and
 // connImpl.handleMessage opens a NEW UDP socket — without closing the old one.
-// Two things break:
-//
-//   - The AudioReceiver goroutine stays blocked in ReadPacket on the ORPHANED
-//     socket. It captured `conn := u.conn` before the swap, and that socket is
-//     still open, so the read never returns an error — it simply never yields
-//     another packet. Capture is dead for good.
-//   - The AudioSender may already have killed itself: its handleErr treats a
-//     single net.ErrClosed write as fatal and cancels the send loop forever.
+// The AudioReceiver goroutine stays blocked in ReadPacket on the ORPHANED
+// socket: it captured `conn := u.conn` before the swap, and that socket is still
+// open, so the read never returns an error — it simply never yields another
+// packet. Capture is dead for good.
 //
 // None of this emits a VOICE_STATE_UPDATE, because the bot never actually
 // leaves the channel. onVoiceLeave / onVoiceMove therefore never fire and
@@ -41,7 +37,7 @@ import (
 // Only Ready is watched, not Resumed: a successful resume keeps the existing
 // UDP socket and needs no repair.
 //
-// UPSTREAM(disgo v0.20.0): a transparent voice re-identify swaps in a new UDP conn.
+// UPSTREAM(disgo v0.21.0): a transparent voice re-identify swaps in a new UDP conn.
 func (m *Service) watchVoiceReady(guildID, botUserID snowflake.ID, conn voice.Conn) {
 	pool.OnVoiceReady(conn, func() {
 		go m.reapplyAfterVoiceReady(guildID, botUserID, conn)

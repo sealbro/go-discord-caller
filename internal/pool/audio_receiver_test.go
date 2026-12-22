@@ -77,9 +77,9 @@ const (
 	receiverBotID     = snowflake.ID(403)
 )
 
-// startNotReadyReceiver starts the audio receiver of a conn, built by newVM,
-// whose DAVE session never gets ready.
-func startNotReadyReceiver(t *testing.T, newVM func(snowflake.ID, godave.SessionCreateFunc, ...voice.ManagerConfigOpt) voice.Manager) (voice.Manager, *notReadyDaveSession) {
+// startNotReadyReceiver starts the audio receiver of a conn whose DAVE session
+// never gets ready.
+func startNotReadyReceiver(t *testing.T) (voice.Manager, *notReadyDaveSession) {
 	t.Helper()
 
 	session := &notReadyDaveSession{release: make(chan struct{})}
@@ -87,7 +87,7 @@ func startNotReadyReceiver(t *testing.T, newVM func(snowflake.ID, godave.Session
 		close(session.release)
 		time.Sleep(frameTime)
 	})
-	vm := newVM(receiverBotID, sessionOf(session))
+	vm := newVoiceManager(receiverBotID, sessionOf(session), withConnectedGateway())
 	vm.CreateConn(receiverGuildID).SetOpusFrameReceiver(discardReceiver{})
 	synctest.Wait()
 	return vm, session
@@ -108,7 +108,7 @@ func leaveReceiverChannel(t *testing.T, vm voice.Manager) {
 func TestAudioReceiverDoesNotSpinWhileDaveNotReady(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		_, session := startNotReadyReceiver(t, newVoiceManager)
+		_, session := startNotReadyReceiver(t)
 
 		const window = 200 * time.Millisecond
 		got := session.checksWithin(window)
@@ -123,35 +123,20 @@ func TestAudioReceiverDoesNotSpinWhileDaveNotReady(t *testing.T) {
 	})
 }
 
-// disgo's connImpl.Close leaves the audio receiver running. It still exits on
-// its own once ReadPacket fails on the closed socket, but a receiver whose DAVE
-// session never got ready never reaches that read, and golibdave's Close does
-// not change readiness, so it outlives its conn for the life of the process.
+// A receiver whose DAVE session never gets ready never reads the socket, so a
+// closed socket does not end it either: only its conn closing it does. Until
+// disgo v0.21.0 nothing did, and it outlived its conn for the life of the
+// process.
 func TestAudioReceiverStoppedWhenConnLeaves(t *testing.T) {
 	t.Parallel()
 	synctest.Test(t, func(t *testing.T) {
-		vm, session := startNotReadyReceiver(t, newVoiceManager)
+		vm, session := startNotReadyReceiver(t)
 		leaveReceiverChannel(t, vm)
 
 		const window = time.Second
 		if got := session.checksWithin(window); got > 0 {
 			t.Fatalf("audio receiver checked DAVE readiness %d times in %v after its conn left: "+
 				"the receiver goroutine outlived the conn", got, window)
-		}
-	})
-}
-
-// UPSTREAM-TRIPWIRE(disgo v0.20.0): when this fails, disgo stops the audio
-// receiver when it closes the conn and newOwnedAudioReceiver is obsolete.
-func TestDisgoAudioReceiverStillOutlivesItsConn(t *testing.T) {
-	t.Parallel()
-	synctest.Test(t, func(t *testing.T) {
-		vm, session := startNotReadyReceiver(t, newBareVoiceManager)
-		leaveReceiverChannel(t, vm)
-
-		if session.checksWithin(time.Second) == 0 {
-			t.Error("disgo's audio receiver stopped after its conn was closed, so newOwnedAudioReceiver " +
-				"and the receiver registry should be removed")
 		}
 	})
 }

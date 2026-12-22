@@ -328,7 +328,7 @@ func NewOwnerClient(token string, daveStats *dave.Stats, daveStalls *dave.Encryp
 		pool.IdentifyBackoffOpt(botUserID),
 		bot.WithVoiceManagerConfigOpts(
 			voice.WithDaveSessionCreateFunc(dave.Instrument(golibdave.NewSession, daveStats, daveStalls.Option())),
-			pool.SafeAudioSenderOpt(),
+			pool.AudioSenderOpt(),
 			pool.VoiceConnOpt(),
 			voice.WithLogger(telemetry.VoiceLogger(botUserID)),
 		),
@@ -358,10 +358,7 @@ func connectPool(ctx context.Context, poolSvc *pool.Service, tokens []string) er
 
 // defaultShutdownTimeout keeps shutdown under the 30 s an orchestrator usually
 // waits before killing the process, so the store is always closed. disgo's REST
-// Close never returns while a request is in flight: it holds the bucket map
-// lock the request needs to release its bucket.
-//
-// UPSTREAM(disgo v0.20.0): fixed on disgo main, not yet released.
+// Close waits for every request in flight.
 const defaultShutdownTimeout = 25 * time.Second
 
 // shutdown stops all raids, closes all speaker gateways, then the owner
@@ -374,9 +371,6 @@ func (b *Bot) shutdown() {
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	defer cancel()
 	b.manager.Shutdown(ctx)
-	// Backstop for any audio sender whose conn never went through
-	// GuildVoice.Leave — disgo's Conn.Close leaves them running.
-	pool.CloseAllAudioSenders()
 	b.client.Close(ctx)
 	b.store.Close()
 }

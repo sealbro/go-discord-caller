@@ -102,7 +102,7 @@ func (h *CommandHandlers) SetGuideURL(url string) { h.guideURL = url }
 
 // buttonRow lays out buttons as one row and adds the Guide button when one is
 // configured. It returns no row when there is nothing to show.
-func (h *CommandHandlers) buttonRow(loc *i18n.Localizer, buttons ...discord.InteractiveComponent) []discord.LayoutComponent {
+func (h *CommandHandlers) buttonRow(loc *i18n.Localizer, buttons ...discord.ActionRowSubComponent) []discord.LayoutComponent {
 	if h.guideURL != "" {
 		buttons = append(buttons, discord.NewLinkButton(loc.T("btn.guide"), h.guideURL))
 	}

@@ -156,7 +156,7 @@ func (m *Service) prefetchChannelMembers(ctx context.Context, conn voice.Conn, b
 	}
 	reqCtx, endPhase := startPhase(ctx, "voice.members.prefetch",
 		botAttr(botUserID), attribute.Int("user.count", len(userIDs)))
-	members, err := m.ownerClient.MemberChunkingManager.RequestMembers(reqCtx, guildID, userIDs...)
+	members, err := m.ownerClient.MemberChunkingManager.RequestMembers(reqCtx, guildID, false, userIDs...)
 	endPhase(err)
 	if err != nil {
 		slog.WarnContext(ctx, "prefetchChannelMembers: RequestMembers failed", slog.Any("err", err))

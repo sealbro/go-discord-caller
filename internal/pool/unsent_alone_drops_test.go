@@ -22,8 +22,9 @@ type speakerConn struct {
 	udp     voice.UDPConn
 }
 
-func (c *speakerConn) DAVE() godave.Session { return c.session }
-func (c *speakerConn) UDP() voice.UDPConn   { return c.udp }
+func (c *speakerConn) DAVE() godave.Session   { return c.session }
+func (c *speakerConn) UDP() voice.UDPConn     { return c.udp }
+func (c *speakerConn) Gateway() voice.Gateway { return connectedGateway{} }
 func (c *speakerConn) SetSpeaking(context.Context, voice.SpeakingFlags) error {
 	return nil
 }
@@ -55,9 +56,8 @@ func dropsFor(t *testing.T, ready bool) (dropped, unsent int64) {
 	defer provider.Close()
 
 	session := &speakerSession{ready: ready}
-	registry := NewAudioSenderRegistry()
 	conn := &speakerConn{session: session, udp: discardUDP{}}
-	sender := registry.CreateFunc()(slog.New(slog.NewTextHandler(io.Discard, nil)), provider, conn)
+	sender := newAudioSender(slog.New(slog.NewTextHandler(io.Discard, nil)), provider, conn)
 	sender.Open()
 	defer stopInBubble(sender)
 

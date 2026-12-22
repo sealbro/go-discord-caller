@@ -136,9 +136,8 @@ func (v *VoiceProvider) Close() {
 // error on that and every subsequent call.
 //
 // Closing the provider does NOT stop disgo's audio sender: its loop logs a
-// provider error and keeps ticking every 20 ms, so a sender that outlives
-// teardown turns into a 50 lines/second ERROR loop. Stopping the sender is
-// pool.AudioSenderRegistry's job, driven from pool.GuildVoice.Leave.
+// provider error and keeps ticking every 20 ms until its conn closes it, so the
+// conn has to be closed right after the provider.
 type EmptyVoiceProvider struct {
 	voice.OpusFrameProvider
 	done      chan struct{}

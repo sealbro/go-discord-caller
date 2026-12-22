@@ -70,6 +70,12 @@ type Store interface {
 	// PriorityModeDefault reports guildID's default; off unless set.
 	PriorityModeDefault(guildID snowflake.ID) bool
 
+	// SetDefaultMode records the /start mode choice raids in guildID use when
+	// /start does not name one; "" clears it.
+	SetDefaultMode(guildID snowflake.ID, mode string)
+	// DefaultMode returns guildID's saved mode choice, or "" if none is set.
+	DefaultMode(guildID snowflake.ID) string
+
 	// DeleteGuild removes everything stored for guildID.
 	DeleteGuild(guildID snowflake.ID)
 
@@ -85,6 +91,7 @@ type guildMaps struct {
 	locales    map[snowflake.ID]string
 	disabled   map[botKey]struct{}
 	priority   map[snowflake.ID]struct{}
+	modes      map[snowflake.ID]string
 }
 
 func (g guildMaps) deleteGuild(guildID snowflake.ID) {
@@ -94,6 +101,7 @@ func (g guildMaps) deleteGuild(guildID snowflake.ID) {
 	delete(g.relayCodes, guildID)
 	delete(g.locales, guildID)
 	delete(g.priority, guildID)
+	delete(g.modes, guildID)
 }
 
 // generateAllyCode creates a cryptographically random 8-character uppercase code.
@@ -127,6 +135,7 @@ type InMemoryStore struct {
 	locales    map[snowflake.ID]string   // guildID -> pinned bot locale
 	disabled   map[botKey]struct{}       // speakers excluded from raids
 	priority   map[snowflake.ID]struct{} // guilds whose raids start in priority mode
+	modes      map[snowflake.ID]string   // guildID -> default /start mode choice
 }
 
 func NewInMemoryStore() *InMemoryStore {
@@ -137,6 +146,7 @@ func NewInMemoryStore() *InMemoryStore {
 		locales:    make(map[snowflake.ID]string),
 		disabled:   make(map[botKey]struct{}),
 		priority:   make(map[snowflake.ID]struct{}),
+		modes:      make(map[snowflake.ID]string),
 	}
 }
 
@@ -250,7 +260,7 @@ func (s *InMemoryStore) Close() {}
 func (s *InMemoryStore) DeleteGuild(guildID snowflake.ID) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	guildMaps{s.channels, s.roles, s.relayCodes, s.locales, s.disabled, s.priority}.deleteGuild(guildID)
+	guildMaps{s.channels, s.roles, s.relayCodes, s.locales, s.disabled, s.priority, s.modes}.deleteGuild(guildID)
 }
 
 func (s *InMemoryStore) SetPriorityModeDefault(guildID snowflake.ID, on bool) {
@@ -268,4 +278,24 @@ func (s *InMemoryStore) PriorityModeDefault(guildID snowflake.ID) bool {
 	defer s.mu.RUnlock()
 	_, on := s.priority[guildID]
 	return on
+}
+
+func (s *InMemoryStore) SetDefaultMode(guildID snowflake.ID, mode string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	setOrDelete(s.modes, guildID, mode)
+}
+
+func (s *InMemoryStore) DefaultMode(guildID snowflake.ID) string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.modes[guildID]
+}
+
+func setOrDelete(m map[snowflake.ID]string, guildID snowflake.ID, value string) {
+	if value == "" {
+		delete(m, guildID)
+	} else {
+		m[guildID] = value
+	}
 }

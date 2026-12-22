@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Default raid mode in `/setup`**: pick the mode `/start` uses when it names none, so a server that always runs Squad callers or Lead and squads just runs `/start`. `/start mode:` still picks another mode for one raid. Joining another server's raid with a code is unchanged. The `/start` hint pointing to `/setup` may take up to an hour to appear.
 - **Log says why `/start` did not start a raid**: a start or a join refused for missing channel permissions is now logged like every other refusal, with whether the owner bot and how many speakers lack them. Opening the setup wizard is logged with the command used and what the server still has to set up.
 
 ### Changed

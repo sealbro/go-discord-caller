@@ -7,7 +7,7 @@ cmd.setup.description: "Wyświetl i skonfiguruj wszystkie boty speaker na tym se
 
 cmd.start.description: "Rozpocznij voice raid lub dołącz do istniejącego jako gość, używając kodu relay"
 cmd.start.opt.code.description: "Kod relay aktywnego voice raidu z innego serwera (zostaw pusty, aby rozpocząć nowy)"
-cmd.start.opt.mode.description: "Kogo słychać i gdzie. Domyślnie: Jeden shot caller."
+cmd.start.opt.mode.description: "Kogo słychać i gdzie. Domyślnie: ustawiony w /setup."
 cmd.start.opt.mode.choice.one: "Jeden shot caller: słychać tylko kanał głównego bota"
 cmd.start.opt.mode.choice.many: "Callerzy drużyn: każdy kanał słyszy wszystkie pozostałe"
 cmd.start.opt.mode.choice.one_many: "Lider i drużyny: drużyny słyszą tylko kanał głównego bota"
@@ -92,6 +92,7 @@ setup.bind_speaker_placeholder: "Powiąż {{.Username}} z kanałem głosowym…"
 setup.select_caller_role: "Wybierz rolę przechwytywania…"
 setup.select_manager_role: "Wybierz rolę menedżera…"
 setup.locale_placeholder: "Wybierz język bota…"
+setup.default_mode_placeholder: "Domyślny tryb /start"
 setup.locale_auto: "🌐 Auto (język klienta użytkownika)"
 
 speaker.add_title: "**Dodaj bota speaker**"

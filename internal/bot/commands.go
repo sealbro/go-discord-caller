@@ -4,6 +4,7 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
 	"github.com/disgoorg/snowflake/v2"
+	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/i18n"
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
@@ -76,6 +77,31 @@ const (
 	callerModeOneMany string = "one_many"
 )
 
+// callerModes lists the mode choices in the order /start and /setup show them.
+var callerModes = []string{callerModeOne, callerModeMany, callerModeOneMany}
+
+func hostRaidMode(choice string) guild.RaidMode {
+	switch choice {
+	case callerModeMany:
+		return guild.RaidModeGuildCaller
+	case callerModeOneMany:
+		return guild.RaidModeOneManyGuildCaller
+	default:
+		return guild.RaidModeOneCaller
+	}
+}
+
+func guestRaidMode(choice string) guild.RaidMode {
+	switch choice {
+	case callerModeMany:
+		return guild.RaidModeAllyCaller
+	case callerModeOneMany:
+		return guild.RaidModeOneManyAllyCaller
+	default:
+		return guild.RaidModeAllyListener
+	}
+}
+
 // CommandHandlers wires all slash command and component routes to the manager service.
 type CommandHandlers struct {
 	manager ManagerService
@@ -143,6 +169,7 @@ func (h *CommandHandlers) Register(r handler.Router) {
 	r.SelectMenuComponent("/owner/bind-channel", h.withGuildSelectMenu(h.handleBindOwnerChannel))
 	r.ButtonComponent("/setup/reset-ally-code", h.withGuildButton(h.handleResetAllyCode))
 	r.ButtonComponent("/setup/priority-default", h.withGuildButton(h.handlePriorityDefault))
+	r.SelectMenuComponent(defaultModeMenuID, h.withGuildSelectMenu(h.handleDefaultMode))
 	r.ButtonComponent("/roles/menu", h.withGuildButton(h.handleRolesMenu))
 	r.ButtonComponent("/speakers/page/{page}", h.withGuildButton(h.handleSpeakersPage))
 	r.ButtonComponent("/speakers/menu", h.withGuildButton(h.handleMainMenu))

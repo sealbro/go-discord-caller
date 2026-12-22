@@ -7,7 +7,7 @@ cmd.setup.description: "Bu sunucudaki tüm speaker botlarını listele ve yapıl
 
 cmd.start.description: "Sesli baskın başlat veya bir aktarma koduyla mevcut baskına misafir olarak katıl"
 cmd.start.opt.code.description: "Başka bir sunucudaki aktif sesli baskının aktarma kodu (yeni başlatmak için boş bırakın)"
-cmd.start.opt.mode.description: "Kim nerede duyulur. Varsayılan: Tek shot caller."
+cmd.start.opt.mode.description: "Kim nerede duyulur. Varsayılan: /setup içinde seçilen."
 cmd.start.opt.mode.choice.one: "Tek shot caller: yalnızca ana botun kanalı duyulur"
 cmd.start.opt.mode.choice.many: "Ekip konuşmacıları: her kanal diğer tüm kanalları duyar"
 cmd.start.opt.mode.choice.one_many: "Lider ve ekipler: ekipler yalnızca ana botun kanalını duyar"
@@ -88,6 +88,7 @@ setup.bind_speaker_placeholder: "{{.Username}} botunu bir ses kanalına bağla�
 setup.select_caller_role: "Yakalama rolünü seç…"
 setup.select_manager_role: "Yetkili rolünü seç…"
 setup.locale_placeholder: "Bot dilini seç…"
+setup.default_mode_placeholder: "/start için varsayılan mod"
 setup.locale_auto: "🌐 Otomatik (kullanıcının istemci dili)"
 
 speaker.add_title: "**Speaker Botu Ekle**"

@@ -7,7 +7,7 @@ cmd.setup.description: "Alle Speaker-Bots auf diesem Server auflisten und konfig
 
 cmd.start.description: "Einen Voice-Raid starten oder einem bestehenden als Gast mit einem Relay-Code beitreten"
 cmd.start.opt.code.description: "Relay-Code eines aktiven Voice-Raids eines anderen Servers (leer lassen, um einen neuen zu starten)"
-cmd.start.opt.mode.description: "Wer wo gehört wird. Standard: Ein Shotcaller."
+cmd.start.opt.mode.description: "Wer wo gehört wird. Standard: in /setup festgelegt."
 cmd.start.opt.mode.choice.one: "Ein Shotcaller: nur der Kanal des Owner-Bots wird gehört"
 cmd.start.opt.mode.choice.many: "Squad-Caller: jeder Kanal hört jeden anderen"
 cmd.start.opt.mode.choice.one_many: "Lead und Squads: Squads hören nur den Kanal des Owner-Bots"
@@ -88,6 +88,7 @@ setup.bind_speaker_placeholder: "{{.Username}} an einen Sprachkanal binden…"
 setup.select_caller_role: "Aufnahmerolle wählen…"
 setup.select_manager_role: "Manager-Rolle wählen…"
 setup.locale_placeholder: "Bot-Sprache auswählen…"
+setup.default_mode_placeholder: "Standardmodus für /start"
 setup.locale_auto: "🌐 Automatisch (Client-Sprache des Benutzers)"
 
 speaker.add_title: "**Speaker-Bot hinzufügen**"

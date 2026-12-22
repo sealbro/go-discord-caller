@@ -7,7 +7,7 @@ cmd.setup.description: "このサーバーのスピーカーボットを一覧�
 
 cmd.start.description: "ボイスレイドを開始するか、リレーコードでゲストとして既存のレイドに参加します"
 cmd.start.opt.code.description: "別のサーバーで進行中のボイスレイドのリレーコード（新しく開始する場合は空欄）"
-cmd.start.opt.mode.description: "誰の声がどこで聞こえるか。既定：単独ショットコーラー。"
+cmd.start.opt.mode.description: "誰の声がどこで聞こえるか。既定：/setup で設定。"
 cmd.start.opt.mode.choice.one: "単独ショットコーラー：オーナーボットのチャンネルだけが聞こえる"
 cmd.start.opt.mode.choice.many: "部隊コーラー：全チャンネルが互いに聞こえる"
 cmd.start.opt.mode.choice.one_many: "リーダーと部隊：部隊はオーナーボットのチャンネルだけを聞く"
@@ -86,6 +86,7 @@ setup.bind_speaker_placeholder: "{{.Username}} をボイスチャンネルに割
 setup.select_caller_role: "キャプチャロールを選択…"
 setup.select_manager_role: "マネージャーロールを選択…"
 setup.locale_placeholder: "ボットの言語を選択…"
+setup.default_mode_placeholder: "/start の既定モード"
 setup.locale_auto: "🌐 自動（ユーザーのクライアント言語）"
 
 speaker.add_title: "**スピーカーボットを追加**"

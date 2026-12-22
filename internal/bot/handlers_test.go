@@ -66,6 +66,7 @@ type fakeManager struct {
 	refreshViewCalls    []snowflake.ID
 
 	priorityDefault bool
+	defaultMode     string
 	priorityLive    bool
 	priorityOptions []string // per start or join: "on", "off" or "default"
 	prioritySets    []bool   // SetPriorityMode
@@ -155,6 +156,16 @@ func (f *fakeManager) PriorityModeDefault(snowflake.ID) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.priorityDefault
+}
+func (f *fakeManager) SetDefaultMode(_ snowflake.ID, mode string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.defaultMode = mode
+}
+func (f *fakeManager) DefaultMode(snowflake.ID) string {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.defaultMode
 }
 func (f *fakeManager) ClearPriority(snowflake.ID, snowflake.ID) {}
 func (f *fakeManager) SeedExistingSpeakers(ids []snowflake.ID) {

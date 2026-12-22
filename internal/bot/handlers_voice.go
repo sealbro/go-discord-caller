@@ -76,15 +76,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 	}
 
 	if hasCode && code != "" {
-		var mode guild.RaidMode
-		switch modeStr {
-		case callerModeMany:
-			mode = guild.RaidModeAllyCaller
-		case callerModeOneMany:
-			mode = guild.RaidModeOneManyAllyCaller
-		default:
-			mode = guild.RaidModeAllyListener
-		}
+		mode := guestRaidMode(modeStr)
 		cmdCtx := e.Ctx
 		ctx, cancelFunc := context.WithCancel(trace.ContextWithSpan(context.Background(), trace.SpanFromContext(cmdCtx)))
 		go func() {
@@ -145,15 +137,10 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 		return nil
 	}
 
-	var mode guild.RaidMode
-	switch modeStr {
-	case callerModeMany:
-		mode = guild.RaidModeGuildCaller
-	case callerModeOneMany:
-		mode = guild.RaidModeOneManyGuildCaller
-	default:
-		mode = guild.RaidModeOneCaller
+	if modeStr == "" {
+		modeStr = h.manager.DefaultMode(guildID)
 	}
+	mode := hostRaidMode(modeStr)
 
 	h.startHostRaid(e, e.Ctx, guildID, loc, mode, startOpts)
 	return nil

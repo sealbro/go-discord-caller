@@ -138,8 +138,9 @@ flowchart TB
 
 | Command                        | Required role | Description                                                                                                                                       |
 |--------------------------------|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| `/setup`                       | Administrator | Open the interactive setup panel (capture role, manager role, owner-channel picker, speaker binder, language, priority mode default)               |
-| `/start`                       | Manager       | Start a voice raid in **One shot caller** mode — only the designated caller is captured; speakers play back in listen-only                             |
+| `/setup`                       | Administrator | Open the interactive setup panel (capture role, manager role, owner-channel picker, default `/start` mode, speaker binder, language, priority mode default)               |
+| `/start`                       | Manager       | Start a voice raid in the server's default mode, picked in `/setup` (**One shot caller** until one is picked) |
+| `/start mode:one`              | Manager       | Start a voice raid in **One shot caller** mode — only the designated caller is captured; speakers play back in listen-only                             |
 | `/start mode:one_many`         | Manager       | Start a voice raid in **Lead and squads** mode — the owner hears all speakers, but speakers only hear the owner; prevents cross-talk in large raids |
 | `/start mode:many`             | Manager       | Start a voice raid in **Squad callers** mode — every bound channel captures and plays back audio with mix-minus echo prevention                    |
 | `/start code:XXXXXX`           | Manager       | Join an existing relay session as a **listener** — receives host audio but does not capture locally                                               |

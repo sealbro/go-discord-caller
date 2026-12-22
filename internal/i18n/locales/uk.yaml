@@ -7,7 +7,7 @@ cmd.setup.description: "Список і налаштування всіх speake
 
 cmd.start.description: "Запустити голосовий рейд або приєднатися до наявного як гість за relay-кодом"
 cmd.start.opt.code.description: "Relay-код активного голосового рейду іншого сервера (залиште порожнім, щоб почати новий)"
-cmd.start.opt.mode.description: "Кого і де чути. За замовчуванням: Один шот-колер."
+cmd.start.opt.mode.description: "Кого і де чути. За замовчуванням: задається в /setup."
 cmd.start.opt.mode.choice.one: "Один шот-колер: чути лише канал головного бота"
 cmd.start.opt.mode.choice.many: "Колери загонів: кожен канал чує всі інші"
 cmd.start.opt.mode.choice.one_many: "Лідер і загони: загони чують лише канал головного бота"
@@ -92,6 +92,7 @@ setup.bind_speaker_placeholder: "Прив'язати {{.Username}} до голо
 setup.select_caller_role: "Оберіть роль захоплення…"
 setup.select_manager_role: "Оберіть роль менеджера…"
 setup.locale_placeholder: "Оберіть мову бота…"
+setup.default_mode_placeholder: "Режим /start за замовчуванням"
 setup.locale_auto: "🌐 Авто (мова клієнта користувача)"
 
 speaker.add_title: "**Додати speaker-бота**"

@@ -496,6 +496,31 @@ func TestYAMLStore_PriorityModeDefault(t *testing.T) {
 	}
 }
 
+func TestYAMLStore_DefaultMode(t *testing.T) {
+	s := newTestStore(t)
+	s.SetDefaultMode(guild1, "one_many")
+	s2 := reopen(t, s)
+	if got := s2.DefaultMode(guild1); got != "one_many" {
+		t.Fatalf("default mode after reopen = %q, want one_many", got)
+	}
+	if got := s2.DefaultMode(guild2); got != "" {
+		t.Fatalf("default mode leaked to another guild: %q", got)
+	}
+
+	s2.SetDefaultMode(guild1, "")
+	s3 := reopen(t, s2)
+	if got := s3.DefaultMode(guild1); got != "" {
+		t.Fatalf("default mode after clearing and reopen = %q", got)
+	}
+	data, err := os.ReadFile(s3.path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), "default_mode") {
+		t.Errorf("a cleared default mode is written to the file:\n%s", data)
+	}
+}
+
 func TestYAMLStore_DeleteGuildPersists(t *testing.T) {
 	s := newTestStore(t)
 	for _, g := range []snowflake.ID{guild1, guild2} {

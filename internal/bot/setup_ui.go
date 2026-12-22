@@ -2,6 +2,7 @@ package bot
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/snowflake/v2"
@@ -25,8 +26,9 @@ const localeAutoValue = "auto"
 // Layout:
 //   - Row 1: language select menu (per-guild locale pin)
 //   - Row 2: owner voice-channel select menu
-//   - Row 3: "Bind Roles" (red until a capture role is bound), "Bind Speakers" buttons; "Add Speaker" appended when an uninvited pool bot is available, then "Reset Ally Code"
-//   - Row 4: link to the setup guide when one is configured (row 3 can already hold Discord's five buttons)
+//   - Row 3: default /start mode select menu
+//   - Row 4: "Bind Roles" (red until a capture role is bound), "Bind Speakers" buttons; "Add Speaker" appended when an uninvited pool bot is available, then "Reset Ally Code"
+//   - Row 5: link to the setup guide when one is configured (row 4 can already hold Discord's five buttons)
 func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.Localizer) (string, []discord.LayoutComponent) {
 	status := h.manager.GetStatus(guildID)
 	ownerBotID := h.manager.OwnerBotID()
@@ -43,7 +45,9 @@ func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.
 	}
 	components = append(components, discord.NewActionRow(ownerMenu))
 
-	// Row 3 — action buttons
+	components = append(components, discord.NewActionRow(h.buildDefaultModeSelect(guildID, loc)))
+
+	// Row 4 — action buttons
 	bindRoles := discord.NewPrimaryButton(loc.T("btn.bind_roles"), "/roles/menu")
 	if status.CallerRoleID == nil {
 		bindRoles = discord.NewDangerButton(loc.T("btn.bind_roles"), "/roles/menu")
@@ -65,6 +69,26 @@ func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.
 	components = append(components, h.buttonRow(loc)...)
 
 	return status.Render(loc) + "\n" + loc.T("priority.desktop_only"), components
+}
+
+const defaultModeMenuID = "/setup/default-mode"
+
+// buildDefaultModeSelect builds the select for the mode /start uses when it
+// names none. With nothing saved, One shot caller is marked, as /start uses it.
+func (h *CommandHandlers) buildDefaultModeSelect(guildID snowflake.ID, loc *i18n.Localizer) discord.StringSelectMenuComponent {
+	saved := h.manager.DefaultMode(guildID)
+	if !slices.Contains(callerModes, saved) {
+		saved = callerModeOne
+	}
+	options := make([]discord.StringSelectMenuOption, 0, len(callerModes))
+	for _, choice := range callerModes {
+		opt := discord.NewStringSelectMenuOption("/start → "+loc.T("cmd.start.opt.mode.choice."+choice), choice)
+		if choice == saved {
+			opt = opt.WithDefault(true)
+		}
+		options = append(options, opt)
+	}
+	return discord.NewStringSelectMenu(defaultModeMenuID, loc.T("setup.default_mode_placeholder"), options...)
 }
 
 // buildLocaleSelect builds the per-guild language select menu. The currently

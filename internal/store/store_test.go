@@ -95,6 +95,21 @@ func TestInMemoryStoreSpeakerEnabled(t *testing.T) {
 	}
 }
 
+func TestInMemoryStoreDefaultMode(t *testing.T) {
+	s := NewInMemoryStore()
+	if got := s.DefaultMode(1); got != "" {
+		t.Fatalf("default mode = %q for a guild that never set it", got)
+	}
+	s.SetDefaultMode(1, "many")
+	if s.DefaultMode(1) != "many" || s.DefaultMode(2) != "" {
+		t.Fatalf("default mode not set for guild 1 only: %q, %q", s.DefaultMode(1), s.DefaultMode(2))
+	}
+	s.SetDefaultMode(1, "")
+	if got := s.DefaultMode(1); got != "" {
+		t.Fatalf("default mode = %q after being cleared", got)
+	}
+}
+
 func TestInMemoryStorePriorityModeDefault(t *testing.T) {
 	s := NewInMemoryStore()
 	if s.PriorityModeDefault(1) {

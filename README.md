@@ -134,20 +134,19 @@ flowchart TB
 
 ## Slash commands
 
-> The manager role is configured inside `/setup`. "Manager" below means the Manage Server permission or the manager role; `/status` also accepts the capture role, but only managers see the relay code. The `mode` option is picked from a list (`one_many` appears as "One↔Many Callers").
+> The manager role is configured inside `/setup`. "Manager" below means the Manage Server permission or the manager role; `/status` also accepts the capture role, but only managers see the relay code. The `mode` option is picked from a list: `one` appears as "One shot caller", `many` as "Squad callers" and `one_many` as "Lead and squads".
 
 | Command                        | Required role | Description                                                                                                                                       |
 |--------------------------------|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
 | `/setup`                       | Administrator | Open the interactive setup panel (capture role, manager role, owner-channel picker, speaker binder, language, priority mode default)               |
-| `/start`                       | Manager       | Start a voice raid in **one-caller** mode — only the designated caller is captured; speakers play back in listen-only                             |
-| `/start mode:one_many`         | Manager       | Start a voice raid in **hub-and-spoke** mode — the owner hears all speakers, but speakers only hear the owner; prevents cross-talk in large raids |
-| `/start mode:many`             | Manager       | Start a voice raid in **many-callers** mode — every bound channel captures and plays back audio with mix-minus echo prevention                    |
-| `/start priority:true`         | Manager       | Start any raid in **priority mode** — callers are relayed only while speaking with Discord's priority key (Voice Activity Priority or Push to Talk (Priority)); combines with `mode` and `code`. Without the option the server's default from `/setup` applies (off unless set); managers can switch it for the running raid from `/status`. ⚠️ Callers need some setup first: see [Priority mode setup](#priority-mode-setup) |
+| `/start`                       | Manager       | Start a voice raid in **One shot caller** mode — only the designated caller is captured; speakers play back in listen-only                             |
+| `/start mode:one_many`         | Manager       | Start a voice raid in **Lead and squads** mode — the owner hears all speakers, but speakers only hear the owner; prevents cross-talk in large raids |
+| `/start mode:many`             | Manager       | Start a voice raid in **Squad callers** mode — every bound channel captures and plays back audio with mix-minus echo prevention                    |
 | `/start code:XXXXXX`           | Manager       | Join an existing relay session as a **listener** — receives host audio but does not capture locally                                               |
 | `/start code:XXXXXX mode:many` | Manager       | Join an existing relay session as an **active participant** — also captures local audio (only effective when the host uses `mode:many` or `mode:one_many`) |
 | `/start code:XXXXXX mode:one_many` | Manager   | Join an existing relay session as a **hub-and-spoke participant** — members in your speaker channels are heard by the host owner, and every local channel hears the host owner (only effective when the host uses `mode:many` or `mode:one_many`) |
 | `/stop`                        | Manager       | Stop the active voice raid and make all speakers leave their channels                                                                             |
-| `/status`                      | Manager, capture role | Show the current capture role, manager role, owner channel, speaker bindings, relay code, and session state                                       |
+| `/status`                      | Manager, capture role | Show the current capture role, manager role, owner channel, speaker bindings, relay code, and session state; during a raid, managers switch [priority mode](#priority-mode-setup) on or off here (the server default is set in `/setup`) |
 
 ### Priority mode setup
 

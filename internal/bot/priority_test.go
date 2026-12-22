@@ -15,7 +15,9 @@ const priorityOption = `{"name":"priority","type":5,"value":%s}`
 
 func priorityOpt(v string) string { return strings.Replace(priorityOption, "%s", v, 1) }
 
-func TestStartPriorityOption(t *testing.T) {
+// The option is gone from /start, but a form opened before the command update
+// reaches a server can still send it, so the handler keeps honouring it.
+func TestStartPriorityOptionFromAnOldForm(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		name    string
@@ -237,7 +239,7 @@ func TestStartOptionOrder(t *testing.T) {
 		for _, o := range cmd.Options {
 			got = append(got, o.OptionName())
 		}
-		if want := []string{"mode", "priority", "code"}; !slices.Equal(got, want) {
+		if want := []string{"mode", "code"}; !slices.Equal(got, want) {
 			t.Errorf("/start options = %v, want %v", got, want)
 		}
 		return

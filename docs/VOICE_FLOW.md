@@ -578,7 +578,6 @@ may call; the key decides when.
 | Where | Sets | Lasts |
 |---|---|---|
 | `/setup` button "Priority by default" | the server's default, saved; off unless set | until changed |
-| `/start priority:true` / `false` | this raid, instead of the default | the raid |
 | `/status` button (managers, during a raid) | switches the running raid | the raid; the default is not changed |
 
 > **⚠️ Callers need a priority keybind.** Priority mode follows Discord's
@@ -619,7 +618,7 @@ sequenceDiagram
   bit when priority speaking turns on and without it when it turns off, in
   either input mode. Every bot that
   captures callers watches its own voice gateway for these, so callers in
-  speaker channels (Many Callers, One↔Many) are covered as well as the owner's
+  speaker channels (Squad callers, Lead and squads) are covered as well as the owner's
   channel, and a bot that rejoins keeps watching.
 - **A frame costs nothing extra.** The check is one map lookup next to the
   caller-role check; the speaking messages arrive once per press, not per

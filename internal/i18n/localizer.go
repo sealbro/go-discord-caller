@@ -58,7 +58,7 @@ func (b *Bundle) hasLocale(code string) bool {
 // T looks up a key and substitutes optional template variables.
 // Variables are passed as alternating name/value pairs:
 //
-//	loc.T("raid.joined", "Code", "ABC123", "Mode", "Many Callers")
+//	loc.T("raid.joined", "Code", "ABC123", "Mode", "Squad callers")
 //
 // For pluralised keys, pass a "Count" pair — go-i18n picks the right plural form:
 //

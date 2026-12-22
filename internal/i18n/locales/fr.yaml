@@ -7,7 +7,7 @@ cmd.setup.description: "Lister et configurer tous les bots speaker de ce serveur
 
 cmd.start.description: "Démarrer un voice raid, ou en rejoindre un existant en tant qu'invité avec un code relay"
 cmd.start.opt.code.description: "Code relay d'un voice raid actif d'un autre serveur (laisser vide pour en démarrer un nouveau)"
-cmd.start.opt.mode.description: "Qui est entendu où. Par défaut : Un shot caller."
+cmd.start.opt.mode.description: "Qui est entendu où. Par défaut : celui de /setup."
 cmd.start.opt.mode.choice.one: "Un shot caller : seul le salon du bot principal est entendu"
 cmd.start.opt.mode.choice.many: "Callers d'escouade : chaque salon entend tous les autres"
 cmd.start.opt.mode.choice.one_many: "Leader et escouades : les escouades n'entendent que le salon du bot principal"
@@ -88,6 +88,7 @@ setup.bind_speaker_placeholder: "Associer {{.Username}} à un salon vocal…"
 setup.select_caller_role: "Sélectionner le rôle de capture…"
 setup.select_manager_role: "Sélectionner le rôle de gestionnaire…"
 setup.locale_placeholder: "Sélectionnez la langue du bot…"
+setup.default_mode_placeholder: "Mode par défaut de /start"
 setup.locale_auto: "🌐 Auto (langue du client de l'utilisateur)"
 
 speaker.add_title: "**Ajouter un bot speaker**"

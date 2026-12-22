@@ -7,7 +7,7 @@ cmd.setup.description: "Liệt kê và cấu hình tất cả bot loa trong máy
 
 cmd.start.description: "Bắt đầu raid thoại, hoặc tham gia raid đang diễn ra với tư cách khách bằng mã relay"
 cmd.start.opt.code.description: "Mã relay của raid thoại đang diễn ra ở máy chủ khác (để trống để bắt đầu raid mới)"
-cmd.start.opt.mode.description: "Ai được nghe ở đâu. Mặc định: Một shot caller."
+cmd.start.opt.mode.description: "Ai được nghe ở đâu. Mặc định: đặt trong /setup."
 cmd.start.opt.mode.choice.one: "Một shot caller: chỉ nghe kênh của bot chính"
 cmd.start.opt.mode.choice.many: "Chỉ huy các đội: mọi kênh nghe thấy nhau"
 cmd.start.opt.mode.choice.one_many: "Trưởng và các đội: các đội chỉ nghe kênh của bot chính"
@@ -88,6 +88,7 @@ setup.bind_speaker_placeholder: "Liên kết {{.Username}} với kênh thoại�
 setup.select_caller_role: "Chọn vai trò thu âm…"
 setup.select_manager_role: "Chọn vai trò quản lý…"
 setup.locale_placeholder: "Chọn ngôn ngữ của bot…"
+setup.default_mode_placeholder: "Chế độ mặc định cho /start"
 setup.locale_auto: "🌐 Tự động (ngôn ngữ ứng dụng của người dùng)"
 
 speaker.add_title: "**Thêm bot loa**"

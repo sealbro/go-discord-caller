@@ -164,6 +164,7 @@ func TestForgetGuild_DeletesStoredSetup(t *testing.T) {
 		st.BindLocale(g, "de")
 		st.SetSpeakerEnabled(g, speaker, false)
 		st.SetPriorityModeDefault(g, true)
+		st.SetDefaultMode(g, "many")
 	}
 
 	h.svc.ForgetGuild(context.Background(), testGuildID)
@@ -171,8 +172,8 @@ func TestForgetGuild_DeletesStoredSetup(t *testing.T) {
 	if got := storedSetup(st, testGuildID, speaker); len(got) > 0 {
 		t.Errorf("guild %s setup kept after the bot left: %v", testGuildID, got)
 	}
-	if got := storedSetup(st, otherGuildID, speaker); len(got) != 6 {
-		t.Errorf("guild %s setup = %v after another guild's leave, want all 6 fields", otherGuildID, got)
+	if got := storedSetup(st, otherGuildID, speaker); len(got) != 7 {
+		t.Errorf("guild %s setup = %v after another guild's leave, want all 7 fields", otherGuildID, got)
 	}
 }
 
@@ -195,6 +196,9 @@ func storedSetup(st store.Store, guildID, speaker snowflake.ID) []string {
 	}
 	if st.PriorityModeDefault(guildID) {
 		kept = append(kept, "priority default")
+	}
+	if st.DefaultMode(guildID) != "" {
+		kept = append(kept, "default mode")
 	}
 	return kept
 }

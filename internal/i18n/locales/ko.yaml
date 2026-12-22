@@ -7,7 +7,7 @@ cmd.setup.description: "이 서버의 스피커 봇을 모두 보고 설정합�
 
 cmd.start.description: "보이스 레이드를 시작하거나, 릴레이 코드로 진행 중인 레이드에 게스트로 참여합니다"
 cmd.start.opt.code.description: "다른 서버에서 진행 중인 보이스 레이드의 릴레이 코드 (새로 시작하려면 비워 두세요)"
-cmd.start.opt.mode.description: "누구의 목소리가 어디서 들리는지. 기본값: 단일 샷콜러."
+cmd.start.opt.mode.description: "누구의 목소리가 어디서 들리는지. 기본값: /setup에서 설정."
 cmd.start.opt.mode.choice.one: "단일 샷콜러: 오너 봇의 채널만 들림"
 cmd.start.opt.mode.choice.many: "분대 콜러: 모든 채널이 서로를 들음"
 cmd.start.opt.mode.choice.one_many: "리더와 분대: 분대는 오너 봇의 채널만 들음"
@@ -86,6 +86,7 @@ setup.bind_speaker_placeholder: "{{.Username}}을(를) 음성 채널에 연결�
 setup.select_caller_role: "캡처 역할 선택…"
 setup.select_manager_role: "매니저 역할 선택…"
 setup.locale_placeholder: "봇 언어 선택…"
+setup.default_mode_placeholder: "/start 기본 모드"
 setup.locale_auto: "🌐 자동 (사용자 클라이언트 언어)"
 
 speaker.add_title: "**스피커 봇 추가**"

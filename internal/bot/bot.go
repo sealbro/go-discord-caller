@@ -77,6 +77,10 @@ type BindingManager interface {
 	// /start does not say.
 	SetPriorityModeDefault(guildID snowflake.ID, on bool)
 	PriorityModeDefault(guildID snowflake.ID) bool
+	// SetDefaultMode saves the /start mode choice used when /start names none;
+	// "" clears it. DefaultMode returns it, or "" if none is set.
+	SetDefaultMode(guildID snowflake.ID, mode string)
+	DefaultMode(guildID snowflake.ID) string
 	ResetAllyCode(guildID snowflake.ID) string
 }
 

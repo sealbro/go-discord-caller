@@ -3,6 +3,7 @@ package bot
 import (
 	"errors"
 	"log/slog"
+	"slices"
 	"strconv"
 
 	"github.com/disgoorg/disgo/discord"
@@ -52,6 +53,20 @@ func (h *CommandHandlers) handleResetAllyCode(guildID snowflake.ID, loc *i18n.Lo
 // redraws the main page. A running raid keeps its own mode.
 func (h *CommandHandlers) handlePriorityDefault(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
 	h.manager.SetPriorityModeDefault(guildID, !h.manager.PriorityModeDefault(guildID))
+	msg, components := h.buildMainSetupMessage(guildID, loc)
+	return e.UpdateMessage(discord.NewMessageUpdate().
+		WithContent(msg).
+		WithComponents(components...))
+}
+
+// handleDefaultMode saves the mode /start uses when it names none and redraws
+// the main page. A running raid keeps its own mode.
+func (h *CommandHandlers) handleDefaultMode(guildID snowflake.ID, loc *i18n.Localizer, data discord.SelectMenuInteractionData, e *handler.ComponentEvent) error {
+	stringData, ok := data.(discord.StringSelectMenuInteractionData)
+	if !ok || len(stringData.Values) == 0 || !slices.Contains(callerModes, stringData.Values[0]) {
+		return e.CreateMessage(ephemeral(loc.T("err.unexpected_data_type")))
+	}
+	h.manager.SetDefaultMode(guildID, stringData.Values[0])
 	msg, components := h.buildMainSetupMessage(guildID, loc)
 	return e.UpdateMessage(discord.NewMessageUpdate().
 		WithContent(msg).

@@ -32,9 +32,11 @@ type yamlGuildEntry struct {
 	AllyCode string `yaml:"ally_code,omitempty"`
 	Locale   string `yaml:"locale,omitempty"`
 	// PriorityMode is the guild's /setup default; absent means off.
-	PriorityMode bool               `yaml:"priority_mode,omitempty"`
-	Channels     []yamlChannelEntry `yaml:"channels,omitempty"`
-	Roles        []yamlRoleEntry    `yaml:"roles,omitempty"`
+	PriorityMode bool `yaml:"priority_mode,omitempty"`
+	// DefaultMode is the /start mode choice used when /start names none.
+	DefaultMode string             `yaml:"default_mode,omitempty"`
+	Channels    []yamlChannelEntry `yaml:"channels,omitempty"`
+	Roles       []yamlRoleEntry    `yaml:"roles,omitempty"`
 }
 
 type yamlData struct {
@@ -56,6 +58,7 @@ type YAMLStore struct {
 	relayCodes map[snowflake.ID]string
 	locales    map[snowflake.ID]string
 	priority   map[snowflake.ID]struct{} // guilds whose raids start in priority mode
+	modes      map[snowflake.ID]string   // guildID -> default /start mode choice
 	disabled   map[botKey]struct{}
 	closed     bool
 	closeOnce  sync.Once
@@ -83,6 +86,7 @@ func NewYAMLStore(path string) (*YAMLStore, error) {
 		relayCodes: make(map[snowflake.ID]string),
 		locales:    make(map[snowflake.ID]string),
 		priority:   make(map[snowflake.ID]struct{}),
+		modes:      make(map[snowflake.ID]string),
 		disabled:   make(map[botKey]struct{}),
 		dirtyCh:    make(chan struct{}, 1),
 		done:       make(chan struct{}),
@@ -201,6 +205,9 @@ func (s *YAMLStore) load() error {
 		if g.PriorityMode {
 			s.priority[guildID] = struct{}{}
 		}
+		if g.DefaultMode != "" {
+			s.modes[guildID] = g.DefaultMode
+		}
 	}
 	return nil
 }
@@ -288,6 +295,9 @@ func (s *YAMLStore) snapshot() (storeSnapshot, error) {
 	}
 	for guildID := range s.priority {
 		ensureGuild(guildID).PriorityMode = true
+	}
+	for guildID, mode := range s.modes {
+		ensureGuild(guildID).DefaultMode = mode
 	}
 	for k := range s.disabled {
 		if _, bound := s.channels[k]; bound {
@@ -503,7 +513,7 @@ func (s *YAMLStore) SetPriorityModeDefault(guildID snowflake.ID, on bool) {
 func (s *YAMLStore) DeleteGuild(guildID snowflake.ID) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	guildMaps{s.channels, s.roles, s.relayCodes, s.locales, s.disabled, s.priority}.deleteGuild(guildID)
+	guildMaps{s.channels, s.roles, s.relayCodes, s.locales, s.disabled, s.priority, s.modes}.deleteGuild(guildID)
 	s.markDirty()
 }
 
@@ -512,4 +522,17 @@ func (s *YAMLStore) PriorityModeDefault(guildID snowflake.ID) bool {
 	defer s.mu.RUnlock()
 	_, on := s.priority[guildID]
 	return on
+}
+
+func (s *YAMLStore) SetDefaultMode(guildID snowflake.ID, mode string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	setOrDelete(s.modes, guildID, mode)
+	s.markDirty()
+}
+
+func (s *YAMLStore) DefaultMode(guildID snowflake.ID) string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.modes[guildID]
 }

@@ -286,6 +286,17 @@ func (m *Service) PriorityModeDefault(guildID snowflake.ID) bool {
 	return m.store.PriorityModeDefault(guildID)
 }
 
+// SetDefaultMode saves the /start mode choice raids in guildID use when /start
+// names none; "" clears it.
+func (m *Service) SetDefaultMode(guildID snowflake.ID, mode string) {
+	m.store.SetDefaultMode(guildID, mode)
+}
+
+// DefaultMode returns guildID's saved /start mode choice, or "" if none is set.
+func (m *Service) DefaultMode(guildID snowflake.ID) string {
+	return m.store.DefaultMode(guildID)
+}
+
 // GetLocale returns the pinned locale for guildID, or "" if none is set.
 func (m *Service) GetLocale(guildID snowflake.ID) string {
 	if loc, ok := m.store.GetLocale(guildID); ok {

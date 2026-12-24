@@ -69,6 +69,7 @@ func (p *speakerPool) rename(id snowflake.ID, username string) {
 type membersRest struct {
 	rest.Rest
 	members map[snowflake.ID]bool
+	removed map[snowflake.ID]bool // answered with Discord's Unknown Member
 
 	mu      sync.Mutex
 	lookups int
@@ -78,6 +79,9 @@ func (r *membersRest) GetMember(guildID, userID snowflake.ID, _ ...rest.RequestO
 	r.mu.Lock()
 	r.lookups++
 	r.mu.Unlock()
+	if r.removed[userID] {
+		return nil, &rest.Error{Code: rest.JSONErrorCodeUnknownMember}
+	}
 	if !r.members[userID] {
 		return nil, errors.New("unknown member")
 	}
@@ -248,6 +252,52 @@ func TestRemoveSpeaker(t *testing.T) {
 
 	if got := speakerIDs(m.GetStatus(testGuildID)); !slices.Equal(got, []snowflake.ID{speakerTwo}) {
 		t.Errorf("speakers = %v, want [%s]", got, speakerTwo)
+	}
+}
+
+// A speaker bot removed from the server kept its channel, so /setup and the
+// raid checks went on reporting a bot that is no longer there.
+func TestRemoveSpeakerUnbindsItsChannel(t *testing.T) {
+	t.Parallel()
+	m, st := newGuildService(newSpeakerPool(speakerOne, speakerTwo),
+		&membersRest{members: map[snowflake.ID]bool{speakerOne: true, speakerTwo: true}})
+	st.BindChannel(testGuildID, speakerOne, snowflake.ID(910))
+	st.BindChannel(testGuildID, speakerTwo, snowflake.ID(911))
+	m.EnsureGuildReady(testGuildID)
+
+	m.RemoveSpeaker(testGuildID, speakerOne)
+
+	if ch, ok := st.GetBoundChannel(testGuildID, speakerOne); ok {
+		t.Errorf("removed speaker still bound to %s", ch)
+	}
+	if _, ok := st.GetBoundChannel(testGuildID, speakerTwo); !ok {
+		t.Error("the speaker still in the server lost its channel")
+	}
+}
+
+// A bot removed while the process was down produces no leave event. Discord
+// answering Unknown Member at startup is the only signal left; any other error
+// proves nothing and keeps the binding.
+func TestEnsureGuildReadyUnbindsSpeakersRemovedWhileOffline(t *testing.T) {
+	t.Parallel()
+	rst := &membersRest{
+		members: map[snowflake.ID]bool{speakerOne: true},
+		removed: map[snowflake.ID]bool{speakerTwo: true},
+	}
+	m, st := newGuildService(newSpeakerPool(speakerOne, speakerTwo, speakerThree), rst)
+	for i, id := range []snowflake.ID{speakerOne, speakerTwo, speakerThree} {
+		st.BindChannel(testGuildID, id, snowflake.ID(920+i))
+	}
+
+	m.EnsureGuildReady(testGuildID)
+
+	for _, c := range []struct {
+		id    snowflake.ID
+		bound bool
+	}{{speakerOne, true}, {speakerTwo, false}, {speakerThree, true}} {
+		if _, ok := st.GetBoundChannel(testGuildID, c.id); ok != c.bound {
+			t.Errorf("speaker %s bound = %v, want %v", c.id, ok, c.bound)
+		}
 	}
 }
 

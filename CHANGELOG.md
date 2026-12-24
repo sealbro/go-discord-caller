@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Deleting the caller or manager role no longer leaves the bot bound to it**: with a deleted caller role still set, a raid relayed nobody and `/setup` did not ask for a new role. The bot now forgets a role when it is deleted, including one deleted while the bot was offline, so `/start` asks for a new one.
 - **A speaker bot removed from the server no longer keeps its voice channel**: its channel stayed saved, so `/setup` went on showing it. It is now cleared when the bot leaves, and at startup for a bot removed while the bot was offline.
-- **The Add Speaker page moves on once the invited bot joins**: it kept showing the invite steps, so the new speaker's channel had to be set from Bind Speakers. It now asks for that channel, with Main Menu and Add Speaker to invite another.
+- **The Add Speaker page moves on once the invited bot joins**: it kept showing the invite steps, so the new speaker's channel had to be set from Bind Speakers. It now asks for that channel, with Main Menu and Add Speaker to invite another. Bind Speakers also has an Add Speaker button while a bot can still be invited.
 - **A speaker that recovered from a dropped voice connection no longer drops out again**: the bot was rejoined after 5 s, but its old connection kept trying to reopen, gave up about 30 s after the drop and took the bot out of the channel a second time. Each drop now costs one short outage instead of two.
 
 ## [0.20.4] - 2026-12-20

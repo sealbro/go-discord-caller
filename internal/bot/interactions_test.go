@@ -1298,6 +1298,43 @@ func TestSpeakersPagePagination(t *testing.T) {
 	}
 }
 
+// Bind Speakers is where a missing speaker is noticed, so it offers Add
+// Speaker too, giving up one page button to stay within Discord's five
+// buttons a row.
+func TestSpeakersPageOffersAddSpeaker(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name     string
+		speakers int
+		page     int
+		canAdd   bool
+		wantIDs  []string
+	}{
+		{"no speakers", 0, 0, true, []string{"/speakers/menu", "/speakers/page/0", "/speakers/add"}},
+		{"window at start", 15, 0, true, []string{"/speakers/menu", "/speakers/page/0", "/speakers/page/1", "/speakers/page/2", "/speakers/add"}},
+		{"window centred", 15, 2, true, []string{"/speakers/menu", "/speakers/page/1", "/speakers/page/2", "/speakers/page/3", "/speakers/add"}},
+		{"pool exhausted", 15, 0, false, []string{"/speakers/menu", "/speakers/page/0", "/speakers/page/1", "/speakers/page/2", "/speakers/page/3"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			m := &fakeManager{statusFn: statusWithSpeakers(tt.speakers, true)}
+			if tt.canAdd {
+				m.nextSpeakerFn = func() (snowflake.ID, bool) { return 4242, true }
+			}
+			_, components := (&CommandHandlers{manager: m}).buildSpeakersPageMessage(testGuildID, en, tt.page)
+
+			var ids []string
+			for _, c := range components[len(components)-1].(discord.ActionRowComponent).Components {
+				ids = append(ids, c.(discord.ButtonComponent).CustomID)
+			}
+			if !slices.Equal(ids, tt.wantIDs) {
+				t.Errorf("nav row = %v, want %v", ids, tt.wantIDs)
+			}
+		})
+	}
+}
+
 func TestSetupComponentsRequireAdministrator(t *testing.T) {
 	t.Parallel()
 	routes := map[string]string{

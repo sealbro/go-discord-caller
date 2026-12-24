@@ -29,6 +29,7 @@ func EventListeners(managerSvc ManagerService, syncGuild GuildCommandSyncer, spe
 		bot.NewListenerFunc(onGuildMemberLeave(managerSvc)),
 		bot.NewListenerFunc(onGuildMemberUpdate(managerSvc)),
 		bot.NewListenerFunc(onGuildChannelDelete(managerSvc)),
+		bot.NewListenerFunc(onGuildRoleDelete(managerSvc)),
 		bot.NewListenerFunc(onVoiceJoin(managerSvc)),
 		bot.NewListenerFunc(onVoiceLeave(managerSvc)),
 		bot.NewListenerFunc(onVoiceMove(managerSvc)),
@@ -123,6 +124,12 @@ func onGuildMemberLeave(m ManagerService) func(leave *events.GuildMemberLeave) {
 func onGuildChannelDelete(m ManagerService) func(*events.GuildChannelDelete) {
 	return func(e *events.GuildChannelDelete) {
 		go m.ChannelDeleted(e.GuildID, e.ChannelID)
+	}
+}
+
+func onGuildRoleDelete(m ManagerService) func(*events.RoleDelete) {
+	return func(e *events.RoleDelete) {
+		m.RoleDeleted(e.GuildID, e.RoleID)
 	}
 }
 
@@ -246,15 +253,18 @@ func humanJoin(m ManagerService, e *events.GuildVoiceStateUpdate) bool {
 }
 
 // onGuildAvailable and onGuildReady refresh the raid's view after a gateway
-// reconnect has rebuilt the guild's voice states and members from scratch.
+// reconnect has rebuilt the guild's voice states and members from scratch, and
+// unbind the roles deleted while the bot was not connected.
 func onGuildAvailable(m ManagerService) func(*events.GuildAvailable) {
 	return func(e *events.GuildAvailable) {
+		m.PruneDeletedRoles(e.GuildID)
 		m.RefreshVoiceView(e.GuildID)
 	}
 }
 
 func onGuildReady(m ManagerService) func(*events.GuildReady) {
 	return func(e *events.GuildReady) {
+		m.PruneDeletedRoles(e.GuildID)
 		m.RefreshVoiceView(e.GuildID)
 	}
 }

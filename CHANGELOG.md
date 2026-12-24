@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Voice connections closed with code 4014 or 4022 are kept until Discord says what happened**: Discord also sends these codes when a bot is moved to another channel, so the voice library (disgo 0.21.0) now waits for the move or the removal that follows instead of leaving voice at once. For these codes, `gdc_voice_gateway_close_total` with `reconnect="false"` no longer means the bot left voice.
 
 ### Fixed
+- **Deleting the caller or manager role no longer leaves the bot bound to it**: with a deleted caller role still set, a raid relayed nobody and `/setup` did not ask for a new role. The bot now forgets a role when it is deleted, including one deleted while the bot was offline, so `/start` asks for a new one.
 - **A speaker that recovered from a dropped voice connection no longer drops out again**: the bot was rejoined after 5 s, but its old connection kept trying to reopen, gave up about 30 s after the drop and took the bot out of the channel a second time. Each drop now costs one short outage instead of two.
 
 ## [0.20.4] - 2026-12-20

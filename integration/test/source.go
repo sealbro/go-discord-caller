@@ -44,6 +44,7 @@ func newTestSpeaker(ctx context.Context, token string) (*Speaker, error) {
 	if err != nil {
 		return nil, fmt.Errorf("build source bot client: %w", err)
 	}
+	pool.GuardVoiceManagerClose(client)
 	if err := client.OpenGateway(ctx); err != nil {
 		return nil, fmt.Errorf("open source bot gateway: %w", err)
 	}

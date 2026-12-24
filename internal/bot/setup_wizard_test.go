@@ -289,6 +289,50 @@ func TestSpeakerJoinMovesTheWizardOn(t *testing.T) {
 	})
 }
 
+// The Add Speaker page showed the invite steps for good: once the invited bot
+// joined, the admin had to go back through Bind Speakers to give it a channel.
+func TestSpeakerJoinMovesTheAddSpeakerPageOn(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		server := newWizardServer().withRole().withOwnerChannel().withSpeaker(wizardSpeaker1, boundChannel+1)
+		h := newInteractionHarness(t, server.manager())
+		cmd := h.commandHandlers()
+		h.dispatch(componentPayload(memberJSON(permAdmin), "/speakers/add", componentBtn, ""))
+
+		server.withSpeaker(wizardInvitee, 0)
+		cmd.SpeakerJoined(testGuildID, wizardInvitee)
+
+		want := en.T("wizard.speaker_channel", "Bot", "<@"+wizardInvitee.String()+">")
+		if got := h.followUp(); !strings.HasPrefix(got, want) {
+			t.Errorf("add speaker page edited to %q, want %q", got, want)
+		}
+		wantIDs := []string{"/speakers/bind-channel/" + wizardInvitee.String() + "/0", "/speakers/menu", "/speakers/add"}
+		if got := <-h.buttons; !slices.Equal(got, wantIDs) {
+			t.Errorf("edited components = %v, want %v", got, wantIDs)
+		}
+
+		server.withSpeaker(wizardSpeaker2, 0)
+		cmd.SpeakerJoined(testGuildID, wizardSpeaker2)
+		h.noFollowUpNow("a second join after the page moved on")
+	})
+}
+
+// An admin who left the Add Speaker page must not have the page they moved to
+// replaced when the bot joins later.
+func TestSpeakerJoinLeavesThePageTheAdminMovedTo(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		server := newWizardServer().withRole().withOwnerChannel()
+		h := newInteractionHarness(t, server.manager())
+		cmd := h.commandHandlers()
+		admin := memberJSON(permAdmin)
+		h.dispatch(componentPayload(admin, "/speakers/add", componentBtn, ""))
+		h.dispatch(componentPayload(admin, "/speakers/menu", componentBtn, ""))
+
+		server.withSpeaker(wizardInvitee, 0)
+		cmd.SpeakerJoined(testGuildID, wizardInvitee)
+		h.noFollowUpNow("a join after the admin went back to the main menu")
+	})
+}
+
 func TestMemberJoinNotifiesAfterTheSpeakerIsRegistered(t *testing.T) {
 	t.Parallel()
 	f := &fakeManager{}

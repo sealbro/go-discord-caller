@@ -232,23 +232,28 @@ func editResponse(update func(discord.MessageUpdate, ...rest.RequestOpt) (*disco
 	}
 }
 
-// SpeakerJoined moves guildID's open wizard on when a speaker bot it asked for
-// joins the server, so the admin does not have to press anything.
+// SpeakerJoined moves guildID's open wizard, and its open Add Speaker page, on
+// when a speaker bot joins the server, so the admin does not have to press
+// anything.
 func (h *CommandHandlers) SpeakerJoined(guildID, userID snowflake.ID) {
-	wiz, ok := h.wizards.open(guildID)
-	if !ok {
+	sp, registered := h.manager.GetStatus(guildID).Speakers[userID]
+	if !registered || h.manager.SetupLocked(guildID) {
 		return
 	}
-	if _, registered := h.manager.GetStatus(guildID).Speakers[userID]; !registered {
-		return
+	if wiz, ok := h.wizards.open(guildID); ok {
+		msg, components := h.buildWizardMessage(guildID, wiz.loc)
+		if err := wiz.edit(discord.NewMessageUpdate().WithContent(msg).WithComponents(components...)); err != nil {
+			slog.Warn("failed to update setup wizard after a speaker joined",
+				slog.String("guildID", guildID.String()), slog.Any("err", err))
+		}
 	}
-	if h.manager.SetupLocked(guildID) {
-		return
-	}
-	msg, components := h.buildWizardMessage(guildID, wiz.loc)
-	if err := wiz.edit(discord.NewMessageUpdate().WithContent(msg).WithComponents(components...)); err != nil {
-		slog.Warn("failed to update setup wizard after a speaker joined",
-			slog.String("guildID", guildID.String()), slog.Any("err", err))
+	if page, ok := h.addSpeakerPages.open(guildID); ok {
+		h.addSpeakerPages.forget(guildID)
+		msg, components := h.buildSpeakerAddedMessage(guildID, page.loc, sp)
+		if err := page.edit(discord.NewMessageUpdate().WithContent(msg).WithComponents(components...)); err != nil {
+			slog.Warn("failed to update the add speaker page after a speaker joined",
+				slog.String("guildID", guildID.String()), slog.Any("err", err))
+		}
 	}
 }
 

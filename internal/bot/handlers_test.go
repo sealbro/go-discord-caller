@@ -64,6 +64,8 @@ type fakeManager struct {
 	reconnectCalls      []reconnectCall
 	onBotVoiceMoveCalls []botMoveCall
 	refreshViewCalls    []snowflake.ID
+	roleDeletedCalls    []snowflakePair
+	pruneRolesCalls     []snowflake.ID
 
 	priorityDefault bool
 	defaultMode     string
@@ -252,6 +254,16 @@ func (f *fakeManager) SpeakersWithMissingChannel(snowflake.ID) []manager.Channel
 	return nil
 }
 func (f *fakeManager) ChannelDeleted(snowflake.ID, snowflake.ID) {}
+func (f *fakeManager) RoleDeleted(g, r snowflake.ID) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.roleDeletedCalls = append(f.roleDeletedCalls, snowflakePair{g, r})
+}
+func (f *fakeManager) PruneDeletedRoles(g snowflake.ID) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.pruneRolesCalls = append(f.pruneRolesCalls, g)
+}
 func (f *fakeManager) CheckGuildChannelAccess(snowflake.ID) []manager.ChannelAccessWarning {
 	if f.accessFn != nil {
 		return f.accessFn()
@@ -360,6 +372,8 @@ func (f *fakeManager) snapshotCalls() fakeManagerSnapshot {
 		reconnectCalls:      append([]reconnectCall(nil), f.reconnectCalls...),
 		onBotVoiceMoveCalls: append([]botMoveCall(nil), f.onBotVoiceMoveCalls...),
 		refreshViewCalls:    append([]snowflake.ID(nil), f.refreshViewCalls...),
+		roleDeletedCalls:    append([]snowflakePair(nil), f.roleDeletedCalls...),
+		pruneRolesCalls:     append([]snowflake.ID(nil), f.pruneRolesCalls...),
 	}
 }
 
@@ -374,6 +388,8 @@ type fakeManagerSnapshot struct {
 	reconnectCalls      []reconnectCall
 	onBotVoiceMoveCalls []botMoveCall
 	refreshViewCalls    []snowflake.ID
+	roleDeletedCalls    []snowflakePair
+	pruneRolesCalls     []snowflake.ID
 }
 
 // newTestClient returns a *bot.Client with a working Caches but no network
@@ -834,6 +850,30 @@ func TestEventListeners_RefreshTheVoiceView(t *testing.T) {
 				t.Errorf("view refreshes = %v, want one for guild %d", got, guildID)
 			}
 		})
+	}
+}
+
+func TestEventListeners_UnbindDeletedRoles(t *testing.T) {
+	const guildID, roleID = snowflake.ID(53), snowflake.ID(96)
+	f := &fakeManager{}
+	listeners := EventListeners(f, func(context.Context, snowflake.ID) {})
+	generic := func() *events.GenericEvent { return events.NewGenericEvent(newTestClient(), 0, 0) }
+	for _, e := range []bot.Event{
+		&events.RoleDelete{GenericRole: &events.GenericRole{GenericEvent: generic(), GuildID: guildID, RoleID: roleID}},
+		&events.GuildReady{GenericGuild: &events.GenericGuild{GenericEvent: generic(), GuildID: guildID}},
+		&events.GuildAvailable{GenericGuild: &events.GenericGuild{GenericEvent: generic(), GuildID: guildID}},
+	} {
+		for _, l := range listeners {
+			l.OnEvent(e)
+		}
+	}
+
+	snap := f.snapshotCalls()
+	if want := []snowflakePair{{guildID, roleID}}; !slices.Equal(snap.roleDeletedCalls, want) {
+		t.Errorf("role deletions passed on = %v, want %v", snap.roleDeletedCalls, want)
+	}
+	if want := []snowflake.ID{guildID, guildID}; !slices.Equal(snap.pruneRolesCalls, want) {
+		t.Errorf("role prunes = %v, want one per guild ready and guild available", snap.pruneRolesCalls)
 	}
 }
 

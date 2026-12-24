@@ -69,6 +69,8 @@ type BindingManager interface {
 	UnbindChannel(guildID, userID snowflake.ID)
 	GetBoundChannel(guildID, userID snowflake.ID) (snowflake.ID, bool)
 	ChannelDeleted(guildID, channelID snowflake.ID)
+	RoleDeleted(guildID, roleID snowflake.ID)
+	PruneDeletedRoles(guildID snowflake.ID)
 	OwnerBotID() snowflake.ID
 	BindLocale(guildID snowflake.ID, locale string)
 	UnbindLocale(guildID snowflake.ID)

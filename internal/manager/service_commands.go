@@ -156,6 +156,8 @@ func (m *Service) ForgetGuild(ctx context.Context, guildID snowflake.ID) {
 
 // RemoveSpeaker removes a speaker from a guild's status when they leave the server.
 func (m *Service) RemoveSpeaker(guildID, userID snowflake.ID) {
+	m.unbindRemovedBot(guildID, userID)
+
 	m.mu.Lock()
 	defer m.mu.Unlock()
 

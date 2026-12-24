@@ -108,6 +108,8 @@ type CommandHandlers struct {
 	metrics *telemetry.BotMetrics
 	bundle  *i18n.Bundle
 	wizards setupWizards
+	// addSpeakerPages are the Add Speaker pages waiting for their bot to join.
+	addSpeakerPages setupWizards
 	// guideURL is where Guide buttons link to; empty leaves them out.
 	guideURL string
 }

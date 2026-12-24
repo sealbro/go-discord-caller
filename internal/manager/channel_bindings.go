@@ -68,3 +68,18 @@ func (m *Service) unbindChannels(guildID snowflake.ID, gone func(channelID snowf
 		}
 	}
 }
+
+// unbindRemovedBot drops the channel of a bot that is no longer in guildID.
+func (m *Service) unbindRemovedBot(guildID, botID snowflake.ID) {
+	if _, ok := m.store.GetBoundChannel(guildID, botID); !ok {
+		return
+	}
+	m.store.UnbindChannel(guildID, botID)
+	slog.Info("unbound bot removed from the guild",
+		slog.String("botUserID", botID.String()),
+		slog.String("guildID", guildID.String()),
+	)
+	if deaf, ok := m.raidDeaf.Load(guildID); ok {
+		deaf.(*deafController).Forget(botID)
+	}
+}

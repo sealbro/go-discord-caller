@@ -13,7 +13,7 @@ import (
 // speaker bind menu.  Discord allows 5 action rows per message:
 //   - row 1 = toggle buttons
 //   - rows 2-4 = channel-select menus (one per speaker)
-//   - row 5 = navigation buttons
+//   - row 5 = navigation buttons, with Add Speaker while a pool bot can be invited
 const speakersPerPage = 3
 
 // localeAutoValue is the sentinel select-menu value for "no guild pin — use
@@ -195,8 +195,16 @@ func (h *CommandHandlers) buildSpeakersPageMessage(guildID snowflake.ID, loc *i1
 		components = append(components, discord.NewActionRow(spMenu))
 	}
 
-	// Row 5 — navigation: [Main Menu] + up to 4 page-range jump buttons.
-	const maxPageBtns = 4
+	// Row 5 — navigation: [Main Menu], page-range jump buttons, then
+	// [Add Speaker] while a pool bot can be invited, up to Discord's five a row.
+	canAdd := h.manager.HasAvailableToken(guildID)
+	navButtons := []discord.ActionRowSubComponent{
+		discord.NewSecondaryButton(loc.T("btn.main_menu"), "/speakers/menu"),
+	}
+	maxPageBtns := 4
+	if canAdd {
+		maxPageBtns = 3
+	}
 	windowStart, windowEnd := 0, totalPages
 	if totalPages > maxPageBtns {
 		half := maxPageBtns / 2
@@ -212,9 +220,6 @@ func (h *CommandHandlers) buildSpeakersPageMessage(guildID snowflake.ID, loc *i1
 		}
 	}
 
-	navButtons := []discord.ActionRowSubComponent{
-		discord.NewSecondaryButton(loc.T("btn.main_menu"), "/speakers/menu"),
-	}
 	for p := windowStart; p < windowEnd; p++ {
 		rangeStart := p*speakersPerPage + 1
 		rangeEnd := min((p+1)*speakersPerPage, len(speakers))
@@ -225,6 +230,9 @@ func (h *CommandHandlers) buildSpeakersPageMessage(guildID snowflake.ID, loc *i1
 		} else {
 			navButtons = append(navButtons, discord.NewSecondaryButton(label, customID))
 		}
+	}
+	if canAdd {
+		navButtons = append(navButtons, discord.NewSuccessButton(loc.T("btn.add_speaker"), "/speakers/add"))
 	}
 	components = append(components, discord.NewActionRow(navButtons...))
 

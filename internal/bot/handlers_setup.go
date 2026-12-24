@@ -2,6 +2,7 @@ package bot
 
 import (
 	"errors"
+	"fmt"
 	"log/slog"
 	"slices"
 	"strconv"
@@ -9,6 +10,7 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
 	"github.com/disgoorg/snowflake/v2"
+	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/i18n"
 	"github.com/sealbro/go-discord-caller/internal/manager"
 	"github.com/sealbro/go-discord-caller/internal/store"
@@ -75,6 +77,7 @@ func (h *CommandHandlers) handleDefaultMode(guildID snowflake.ID, loc *i18n.Loca
 
 // handleMainMenu returns the user to the main setup message.
 func (h *CommandHandlers) handleMainMenu(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
+	h.addSpeakerPages.forget(guildID)
 	msg, components := h.buildMainSetupMessage(guildID, loc)
 	return e.UpdateMessage(discord.NewMessageUpdate().
 		WithContent(msg).
@@ -187,14 +190,15 @@ func (h *CommandHandlers) handleToggleSpeaker(guildID snowflake.ID, loc *i18n.Lo
 // handleAddSpeakerButton navigates to the "Add Speaker" sub-page.
 // It resolves the next uninvited pool bot, builds a Discord OAuth2 invite URL
 // pre-targeted at this guild, and shows a link button alongside a Main Menu return.
-// The bot is registered automatically via the GuildMemberJoin event once it accepts the invite.
+// The bot is registered automatically via the GuildMemberJoin event once it
+// accepts the invite, and SpeakerJoined then moves the page on to its channel.
 func (h *CommandHandlers) handleAddSpeakerButton(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
 	botUserID, ok := h.manager.NextSpeakerID(guildID)
 	if !ok {
 		return e.CreateMessage(ephemeral(loc.T("err.no_more_tokens")))
 	}
 
-	return e.UpdateMessage(discord.NewMessageUpdate().
+	if err := e.UpdateMessage(discord.NewMessageUpdate().
 		WithContent(loc.T("speaker.add_title")+"\n"+loc.T("speaker.add_steps")).
 		WithComponents(
 			discord.NewActionRow(
@@ -203,7 +207,29 @@ func (h *CommandHandlers) handleAddSpeakerButton(guildID snowflake.ID, loc *i18n
 			discord.NewActionRow(
 				discord.NewSecondaryButton(loc.T("btn.main_menu"), "/speakers/menu"),
 			),
-		))
+		)); err != nil {
+		return err
+	}
+	h.addSpeakerPages.remember(guildID, loc, editResponse(e.UpdateInteractionResponse))
+	return nil
+}
+
+// buildSpeakerAddedMessage asks for the channel of sp, a speaker that just
+// joined from the Add Speaker page.
+func (h *CommandHandlers) buildSpeakerAddedMessage(guildID snowflake.ID, loc *i18n.Localizer, sp *guild.Speaker) (string, []discord.LayoutComponent) {
+	page := slices.IndexFunc(h.manager.GetStatus(guildID).GetSortedSpeakers(), func(s *guild.Speaker) bool { return s.ID == sp.ID }) / speakersPerPage
+	channelMenu := discord.NewChannelSelectMenu(
+		fmt.Sprintf("/speakers/bind-channel/%s/%d", sp.ID, max(page, 0)),
+		loc.T("setup.bind_speaker_placeholder", "Username", sp.Username),
+	).WithChannelTypes(discord.ChannelTypeGuildVoice)
+	buttons := []discord.ActionRowSubComponent{discord.NewSecondaryButton(loc.T("btn.main_menu"), "/speakers/menu")}
+	if h.manager.HasAvailableToken(guildID) {
+		buttons = append(buttons, discord.NewSuccessButton(loc.T("btn.add_speaker"), "/speakers/add"))
+	}
+	return loc.T("wizard.speaker_channel", "Bot", botMention(sp.ID)), []discord.LayoutComponent{
+		discord.NewActionRow(channelMenu),
+		discord.NewActionRow(buttons...),
+	}
 }
 
 // handleBindChannel updates the voice channel bound to a speaker and refreshes the speaker page.

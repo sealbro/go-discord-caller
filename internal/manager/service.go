@@ -679,8 +679,12 @@ func (m *Service) warmGuildCache(guildID snowflake.ID) {
 			continue // already cached
 		}
 		member, err := m.ownerClient.Rest.GetMember(guildID, botID, rest.WithCtx(ctx))
+		if rest.IsJSONErrorCode(err, rest.JSONErrorCodeUnknownMember) {
+			m.unbindRemovedBot(guildID, botID)
+			continue
+		}
 		if err != nil {
-			continue // bot not in this guild; skip silently
+			continue
 		}
 		m.ownerClient.Caches.AddMember(*member)
 	}

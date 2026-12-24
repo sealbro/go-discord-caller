@@ -116,6 +116,7 @@ func newTestListener(ctx context.Context, token string) (*Listener, error) {
 	if err != nil {
 		return nil, fmt.Errorf("build listener bot client: %w", err)
 	}
+	pool.GuardVoiceManagerClose(client)
 	if err := client.OpenGateway(ctx); err != nil {
 		return nil, fmt.Errorf("open listener bot gateway: %w", err)
 	}

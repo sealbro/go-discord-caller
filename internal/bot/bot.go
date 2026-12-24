@@ -343,6 +343,7 @@ func NewOwnerClient(token string, daveStats *dave.Stats, daveStalls *dave.Encryp
 	if err != nil {
 		return nil, err
 	}
+	pool.GuardVoiceManagerClose(client)
 	caches = client.Caches
 	return client, nil
 }

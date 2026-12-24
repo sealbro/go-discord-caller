@@ -131,7 +131,7 @@ func (s *Service) freshGateway(botUserID snowflake.ID) {
 func newPoolClient(token string, voiceRegion *telemetry.VoiceRegionMetrics, daveStats *dave.Stats, daveStalls *dave.EncryptStalls, freshGateway func(snowflake.ID), extra ...bot.ConfigOpt) (*bot.Client, error) {
 	botUserID, _ := guild.BotUserID(token)
 
-	return disgo.New(token, append([]bot.ConfigOpt{
+	client, err := disgo.New(token, append([]bot.ConfigOpt{
 		bot.WithEventListeners(VoiceRegionListeners(botUserID, voiceRegion)...),
 		bot.WithEventListeners(VoiceJoinTraceListeners(botUserID)...),
 		bot.WithEventListeners(bot.NewListenerFunc(func(*events.Ready) { freshGateway(botUserID) })),
@@ -146,6 +146,11 @@ func newPoolClient(token string, voiceRegion *telemetry.VoiceRegionMetrics, dave
 			voice.WithLogger(telemetry.VoiceLogger(botUserID)),
 		),
 	}, extra...)...)
+	if err != nil {
+		return nil, err
+	}
+	GuardVoiceManagerClose(client)
+	return client, nil
 }
 
 // ConnectPool pre-connects all gateways in the pool concurrently and waits

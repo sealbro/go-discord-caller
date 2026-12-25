@@ -52,6 +52,8 @@ func run(cfg *config.Config) error {
 	var storeOpts []store.Option
 	if cfg.StoreEncryptionKey != nil {
 		storeOpts = append(storeOpts, store.WithEncryptionKey(cfg.StoreEncryptionKey))
+	} else {
+		slog.Warn("store file is not encrypted at rest, set STORE_ENCRYPTION_KEY (openssl rand -base64 32) to encrypt it")
 	}
 	st, err := store.NewYAMLStore(cfg.StorePath, storeOpts...)
 	if err != nil {

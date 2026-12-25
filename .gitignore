@@ -29,7 +29,7 @@ go.work.sum
 # env file
 .env
 .env.integration
-store.yaml
+store.yaml*
 
 # Editor/IDE
 .idea/

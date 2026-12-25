@@ -133,6 +133,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}} non associés"
 status.ally_code: "Code allié"
 status.raid: "Voice raid"
+status.raid_mode: "Mode"
 status.raid_inactive: "⚫ inactif"
 status.priority_mode: "Mode priorité"
 status.priority_mode_on: "actif : les callers ne sont entendus qu'en parlant avec priorité (Détection de la voix ou Appuyer pour parler)"

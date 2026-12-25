@@ -133,6 +133,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}} sin vincular"
 status.ally_code: "Código aliado"
 status.raid: "Voice raid"
+status.raid_mode: "Modo"
 status.raid_inactive: "⚫ inactivo"
 status.priority_mode: "Modo prioridad"
 status.priority_mode_on: "activo: los callers se oyen solo mientras hablan con prioridad (Actividad de voz o Pulsar para hablar)"

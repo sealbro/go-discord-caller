@@ -1,6 +1,7 @@
 package store
 
 import (
+	"crypto/cipher"
 	"fmt"
 	"log/slog"
 	"os"
@@ -71,6 +72,7 @@ type YAMLStore struct {
 	saveMu    sync.Mutex
 	saved     uint64 // newest snapshot on disk; guarded by saveMu
 	writeFile func(path string, data []byte) error
+	aead      cipher.AEAD // nil: the file is plain YAML
 
 	dirtyCh chan struct{} // signals the flush goroutine
 	done    chan struct{} // closed by Close to stop the flush goroutine
@@ -78,7 +80,7 @@ type YAMLStore struct {
 }
 
 // NewYAMLStore opens (or creates) the YAML file at path and loads existing bindings.
-func NewYAMLStore(path string) (*YAMLStore, error) {
+func NewYAMLStore(path string, opts ...Option) (*YAMLStore, error) {
 	s := &YAMLStore{
 		path:       path,
 		channels:   make(map[botKey]snowflake.ID),
@@ -93,10 +95,16 @@ func NewYAMLStore(path string) (*YAMLStore, error) {
 		flushed:    make(chan struct{}),
 		writeFile:  writeFileAtomic,
 	}
+	for _, opt := range opts {
+		if err := opt(s); err != nil {
+			return nil, err
+		}
+	}
 	if err := s.load(); err != nil {
 		return nil, err
 	}
 	slog.Info("yaml store loaded", slog.String("path", path),
+		slog.Bool("encrypted", s.aead != nil),
 		slog.Int("channels", len(s.channels)),
 		slog.Int("roles", len(s.roles)),
 	)
@@ -171,6 +179,13 @@ func (s *YAMLStore) load() error {
 	}
 	if err != nil {
 		return err
+	}
+	if isEncrypted(data) {
+		if data, err = s.open(data); err != nil {
+			return err
+		}
+	} else if s.aead != nil && len(data) > 0 {
+		s.markDirty()
 	}
 
 	var yd yamlData
@@ -248,7 +263,11 @@ func (s *YAMLStore) persist(snap storeSnapshot) error {
 	if snap.seq < s.saved {
 		return nil
 	}
-	if err := s.writeFile(s.path, snap.yaml); err != nil {
+	out, err := s.seal(snap.yaml)
+	if err != nil {
+		return err
+	}
+	if err := s.writeFile(s.path, out); err != nil {
 		return err
 	}
 	s.saved = snap.seq

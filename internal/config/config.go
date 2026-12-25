@@ -228,7 +228,6 @@ func storePath() string {
 func storeEncryptionKey() ([]byte, error) {
 	raw := strings.TrimSpace(os.Getenv("STORE_ENCRYPTION_KEY"))
 	if raw == "" {
-		slog.Warn("store file is not encrypted at rest, set STORE_ENCRYPTION_KEY (openssl rand -base64 32) to encrypt it")
 		return nil, nil
 	}
 	key, err := base64.StdEncoding.DecodeString(raw)

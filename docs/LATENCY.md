@@ -1,6 +1,6 @@
 # End-to-End Audio Latency
 
-## Full Audio Path (e.g. `RaidModeGuildCaller` / many-callers mode)
+## Full Audio Path (e.g. `RaidModeGuildCaller` / Squad callers mode)
 
 ```
 User mic
@@ -26,7 +26,7 @@ User mic
   ▼
 [Listener's Discord client]  Opus decode → speakers
 
-Total: client legs + voice RTT + ~25ms pipeline — roughly 80–140ms in Europe (single guild, many-callers/mix mode; copy mode skips the mixer queue and is lower — see `gdc.opus.copy.queue_depth`)
+Total: client legs + voice RTT + ~25ms pipeline — roughly 80–140ms in Europe (single guild, Squad callers in mix mode; copy mode skips the mixer queue and is lower — see `gdc.opus.copy.queue_depth`)
 ```
 
 ---

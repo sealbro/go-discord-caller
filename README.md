@@ -57,12 +57,12 @@ graph TB
     SP3 -- "▶️ plays back" --> SCH3
 ```
 
-The diagram above shows the default **one-caller** mode. The system uses **two types of Discord bots**:
+The diagram above shows the default **One shot caller** mode. The system uses **two types of Discord bots**:
 
 | Role                   | Description                                                                                                                                                                                                             |
 |------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Owner / Caller bot** | The main bot. It listens in a voice channel, captures audio from members with the configured capture role (never from bots), and fans it out to all speaker bots.                                                                           |
-| **Speaker bots**       | A pool of secondary bots. In default mode each speaker joins its bound channel and plays back relayed audio. In **many-callers** mode (`/start mode:many`) speakers also capture audio, enabling full conference relay. |
+| **Speaker bots**       | A pool of secondary bots. In default mode each speaker joins its bound channel and plays back relayed audio. In **Squad callers** mode (`/start mode:many`) speakers also capture audio, enabling full conference relay. |
 
 All speaker gateways are pre-connected at startup. When a voice raid is started, the owner bot joins its channel, every enabled speaker joins theirs, and audio is streamed in real time via [disgo](https://github.com/disgoorg/disgo) + [godave / libdave](https://github.com/disgoorg/godave) (Discord's DAVE E2EE audio protocol).
 
@@ -77,7 +77,7 @@ config:
   layout: dagre
 ---
 flowchart TB
-    subgraph M1["1️⃣ One caller — /start mode:one"]
+    subgraph M1["1️⃣ One shot caller — /start mode:one"]
         direction LR
         O1["🎙️ Owner"] -->|"🟢 hears"| A1["🔊 Speaker 1"]
         O1 -->|"🟢 hears"| B1["🔊 Speaker 2"]
@@ -86,14 +86,14 @@ flowchart TB
         A1 -.->|"🔇 can't"| B1
     end
 
-    subgraph M2["2️⃣ Many callers — /start mode:many"]
+    subgraph M2["2️⃣ Squad callers — /start mode:many"]
         direction LR
         O2["🎙️ Owner"] <-->|"🟢"| A2["🔊 Speaker 1"]
         O2 <-->|"🟢"| B2["🔊 Speaker 2"]
         A2 <-->|"🟢"| B2
     end
 
-    subgraph M3["3️⃣ One ↔ many / star — /start mode:one_many"]
+    subgraph M3["3️⃣ Lead and squads — /start mode:one_many"]
         direction LR
         O3["🎙️ Owner ⭐ hub"] -->|"🟢 owner → all"| A3["🔊 Speaker 1"]
         O3 -->|"🟢 owner → all"| B3["🔊 Speaker 2"]
@@ -110,20 +110,22 @@ flowchart TB
     linkStyle 2,3,4,12,13 stroke:#ef4444,stroke-width:1.5px,stroke-dasharray:4
 ```
 
-- **1️⃣ One caller** — the owner talks, speakers only listen and can't talk back.
-- **2️⃣ Many callers** — full conference: everyone hears everyone (mix-minus echo prevention).
-- **3️⃣ One ↔ many / star** — the owner is the hub: it hears all speakers, but each speaker only hears the owner, not each other.
+- **1️⃣ One shot caller**, the default: the owner talks, speakers only listen and can't talk back.
+- **2️⃣ Squad callers**: full conference, everyone hears everyone (mix-minus echo prevention).
+- **3️⃣ Lead and squads**: the owner is the hub. It hears all speakers, but each speaker only hears the owner, not each other.
+
+Each server picks its default mode in `/setup`, and `/start mode:` picks another one for a single raid.
 
 ## Features
 
 - **Multi-speaker relay** – unlimited speaker bots, each bound to a different voice channel
 - **Three caller modes** 
-  - default one-caller broadcast (`/start`) or single-caller broadcast (`/start mode:one`) where only the designated caller is captured,
-  - hub-and-spoke broadcast (`/start mode:one_many`) where speakers only hear the owner,
-  - full multi-channel conference (`/start mode:many`) where every bound channel captures and plays back audio with mix-minus echo prevention
+  - **One shot caller** (`mode:one`), the default until a server picks another in `/setup`: a broadcast where only the owner's channel is captured,
+  - **Lead and squads** (`mode:one_many`): hub-and-spoke, where speakers only hear the owner,
+  - **Squad callers** (`mode:many`): a full multi-channel conference where every bound channel captures and plays back audio with mix-minus echo prevention
 - **Automatic audio pause** – bots stop processing audio for channels with no active listeners, reducing idle resource usage
 - **Idle auto-stop** – a raid where no caller speaks, or no one in a speaker's channel hears them, stops by itself after `SESSION_IDLE_TIMEOUT` (see [When a raid ends](docs/VOICE_FLOW.md#when-a-raid-ends))
-- **Inter-guild relay** – guest guilds join a host session via relay code; guests are listener-only by default, or active participants with `mode:many`
+- **Inter-guild relay** – guest guilds join a host session via relay code; guests are listener-only by default, or active participants with **Squad callers** (`mode:many`)
 - **Persistent relay codes** – each guild has a unique 8-character code stored in YAML; shared via `/status` so other servers can join
 - **Per-guild configuration** – capture role, manager role, owner channel, and per-speaker bindings are stored per guild and survive restarts
 - **Interactive setup UI** – paginated slash-command menus with dropdowns, toggle buttons, and quick page-range navigation; no manual config file needed

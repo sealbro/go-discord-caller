@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.1] - 2026-12-25
+
 ### Added
 - **`/status` and the raid start reply show the running raid's mode**: a Mode line names it, such as Squad callers (host) or Squad callers (guest), in the server's language. The start reply shows the mode actually used, which is the server default from `/setup` when `/start` names none.
 

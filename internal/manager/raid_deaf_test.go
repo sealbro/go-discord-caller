@@ -16,79 +16,101 @@ import (
 	"github.com/sealbro/go-discord-caller/internal/raid/pipeline"
 )
 
-// memberUpdateRecorder accepts every member update and records the deaf
-// changes, per member.
-type memberUpdateRecorder struct {
+// heldUndeafenRest accepts every deafen and holds every undeafen until release
+// is closed, the way the guild's shared member-update rate limit makes each
+// one wait its turn.
+type heldUndeafenRest struct {
 	rest.Rest
-	mu        sync.Mutex
-	undeafens map[snowflake.ID]int
+	release   chan struct{}
+	undeafens atomic.Int32
 }
 
-func (r *memberUpdateRecorder) UpdateMember(_ snowflake.ID, userID snowflake.ID, u discord.MemberUpdate, _ ...rest.RequestOpt) (*discord.Member, error) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
+func (r *heldUndeafenRest) UpdateMember(_, _ snowflake.ID, u discord.MemberUpdate, _ ...rest.RequestOpt) (*discord.Member, error) {
 	if u.Deaf != nil && !*u.Deaf {
-		r.undeafens[userID]++
+		r.undeafens.Add(1)
+		<-r.release
 	}
 	return &discord.Member{}, nil
 }
 
-// A speaker deafened at join is undeafened once at teardown, before it leaves:
-// Discord rejects the update once the member is out of voice. A second request
-// would only spend the guild's member-update rate limit.
-func TestTeardownUndeafensASpeakerOnce(t *testing.T) {
+// Speakers leave as soon as the raid stops. Undeafening them first queued one
+// member update per bot on the guild's rate limit, so the last bot left
+// seconds after /stop. The flag is left for the next join to set.
+func TestStopLeavesWithoutUndeafening(t *testing.T) {
+	synctest.Test(t, testStopLeavesWithoutUndeafening)
+}
+
+func testStopLeavesWithoutUndeafening(t *testing.T) {
 	const (
 		speakerID = snowflake.ID(520)
 		channelID = snowflake.ID(521)
 	)
-	rec := &memberUpdateRecorder{undeafens: map[snowflake.ID]int{}}
+	r := &heldUndeafenRest{release: make(chan struct{})}
+	defer close(r.release)
 	conn := &fakeVoiceConn{channelID: channelID}
-	undeafenedBeforeLeave := false
-	conn.setOnClose(func() {
-		rec.mu.Lock()
-		defer rec.mu.Unlock()
-		undeafenedBeforeLeave = rec.undeafens[speakerID] > 0
-	})
-	m := oneSpeakerService(t, speakerID, channelID, &fakeVoiceManager{conn: conn}, rec, channelID)
-
-	if err := runOneCallerSetup(m); err != nil {
-		t.Fatalf("setupSpeakers: %v", err)
-	}
-
-	rec.mu.Lock()
-	defer rec.mu.Unlock()
-	if got := rec.undeafens[speakerID]; got != 1 {
-		t.Errorf("speaker undeafened %d times at teardown, want 1", got)
-	}
-	if !undeafenedBeforeLeave {
-		t.Error("speaker left voice before it was undeafened; the flag would stay set on the member")
-	}
-}
-
-// Deleting a voice channel disconnects the speaker bound to it, and Discord
-// rejects a member voice-state update for a member out of voice (40032). The
-// raid must stop owning that bot's deaf flag, or teardown spends a request,
-// and a slot of the undeafen budget, on an update that cannot succeed.
-func TestTeardownSkipsSpeakerWhoseChannelWasDeleted(t *testing.T) {
-	const (
-		speakerID = snowflake.ID(530)
-		channelID = snowflake.ID(531)
-	)
-	rec := &memberUpdateRecorder{undeafens: map[snowflake.ID]int{}}
-	m := oneSpeakerService(t, speakerID, channelID, &fakeVoiceManager{conn: &fakeVoiceConn{channelID: channelID}}, rec, channelID)
+	m := oneSpeakerService(t, speakerID, channelID, &fakeVoiceManager{conn: conn}, r, channelID)
 
 	ctx := context.Background()
 	setup, err := m.setupSpeakers(ctx, testGuildID, guild.RaidModeOneCaller, nil, m.metrics.ForGuild(ctx, testGuildID), time.Now())
 	if err != nil {
 		t.Fatalf("setupSpeakers: %v", err)
 	}
-	m.ChannelDeleted(testGuildID, channelID)
-	setup.SpeakerCleanup()
+	synctest.Wait()
 
-	rec.mu.Lock()
-	defer rec.mu.Unlock()
-	if got := rec.undeafens[speakerID]; got != 0 {
-		t.Errorf("teardown sent %d undeafen request(s) for a speaker whose channel was deleted, want 0", got)
+	go setup.SpeakerCleanup()
+	synctest.Wait()
+
+	if conn.closeCount() == 0 {
+		t.Error("speaker still in voice after stop: teardown waits on a member update before it leaves")
+	}
+	if got := r.undeafens.Load(); got != 0 {
+		t.Errorf("stop sent %d undeafen request(s), want 0", got)
+	}
+}
+
+// A capture speaker hears only while a caller is in its channel, and the deaf
+// controller undeafens it the moment one arrives. So a flag the last raid left
+// set is cleared at join only when its channel already has a caller: anything
+// else would queue a member update on the guild's rate limit, and hold the
+// owner's join, for a bot that has nobody to hear.
+func TestCaptureJoinUndeafensOnlyWithACaller(t *testing.T) {
+	cases := []struct {
+		name         string
+		callerInRoom bool
+		wantUndeafen bool
+	}{
+		{"caller in the channel", true, true},
+		{"empty channel", false, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				const callerID = snowflake.ID(522)
+				f := withCallerRole(newCallerRoleFixture(t))
+				channel := roleTestChannels[testGuildID][1]
+				f.caches.AddVoiceState(discord.VoiceState{GuildID: testGuildID, ChannelID: &channel, UserID: roleTestSpeakerID, GuildDeaf: true})
+				if tc.callerInRoom {
+					putInVoice(f, callerID, channel, false, roleTestCallerRoleID)
+				}
+				deafs := &deafRest{}
+				f.m.ownerClient.Rest = deafs
+				view := openView(t, f.m, testGuildID)
+				filter := f.m.buildAllowUserFilter(testGuildID, view, StartOptions{})
+
+				ctx := context.Background()
+				setup, err := f.m.setupSpeakers(ctx, testGuildID, guild.RaidModeGuildCaller, filter, f.m.metrics.ForGuild(ctx, testGuildID), time.Now())
+				if err != nil {
+					t.Fatalf("setupSpeakers: %v", err)
+				}
+				undeafened := deafs.has(deafEvent{roleTestSpeakerID, false})
+				setup.SpeakerCleanup()
+				synctest.Wait()
+
+				if undeafened != tc.wantUndeafen {
+					t.Errorf("speaker undeafened at join = %v, want %v (changes %v)", undeafened, tc.wantUndeafen, deafs.changes)
+				}
+			})
+		})
 	}
 }
 
@@ -96,9 +118,8 @@ func TestTeardownSkipsSpeakerWhoseChannelWasDeleted(t *testing.T) {
 // the guild's shared member-update rate limit makes each one wait its turn.
 type heldDeafenRest struct {
 	rest.Rest
-	release   chan struct{}
-	deafens   atomic.Int32
-	undeafens atomic.Int32
+	release chan struct{}
+	deafens atomic.Int32
 }
 
 func (r *heldDeafenRest) UpdateMember(_, _ snowflake.ID, u discord.MemberUpdate, _ ...rest.RequestOpt) (*discord.Member, error) {
@@ -106,7 +127,6 @@ func (r *heldDeafenRest) UpdateMember(_, _ snowflake.ID, u discord.MemberUpdate,
 		return &discord.Member{}, nil
 	}
 	if !*u.Deaf {
-		r.undeafens.Add(1)
 		return &discord.Member{}, nil
 	}
 	r.deafens.Add(1)
@@ -117,7 +137,7 @@ func (r *heldDeafenRest) UpdateMember(_, _ snowflake.ID, u discord.MemberUpdate,
 // The owner joins only after every speaker's setup returns, so a speaker
 // setup that waits for its server-deafen holds the whole raid start behind the
 // guild's member-update rate limit. The deafen only saves decrypt work and must
-// still be sent, and undone at teardown.
+// still be sent.
 func TestSpeakerSetupDoesNotWaitForDeafen(t *testing.T) {
 	synctest.Test(t, testSpeakerSetupDoesNotWaitForDeafen)
 }
@@ -161,9 +181,6 @@ func testSpeakerSetupDoesNotWaitForDeafen(t *testing.T) {
 	}
 	if deafensSent != 1 {
 		t.Errorf("deafen requests sent during setup = %d, want 1", deafensSent)
-	}
-	if got := r.undeafens.Load(); got != 1 {
-		t.Errorf("speaker undeafened %d times at teardown, want 1", got)
 	}
 }
 

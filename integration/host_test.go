@@ -22,8 +22,9 @@ import (
 //     onVoiceLeave → ReconnectBotChannel.
 //   - E9: a speaker dragged out of its channel is returned by onVoiceMove →
 //     OnBotVoiceMove → ReconnectBotChannel. Needs Move Members for the listener.
-//   - E4 + E19: stopping the raid undeafens the speaker, and a restart on the
-//     same manager resumes delivery without touching the gateway.
+//   - E4 + E19: stopping the raid leaves the speaker's deaf flag for its next
+//     join to set, and a restart on the same manager resumes delivery without
+//     touching the gateway.
 //
 // The E19 middle assertion is the load-bearing one. Server deafen is the only
 // lever that stops Discord forwarding RTP — self_deaf is ignored by the voice
@@ -117,10 +118,15 @@ func TestE1_OneCallerLifecycle(t *testing.T) {
 		}
 	})
 
-	phase(t, "E19 undeafened after stop", func(t *testing.T) {
+	phase(t, "E19 deaf flag left after stop", func(t *testing.T) {
 		requireDeafenPower(t, speakerID)
-		waitForDeaf(t, guildID, speakerID, false, deafWait,
-			"speaker should be undeafened by raid teardown")
+		deaf, err := h.Listener.MemberServerDeaf(guildID, speakerID)
+		if err != nil {
+			t.Fatalf("read speaker %s member: %v", speakerID, err)
+		}
+		if !deaf {
+			t.Error("speaker was undeafened at stop: teardown holds every leave behind a member update")
+		}
 	})
 
 	phase(t, "E4 restart resumes audio", func(t *testing.T) {

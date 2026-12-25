@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Speaker bots leave the moment a raid stops**: they used to stay 2 to 7 seconds while the bot undeafened them one by one. They now leave at once, and a speaker is undeafened at its next join only when its channel has a caller to hear.
+
 ## [0.21.0] - 2026-12-25
 
 ### Added

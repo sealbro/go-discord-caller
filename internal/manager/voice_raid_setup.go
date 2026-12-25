@@ -83,7 +83,7 @@ func (m *Service) setupSpeakers(ctx context.Context, guildID snowflake.ID, mode 
 		Joined:         joined,
 		Candidates:     len(candidates),
 		Speakers:       joinedSpeakers,
-		SpeakerCleanup: undeafenThenLeave(deaf, releaseAndLeave),
+		SpeakerCleanup: stopDeafThenLeave(deaf, releaseAndLeave),
 		Outs:           outs,
 		Deaf:           deaf,
 	}, nil
@@ -97,18 +97,16 @@ func (m *Service) ownerOnlySetup(guildID snowflake.ID, filter *AllowFilter) *pip
 	m.raidDeaf.Store(guildID, deaf)
 	release := func() { m.raidDeaf.CompareAndDelete(guildID, deaf) }
 	return &pipeline.Setup{
-		SpeakerCleanup: undeafenThenLeave(deaf, release),
+		SpeakerCleanup: stopDeafThenLeave(deaf, release),
 		Deaf:           deaf,
 	}
 }
 
-// undeafenThenLeave closes the deaf controller before the speakers leave:
-// Discord rejects a member voice-state PATCH once the member is out of voice.
-func undeafenThenLeave(deaf *deafController, leave func()) func() {
+// stopDeafThenLeave stops the deaf controller before the speakers leave, so no
+// pending deafen fires for a bot on its way out.
+func stopDeafThenLeave(deaf *deafController, leave func()) func() {
 	return func() {
-		closeCtx, cancel := context.WithTimeout(context.Background(), deafInFlightWait)
-		deaf.Close(closeCtx)
-		cancel()
+		deaf.Close()
 		leave()
 	}
 }
@@ -237,11 +235,12 @@ func (m *Service) joinSpeakers(ctx context.Context, guildID snowflake.ID, candid
 				leaveWithoutCancel(ctx, gv, guildID)
 				return
 			}
-			if withCapture {
-				// A capture source must hear from its first frame, so a flag
-				// stranded by an earlier session is cleared before it counts as
-				// joined. The router then tells the controller when this speaker
-				// stops being a live capture source.
+			channelID, _ := m.store.GetBoundChannel(guildID, sp.ID)
+			if withCapture && deaf.HasCaller(channelID) {
+				// A capture source with a caller must hear from its first frame,
+				// so a flag left by an earlier session is cleared before it
+				// counts as joined. Without a caller it stays deafened: the
+				// controller undeafens it the moment one arrives.
 				deafCtx, endDeaf := startPhase(attachCtx, "voice.deaf.reconcile",
 					botAttr(sp.ID), attribute.Bool("deaf.want", false))
 				m.reconcileSpeakerDeaf(deafCtx, guildID, sp.ID, true, deaf)

@@ -10,7 +10,6 @@
 package pipeline
 
 import (
-	"context"
 	"time"
 
 	"github.com/disgoorg/snowflake/v2"
@@ -60,8 +59,6 @@ type DeafSink interface {
 	// it is a live capture source: one of sources (source ID → its channel)
 	// with a caller in its channel.
 	Watch(sources map[snowflake.ID]snowflake.ID)
-	// Close stops pending changes and undeafens whatever it left deafened.
-	Close(ctx context.Context)
 }
 
 // Setup captures the common setup result for both host and guest flows.

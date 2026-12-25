@@ -108,12 +108,12 @@ func (m *Service) memberUpdateTurn(ctx context.Context, guildID snowflake.ID) (r
 
 // reconcileSpeakerDeaf brings a freshly joined speaker's server-deaf flag in
 // line with what the raid mode needs, and reports whether it left the speaker
-// deafened. The deaf controller is told so at Register and undoes it at Close.
+// deafened. The deaf controller is told so at Register.
 //
 // Non-capture modes deafen: the bot discards inbound audio anyway, so this
 // just stops Discord sending it. Capture modes undeafen, which is what repairs
-// a flag stranded by a previous non-capture session that never tore down
-// cleanly — without it a speaker would join, look healthy, and capture silence.
+// a flag left by an earlier session: teardown does not undeafen, so without it
+// a speaker would join, look healthy, and capture silence.
 //
 // Failures are logged and swallowed. Deafening is an optimisation, and a raid
 // that refuses to start because a PATCH was rate-limited would trade a large
@@ -141,16 +141,6 @@ func (m *Service) reconcileSpeakerDeaf(ctx context.Context, guildID, speakerID s
 		return false
 	}
 	return true
-}
-
-// traceUndeafen gives a teardown undeafen its own span. Teardown runs outside
-// the raid's trace, and the span's error tells a rate-limit wait ("error
-// locking bucket") from a request Discord was slow to answer.
-func traceUndeafen(ctx context.Context, botID snowflake.ID, undeafen func(context.Context) error) error {
-	ctx, end := startPhase(ctx, "voice.deaf.undeafen", botAttr(botID))
-	err := undeafen(ctx)
-	end(err)
-	return err
 }
 
 // deafenDelay is how long a bot must look idle before it is actually deafened.
@@ -188,12 +178,6 @@ type deafController struct {
 	// delay is how long a bot must look idle before being deafened; overridden
 	// in tests to keep them fast.
 	delay time.Duration
-
-	// applying tracks in-flight apply goroutines so Close can wait for them
-	// before deciding what to undo. Without it, a deafen that fired just
-	// before teardown lands *after* Close has snapshotted, stranding the flag
-	// on a member for good.
-	applying sync.WaitGroup
 
 	mu      sync.Mutex
 	members map[snowflake.ID]*deafMember
@@ -286,11 +270,10 @@ func (c *deafController) Register(botID snowflake.ID, deaf bool) {
 	c.members[botID] = &deafMember{deaf: deaf, want: deaf}
 }
 
-// DeafenInBackground enrols a bot that does not capture and deafens it without
+// DeafenInBackground enrols a bot with nothing to hear and deafens it without
 // waiting for Discord. A raid start must not wait for it: every member update
 // in a guild queues on one rate limit, and the owner joins only after every
-// speaker is set up. The change goes through apply, so Close waits for it
-// before deciding what to undo.
+// speaker is set up.
 func (c *deafController) DeafenInBackground(botID snowflake.ID) {
 	if c == nil {
 		return
@@ -307,7 +290,6 @@ func (c *deafController) DeafenInBackground(botID snowflake.ID) {
 		return
 	}
 	mem.inFlight = true
-	c.applying.Add(1)
 	c.mu.Unlock()
 	c.apply(botID, true)
 }
@@ -397,7 +379,6 @@ func (c *deafController) reconcileLocked(botID snowflake.ID, mem *deafMember, im
 	if !mem.want && immediate {
 		mem.stopTimer()
 		mem.inFlight = true
-		c.applying.Add(1)
 		return true
 	}
 	if mem.timer != nil {
@@ -426,7 +407,6 @@ func (c *deafController) applyAfterDelay(botID snowflake.ID) {
 	}
 	want := mem.want
 	mem.inFlight = true
-	c.applying.Add(1)
 	c.mu.Unlock()
 	c.apply(botID, want)
 }
@@ -434,15 +414,11 @@ func (c *deafController) applyAfterDelay(botID snowflake.ID) {
 // apply issues the REST change off the caller's goroutine. Observe runs on the
 // gateway event goroutine that refreshed the raid's voice view, and a PATCH
 // must never stall event handling.
-// The caller must have counted it in c.applying while still holding c.mu, so
-// Close cannot miss a change it has already admitted.
 //
 // The member's recorded state is updated only after Discord accepts the change.
-// Recording it optimistically would make Close try to undo a deafen that never
-// happened, and would let a failed deafen masquerade as applied.
+// Recording it optimistically would let a failed deafen masquerade as applied.
 func (c *deafController) apply(botID snowflake.ID, deaf bool) {
 	go func() {
-		defer c.applying.Done()
 		ctx, cancel := context.WithTimeout(context.Background(), deafApplyTimeout)
 		defer cancel()
 		err := c.setDeaf(ctx, c.guildID, botID, deaf)
@@ -462,11 +438,13 @@ func (c *deafController) apply(botID snowflake.ID, deaf bool) {
 			// PATCH was in flight, and nothing else would revisit it.
 			undeafen = c.reconcileLocked(botID, mem, err == nil)
 		}
+		// A change still in flight at stop fails once its bot has left voice.
+		stopped := c.closed
 		c.mu.Unlock()
 		if undeafen {
 			c.apply(botID, false)
 		}
-		if err != nil {
+		if err != nil && !stopped {
 			c.noteError(err)
 			slog.WarnContext(ctx, "failed to apply dynamic server-deaf",
 				slog.String("guildID", c.guildID.String()),
@@ -477,34 +455,8 @@ func (c *deafController) apply(botID snowflake.ID, deaf bool) {
 	}()
 }
 
-// deafInFlightWait caps how long closing the controller waits for deaf
-// changes already in flight before deciding which bots to undeafen.
-const deafInFlightWait = 5 * time.Second
-
 // deafApplyTimeout caps a single deaf PATCH, including disgo's rate-limit wait.
 const deafApplyTimeout = 10 * time.Second
-
-// teardownUndeafenBudget caps all of a teardown's undeafens together. The
-// guild refuses a new raid until teardown ends, so Discord stalling on every
-// request must not hold it for N×deafApplyTimeout.
-const teardownUndeafenBudget = 30 * time.Second
-
-// undeafenInTurn runs each undeafen one at a time, each with its own
-// deafApplyTimeout, and stops once teardownUndeafenBudget is spent. It returns
-// how many it never reached.
-func undeafenInTurn(undeafens []func(context.Context)) (skipped int) {
-	budget, cancelBudget := context.WithTimeout(context.Background(), teardownUndeafenBudget)
-	defer cancelBudget()
-	for i, undeafen := range undeafens {
-		if budget.Err() != nil {
-			return len(undeafens) - i
-		}
-		ctx, cancel := context.WithTimeout(budget, deafApplyTimeout)
-		undeafen(ctx)
-		cancel()
-	}
-	return 0
-}
 
 // jsonErrMissingPermissions is Discord's error code for a request the bot is
 // not allowed to make. Returned when the owner bot lacks DEAFEN_MEMBERS or
@@ -547,77 +499,31 @@ func (c *deafController) noteError(err error) {
 		slog.String("guildID", c.guildID.String()))
 }
 
-// Close stops all pending deafens and undeafens every bot this controller left
-// deafened, so a session never strands the flag on a member. It is the only
-// teardown undeafen: every bot reconcileSpeakerDeaf deafens is registered here,
-// in every mode. Safe to call more than once. ctx bounds only the wait for
-// in-flight changes; the undeafens run under undeafenInTurn.
-func (c *deafController) Close(ctx context.Context) {
+// Close stops all pending deafens and makes the controller inert. It undoes
+// nothing: a member's deaf flag can only change while it is in voice, so an
+// undeafen here would hold every speaker's leave behind the guild's
+// member-update rate limit. The flag stays set until the bot's next join, which
+// sets it to what that raid needs. Safe to call more than once.
+func (c *deafController) Close() {
 	if c == nil {
 		return
 	}
 	c.mu.Lock()
-	if c.closed {
-		c.mu.Unlock()
-		return
-	}
+	defer c.mu.Unlock()
 	c.closed = true
 	for _, mem := range c.members {
-		if mem.timer != nil {
-			mem.timer.Stop()
-			mem.timer = nil
-		}
+		mem.stopTimer()
 	}
-	c.mu.Unlock()
+}
 
-	// Wait for applies already in flight before deciding what to undo. A
-	// deafen whose timer fired moments before teardown has not yet recorded
-	// itself, so snapshotting now would skip it and the PATCH would land after
-	// Close returned — leaving the member deafened with nothing left to repair
-	// it. Bounded by ctx: if an apply is wedged, undo what is known rather
-	// than block teardown indefinitely.
-	done := make(chan struct{})
-	go func() {
-		c.applying.Wait()
-		close(done)
-	}()
-	select {
-	case <-done:
-	case <-ctx.Done():
-		slog.WarnContext(ctx, "timed out waiting for in-flight deafen changes; a flag may be left set",
-			slog.String("guildID", c.guildID.String()))
+// HasCaller reports whether channelID holds someone with the caller role, so
+// a capture bot there has someone to hear. With no voice view to ask it
+// answers true, which keeps the bot hearing.
+func (c *deafController) HasCaller(channelID snowflake.ID) bool {
+	if c == nil || c.view == nil {
+		return true
 	}
-
-	c.mu.Lock()
-	var restore []snowflake.ID
-	for botID, mem := range c.members {
-		if mem.deaf {
-			restore = append(restore, botID)
-		}
-	}
-	c.mu.Unlock()
-
-	// One at a time: the undeafens queue on the guild's shared member-update
-	// rate limit, and a deadline started early would be spent waiting.
-	undeafens := make([]func(context.Context), 0, len(restore))
-	for _, botID := range restore {
-		undeafens = append(undeafens, func(reqCtx context.Context) {
-			err := traceUndeafen(reqCtx, botID, func(ctx context.Context) error {
-				return c.setDeaf(ctx, c.guildID, botID, false)
-			})
-			if err != nil {
-				slog.WarnContext(ctx, "failed to undeafen bot on session close; next capture raid will repair it",
-					slog.String("guildID", c.guildID.String()),
-					slog.String("botID", botID.String()),
-					slog.Any("err", err))
-			}
-		})
-	}
-	skipped := undeafenInTurn(undeafens)
-	if skipped > 0 {
-		slog.WarnContext(ctx, "teardown undeafen budget spent; bots left deafened until the next capture raid",
-			slog.String("guildID", c.guildID.String()), slog.Int("skipped", skipped))
-	}
+	return len(c.view.EnumerateCallers(channelID, c.roleID)) > 0
 }
 
 // isDisabled reports whether the permission latch has tripped. Test-only.
@@ -630,7 +536,7 @@ func (c *deafController) isDisabled() bool {
 // deafControllerOf recovers the concrete controller from the Setup's DeafSink.
 //
 // pipeline.DeafSink deliberately exposes only what pipelines need (Register /
-// Observe / Close); reconcileSpeakerDeaf additionally reports permission
+// Watch); reconcileSpeakerDeaf additionally reports permission
 // failures through noteError, which is manager-internal. manager is the only
 // implementer of DeafSink, so this assertion always succeeds — and every
 // controller method is nil-safe, so a future second implementer degrades to

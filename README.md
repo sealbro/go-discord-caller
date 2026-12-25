@@ -188,6 +188,7 @@ Configuration is loaded from environment variables (a `.env` file in the working
 | `MIXER_MAX_BITRATE`           | ❌        | Highest bitrate for mixed audio, which follows the voice channel's bitrate up to it: `8000`–`510000` bit/s (default: `64000`) |
 | `SETUP_GUIDE_URL`             | ❌        | Where the Guide buttons in `/setup`, the setup wizard and refusals link to, e.g. `https://gocaller.bot/get-started/#set-up`; empty or unset hides them |
 | `STORE_PATH`                  | ❌        | Path to the YAML persistence file (default: `store.yaml`)                                               |
+| `STORE_ENCRYPTION_KEY`        | ❌        | Encrypts the store file at rest (AES-256-GCM): base64 of 32 bytes, e.g. `openssl rand -base64 32`. A plain file is rewritten encrypted. Keep the key: the file cannot be read without it |
 | `OTEL_ENDPOINT`               | ❌        | OTLP gRPC endpoint for traces, metrics, and logs (e.g. `alloy:4317`); empty or unset disables telemetry |
 | `OTEL_METRIC_EXPORT_INTERVAL` | ❌        | How often metrics are sent, in milliseconds (default: `60000`) |
 | `PYROSCOPE_ENDPOINT`          | ❌        | Pyroscope push URL for continuous profiling (e.g. `http://alloy:4040`); empty or unset disables it      |

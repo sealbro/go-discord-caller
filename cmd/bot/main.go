@@ -49,7 +49,11 @@ func run(cfg *config.Config) error {
 
 	telemetry.SetVoiceLogLevel(cfg.VoiceLogLevel)
 
-	st, err := store.NewYAMLStore(cfg.StorePath)
+	var storeOpts []store.Option
+	if cfg.StoreEncryptionKey != nil {
+		storeOpts = append(storeOpts, store.WithEncryptionKey(cfg.StoreEncryptionKey))
+	}
+	st, err := store.NewYAMLStore(cfg.StorePath, storeOpts...)
 	if err != nil {
 		return failed("failed to open store", err, slog.String("path", cfg.StorePath))
 	}

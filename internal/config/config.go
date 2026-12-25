@@ -1,6 +1,7 @@
 package config
 
 import (
+	"encoding/base64"
 	"fmt"
 	"log/slog"
 	"net/url"
@@ -31,6 +32,9 @@ type Config struct {
 	SpeakerTokens []string
 	// StorePath is the path to the YAML persistence file (default: store.yaml)
 	StorePath string
+	// StoreEncryptionKey, from STORE_ENCRYPTION_KEY (base64 of 32 bytes),
+	// encrypts the store file at rest. Empty keeps the file plain YAML.
+	StoreEncryptionKey []byte
 	// OtelEndpoint is the OTLP gRPC endpoint (e.g. "alloy:4317"); empty disables telemetry
 	OtelEndpoint string
 	// PyroscopeEndpoint is the Pyroscope push URL (e.g. "http://alloy:4040"); empty disables profiling
@@ -83,6 +87,11 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("DISCORD_OWNER_BOT_TOKEN environment variable is required")
 	}
 
+	storeKey, err := storeEncryptionKey()
+	if err != nil {
+		return nil, err
+	}
+
 	speakerTokens := loadSpeakerTokens()
 	if len(speakerTokens) == 0 {
 		slog.Warn("no speaker tokens configured; voice relay will not work — set DISCORD_SPEAKER_BOT_TOKEN_1 (and _2, _3 …)")
@@ -92,6 +101,7 @@ func Load() (*Config, error) {
 		OwnerBotToken:      ownerToken,
 		SpeakerTokens:      speakerTokens,
 		StorePath:          storePath(),
+		StoreEncryptionKey: storeKey,
 		OtelEndpoint:       os.Getenv("OTEL_ENDPOINT"),
 		PyroscopeEndpoint:  os.Getenv("PYROSCOPE_ENDPOINT"),
 		LogLevel:           parseLogLevel(os.Getenv("LOG_LEVEL")),
@@ -211,6 +221,24 @@ func storePath() string {
 		return p
 	}
 	return "store.yaml"
+}
+
+// storeEncryptionKey decodes STORE_ENCRYPTION_KEY. A set but unusable key is an
+// error: starting with a plain store would silently undo the encryption.
+func storeEncryptionKey() ([]byte, error) {
+	raw := strings.TrimSpace(os.Getenv("STORE_ENCRYPTION_KEY"))
+	if raw == "" {
+		slog.Warn("store file is not encrypted at rest, set STORE_ENCRYPTION_KEY (openssl rand -base64 32) to encrypt it")
+		return nil, nil
+	}
+	key, err := base64.StdEncoding.DecodeString(raw)
+	if err != nil {
+		return nil, fmt.Errorf("STORE_ENCRYPTION_KEY is not valid base64")
+	}
+	if len(key) != 32 {
+		return nil, fmt.Errorf("STORE_ENCRYPTION_KEY decodes to %d bytes, want 32 (openssl rand -base64 32)", len(key))
+	}
+	return key, nil
 }
 
 // parseVoiceLogLevel parses VOICE_LOG_LEVEL (debug, info, warn, error, or off)

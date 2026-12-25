@@ -128,6 +128,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}}개 연결 안 됨"
 status.ally_code: "동맹 코드"
 status.raid: "보이스 레이드"
+status.raid_mode: "모드"
 status.raid_inactive: "⚫ 비활성"
 status.priority_mode: "우선 모드"
 status.priority_mode_on: "켜짐: 우선으로 말하는 동안에만 콜러의 목소리가 들립니다(음성 감지 또는 눌러서 말하기)"

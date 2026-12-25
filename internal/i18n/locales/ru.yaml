@@ -143,6 +143,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}} не привязаны"
 status.ally_code: "Ally-код"
 status.raid: "Голосовой рейд"
+status.raid_mode: "Режим"
 status.raid_inactive: "⚫ неактивен"
 status.priority_mode: "Режим приоритета"
 status.priority_mode_on: "включён: callers слышны, только пока говорят с приоритетом («Активация по голосу» или «Нажми и говори»)"

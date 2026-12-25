@@ -3,6 +3,7 @@ package bot
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log/slog"
 	"slices"
 
@@ -200,6 +201,7 @@ func (h *CommandHandlers) startHostRaid(e interactionReply, cmdCtx context.Conte
 		} else {
 			msg = loc.T("raid.started")
 		}
+		msg += h.raidModeLine(loc, guildID)
 		// A missing permission already refused the start, so what is left is the
 		// role order: the raid works either way, and the tip is appended to the
 		// success message rather than blocking it.
@@ -228,6 +230,16 @@ func (h *CommandHandlers) logAccessRefusal(ctx context.Context, msg string, guil
 		slog.Any("err", errMissingChannelPermissions),
 		slog.Bool("ownerDenied", ownerDenied),
 		slog.Int("speakersDenied", speakersDenied))
+}
+
+// raidModeLine names the mode the raid runs in, which /start may have taken
+// from the server's default, or nothing when the raid has already ended.
+func (h *CommandHandlers) raidModeLine(loc *i18n.Localizer, guildID snowflake.ID) string {
+	status := h.manager.GetStatus(guildID)
+	if status.Session == nil {
+		return ""
+	}
+	return fmt.Sprintf("\n**%s:** %s", loc.T("status.raid_mode"), status.Session.Mode.Pretty(loc))
 }
 
 // speakersJoinedLine reports how many of the speakers the raid tried are now in

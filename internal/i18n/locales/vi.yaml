@@ -133,6 +133,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}} chưa liên kết"
 status.ally_code: "Mã đồng minh"
 status.raid: "Raid thoại"
+status.raid_mode: "Chế độ"
 status.raid_inactive: "⚫ không hoạt động"
 status.priority_mode: "Chế độ ưu tiên"
 status.priority_mode_on: "bật: chỉ nghe được người chỉ huy khi họ nói ở chế độ ưu tiên (Phát hiện giọng nói hoặc Nhấn để nói)"

@@ -143,6 +143,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}} niepowiązanych"
 status.ally_code: "Kod sojusznika"
 status.raid: "Voice raid"
+status.raid_mode: "Tryb"
 status.raid_inactive: "⚫ nieaktywny"
 status.priority_mode: "Tryb priorytetu"
 status.priority_mode_on: "włączony: callerzy są słyszalni tylko, gdy mówią z priorytetem (Aktywność głosowa lub Naciśnij i mów)"

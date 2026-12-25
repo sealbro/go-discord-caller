@@ -133,6 +133,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}} bağlı değil"
 status.ally_code: "Müttefik Kodu"
 status.raid: "Sesli Baskın"
+status.raid_mode: "Mod"
 status.raid_inactive: "⚫ pasif"
 status.priority_mode: "Öncelik modu"
 status.priority_mode_on: "açık: callerlar yalnızca öncelikli konuşurken duyulur (Ses Etkinliği veya Bas-Konuş)"

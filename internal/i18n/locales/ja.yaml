@@ -128,6 +128,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}} 台未割り当て"
 status.ally_code: "同盟コード"
 status.raid: "ボイスレイド"
+status.raid_mode: "モード"
 status.raid_inactive: "⚫ 停止中"
 status.priority_mode: "優先モード"
 status.priority_mode_on: "オン：優先で話している間だけコーラーの声が届きます（音声検出またはプッシュ・トゥ・トーク）"

@@ -285,3 +285,18 @@ func TestRenderWarnsWhenCaptureRoleLacksPrioritySpeaker(t *testing.T) {
 		t.Fatalf("warning shown with priority mode off:\n%s", got)
 	}
 }
+
+func TestRenderShowsTheRunningRaidMode(t *testing.T) {
+	s := *NewStatus(1, 2)
+	if got := s.Render(nil); strings.Contains(got, "**Mode:**") {
+		t.Fatalf("raid mode shown without a session:\n%s", got)
+	}
+
+	for _, mode := range []RaidMode{RaidModeGuildCaller, RaidModeAllyListener} {
+		s.Session = &Session{Mode: mode}
+		want := "**Mode:** " + mode.Pretty(nil)
+		if got := s.Render(nil); !strings.Contains(got, want) {
+			t.Errorf("%s raid: status does not show %q:\n%s", mode, want, got)
+		}
+	}
+}

@@ -565,6 +565,33 @@ func TestStartReplyCountsJoinedSpeakers(t *testing.T) {
 	}
 }
 
+// The reply names the mode the raid actually runs in, which is the server's
+// default from /setup when /start names none.
+func TestStartReplyNamesTheRunningMode(t *testing.T) {
+	t.Parallel()
+	const running = guild.RaidModeOneManyGuildCaller
+	var started atomic.Bool
+	m := &fakeManager{
+		startFn: func(guild.RaidMode) (ally.Code, error) {
+			started.Store(true)
+			return "", nil
+		},
+		statusFn: func(g snowflake.ID) guild.Status {
+			st := statusWithSpeakers(1, true)(g)
+			if started.Load() {
+				st.Session = &guild.Session{Mode: running}
+			}
+			return st
+		},
+	}
+	h := newInteractionHarness(t, m)
+	h.dispatch(slashPayload(memberJSON(permManage), "start"))
+	want := "**" + en.T("status.raid_mode") + ":** " + running.Pretty(en)
+	if got := h.followUp(); !strings.Contains(got, want) {
+		t.Errorf("start reply = %q, want it to contain %q", got, want)
+	}
+}
+
 func TestSetupCommand(t *testing.T) {
 	t.Parallel()
 	t.Run("opens the main menu once a raid can start", func(t *testing.T) {

@@ -128,6 +128,7 @@ status.speakers_unbound_count:
   other: "⚠️ {{.Count}} 個未綁定"
 status.ally_code: "盟友碼"
 status.raid: "語音團戰"
+status.raid_mode: "模式"
 status.raid_inactive: "⚫ 未進行"
 status.priority_mode: "優先模式"
 status.priority_mode_on: "開啟：指揮只有以優先方式說話時才會被聽到（語音活動或按鍵通話）"

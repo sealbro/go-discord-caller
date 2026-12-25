@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-25
+
 ### Added
-- **Store file encrypted at rest**: set `STORE_ENCRYPTION_KEY` (base64 of 32 bytes) and the bot encrypts its setup file with AES-256-GCM. An existing plain file is read and rewritten encrypted within a second. Keep the key: without it the bot refuses to start rather than overwrite the setup. Unset, the file stays plain YAML as before.
 - **Default raid mode in `/setup`**: pick the mode `/start` uses when it names none, so a server that always runs Squad callers or Lead and squads just runs `/start`. `/start mode:` still picks another mode for one raid. Joining another server's raid with a code is unchanged. The `/start` hint pointing to `/setup` may take up to an hour to appear.
+- **Store file encrypted at rest**: set `STORE_ENCRYPTION_KEY` (base64 of 32 bytes) and the bot encrypts its setup file with AES-256-GCM. An existing plain file is read and rewritten encrypted within a second. Keep the key: without it the bot refuses to start rather than overwrite the setup. Unset, the file stays plain YAML as before.
 - **Log says why `/start` did not start a raid**: a start or a join refused for missing channel permissions is now logged like every other refusal, with whether the owner bot and how many speakers lack them. Opening the setup wizard is logged with the command used and what the server still has to set up.
 
 ### Changed
@@ -18,10 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Voice connections closed with code 4014 or 4022 are kept until Discord says what happened**: Discord also sends these codes when a bot is moved to another channel, so the voice library (disgo 0.21.0) now waits for the move or the removal that follows instead of leaving voice at once. For these codes, `gdc_voice_gateway_close_total` with `reconnect="false"` no longer means the bot left voice.
 
 ### Fixed
+- **A speaker that recovered from a dropped voice connection no longer drops out again**: the bot was rejoined after 5 s, but its old connection kept trying to reopen, gave up about 30 s after the drop and took the bot out of the channel a second time. Each drop now costs one short outage instead of two.
 - **Deleting the caller or manager role no longer leaves the bot bound to it**: with a deleted caller role still set, a raid relayed nobody and `/setup` did not ask for a new role. The bot now forgets a role when it is deleted, including one deleted while the bot was offline, so `/start` asks for a new one.
 - **A speaker bot removed from the server no longer keeps its voice channel**: its channel stayed saved, so `/setup` went on showing it. It is now cleared when the bot leaves, and at startup for a bot removed while the bot was offline.
 - **The Add Speaker page moves on once the invited bot joins**: it kept showing the invite steps, so the new speaker's channel had to be set from Bind Speakers. It now asks for that channel, with Main Menu and Add Speaker to invite another. Bind Speakers also has an Add Speaker button while a bot can still be invited.
-- **A speaker that recovered from a dropped voice connection no longer drops out again**: the bot was rejoined after 5 s, but its old connection kept trying to reopen, gave up about 30 s after the drop and took the bot out of the channel a second time. Each drop now costs one short outage instead of two.
 
 ## [0.20.4] - 2026-12-20
 

@@ -37,9 +37,9 @@ Albion Online zerg fights put a whole alliance on the same target while parties 
 3. Bind the owner bot to the command channel, add speaker bots with **Add Speaker**, and bind each one to a squad voice channel.
 4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.
 
-Need more than one caller? Use `/start mode:many` for a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Use `/start mode:one_many`. Details: [how it works](../voice-flow.md).
+Need more than one caller? Pick **Squad callers**, a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Pick **Lead and squads**. Set the server's default mode in `/setup`, or choose one in `/start` for a single raid. Details: [how it works](../voice-flow.md).
 
-Want callers to talk to their own channel and reach everyone only on a key? Turn on priority mode: `/start priority:True`, or make it the default in `/setup`. Setup: [priority mode](teamspeak-alternative.md#whisper-style-calls-with-priority-mode).
+Want callers to talk to their own channel and reach everyone only on a key? Turn on priority mode as the default in `/setup`, or switch it during a raid with the button in `/status`. Setup: [priority mode](teamspeak-alternative.md#whisper-style-calls-with-priority-mode).
 
 ## Related
 

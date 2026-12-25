@@ -24,9 +24,9 @@ For other servers, a relay code links the guilds so the same call reaches allied
 
 ## Can members talk back?
 
-Yes. `/start mode:many` is a conference where everyone hears everyone except themselves (mix-minus), and `/start mode:one_many` lets the caller hear the squads while squads hear only the caller.
+Yes. **Squad callers** mode is a conference where everyone hears everyone except themselves (mix-minus), and **Lead and squads** lets the caller hear the squads while squads hear only the caller.
 
-Want callers to chat with their own squad and reach everyone only on purpose? Turn on priority mode (`/start priority:True`): a caller is relayed only while speaking with Discord's priority key, like a whisper key on TeamSpeak. Setup: [priority mode](teamspeak-alternative.md#whisper-style-calls-with-priority-mode).
+Want callers to chat with their own squad and reach everyone only on purpose? Turn on priority mode (the default in `/setup`, or the button in `/status` during a raid): a caller is relayed only while speaking with Discord's priority key, like a whisper key on TeamSpeak. Setup: [priority mode](teamspeak-alternative.md#whisper-style-calls-with-priority-mode).
 
 ## Set it up in a few minutes
 
@@ -35,7 +35,7 @@ Want callers to chat with their own squad and reach everyone only on purpose? Tu
 3. Bind the owner bot to the command channel, add speaker bots with **Add Speaker**, and bind each one to a squad voice channel.
 4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.
 
-Need more than one caller? Use `/start mode:many` for a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Use `/start mode:one_many`. Details: [how it works](../voice-flow.md).
+Need more than one caller? Pick **Squad callers**, a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Pick **Lead and squads**. Set the server's default mode in `/setup`, or choose one in `/start` for a single raid. Details: [how it works](../voice-flow.md).
 
 *The hosted bot is free to use and has a limited number of speakers; at peak times, when load is high, capacity may be limited ([terms](../terms.md)). Self-hosting is free under the Elastic License 2.0 with unlimited speakers and servers.*
 

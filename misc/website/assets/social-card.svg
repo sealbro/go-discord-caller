@@ -90,8 +90,8 @@
       </g>
       <g text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="22" fill="#8b93d6">
         <text x="314" y="180">solid: every mode</text>
-        <text x="314" y="210">dashed: mode:one-many · mode:many</text>
-        <text x="314" y="240">dotted: mode:many</text>
+        <text x="314" y="210">dashed: Lead and squads, Squad callers</text>
+        <text x="314" y="240">dotted: Squad callers</text>
       </g>
     </g>
   </g>

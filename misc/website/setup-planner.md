@@ -62,4 +62,4 @@ Five short questions, one at a time. Your setup steps come at the end. The page 
 
 <noscript>The planner needs JavaScript. The same steps, without the planner: <a href="../get-started/#set-up">Set up in your server</a>.</noscript>
 
-The steps follow [Set up in your server](get-started.md#set-up); [caller modes](get-started.md#caller-modes) shows who hears whom in each mode.
+The steps follow [Set up in your server](get-started.md#set-up); [caller modes](modes.md) shows who hears whom in each mode.

@@ -5,7 +5,9 @@
 ## Docs
 
 - [Home](https://gocaller.bot/): what it does, hosted or self-hosted
-- [Get started](https://gocaller.bot/get-started/): modes, setup steps, quick start, self-hosting
+- [Get started](https://gocaller.bot/get-started/): setup steps for the hosted or a self-hosted bot
+- [Caller modes](https://gocaller.bot/modes/): who hears whom in each mode, priority mode, allied servers
+- [Self-host](https://gocaller.bot/self-host/): run your own bots in Docker
 - [Setup planner](https://gocaller.bot/setup-planner/): pick a mode and count the speaker bots you need
 - [Free vs paid shot-caller bots](https://gocaller.bot/free-shot-caller-bot/)
 - [How it works](https://gocaller.bot/voice-flow/)

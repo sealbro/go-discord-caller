@@ -6,20 +6,17 @@
 
   var MODES = {
     one: {
-      name: "One caller",
-      start: "/start",
+      name: "One shot caller",
       callers: "your shot callers",
       raid: "the shot caller joins the owner bot's channel. Run",
     },
     many: {
-      name: "Many callers",
-      start: "/start mode:many",
+      name: "Squad callers",
       callers: "everyone who should be heard, usually one or two per channel",
       raid: "callers stay in their own channels. Run",
     },
     one_many: {
-      name: "One ↔ many",
-      start: "/start mode:one_many",
+      name: "Lead and squads",
       callers: "the leader and one squad lead per channel",
       raid: "the leader joins the owner bot's channel, squad leads stay in their channels. Run",
     },
@@ -46,7 +43,7 @@
     } else {
       steps.push(
         "Create one owner bot and " + bots + " in the Discord Developer Portal and run " +
-          'go-discord-caller with their tokens (<a href="../get-started/#quick-start-docker">Quick start</a>). Invite the owner bot with the link it logs at startup.'
+          'go-discord-caller with their tokens (<a href="../self-host/">Self-host</a>). Invite the owner bot with the link it logs at startup.'
       );
     }
     steps.push(
@@ -74,18 +71,30 @@
           'More: <a href="../guides/teamspeak-alternative/#whisper-style-calls-with-priority-mode">priority mode</a>.'
       );
     }
-    var start = mode.start + (priority ? " priority:True" : "");
+    if (mode !== MODES.one || priority) {
+      var defaults = [];
+      if (mode !== MODES.one) {
+        defaults.push("pick <strong>" + mode.name + "</strong> in <strong>Default mode for /start</strong>");
+      }
+      if (priority) {
+        defaults.push("turn on <strong>Priority by default</strong>");
+      }
+      steps.push(
+        "In <code>/setup</code>, " + defaults.join(" and ") + ", so every <code>/start</code> uses " +
+          (defaults.length > 1 ? "them" : "it") + "."
+      );
+    }
     steps.push(
-      "Raid night: " + mode.raid + " <code>" + start + "</code>. <code>/stop</code> ends the raid." +
-        (priority ? " To always start in priority mode, turn on <strong>Priority mode by default</strong> in <code>/setup</code>." : "")
+      "Raid night: " + mode.raid + " <code>/start</code>. <code>/stop</code> ends the raid." +
+        (priority ? " The button in <code>/status</code> turns priority mode on or off during a raid." : "")
     );
     if (allies) {
       steps.push(
         "Allies: share the relay code from the start reply or <code>/status</code>. They do the same steps in " +
           "their own server and run <code>/start code:</code> with your code. " +
           (mode === MODES.one
-            ? "In One caller mode they listen only."
-            : "If they add the same <code>mode:</code> as you, their callers are heard back.")
+            ? "In One shot caller mode they listen only."
+            : "If they pick the same mode as you, their callers are heard back.")
       );
     }
 

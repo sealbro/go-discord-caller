@@ -19,6 +19,7 @@ theme:
   name: material
   custom_dir: misc/overrides
   favicon: favicon.svg
+  logo: favicon.svg
   font: false
   icon:
     repo: fontawesome/brands/github
@@ -51,6 +52,7 @@ extra_css:
 
 extra_javascript:
   - javascripts/planner.js
+  - javascripts/video.js
 
 plugins:
   - search
@@ -81,6 +83,8 @@ markdown_extensions:
 nav:
   - Home: index.md
   - Get started: get-started.md
+  - Caller modes: modes.md
+  - Self-host: self-host.md
   - Setup planner: setup-planner.md
   - Free Shot Caller Bot: free-shot-caller-bot.md
   - How it works: voice-flow.md

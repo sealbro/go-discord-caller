@@ -20,7 +20,7 @@ Many guilds keep a separate TeamSpeak or Mumble server only because Discord make
 | Extra app and login | Yes | No, members already use Discord |
 | One voice to many channels | One big room | Caller speaks once, each squad channel hears it |
 | Allied guilds | Share one server | Each guild keeps its own server; link with a relay code |
-| Many callers | Everyone in one room | Conference mode with mix-minus (no echo) |
+| Many callers | Everyone in one room | **Squad callers** mode: a conference with mix-minus (no echo) |
 | Squad talk vs. calls to everyone | A whisper or shout key reaches other channels | Priority mode: talk to your own channel as usual, press Discord's priority key to reach every squad |
 | Hosting | You run the server | Hosted bot, or self-host with Docker |
 
@@ -30,7 +30,7 @@ On TeamSpeak or Mumble a commander talks to their own channel and holds a whispe
 
 1. Server Settings → Roles → the capture role → turn on **Priority Speaker**.
 2. Each caller adds a keybind in User Settings → Keybinds: **Voice Activity Priority** (press, then speak) or **Push to Talk (Priority)** (hold while speaking).
-3. Run `/start priority:True`, or make it the default in `/setup`. The `/status` button turns it on or off during a raid.
+3. Make it the server default in `/setup`, or turn it on or off during a raid with the button in `/status`.
 
 Priority keybinds exist only in Discord's desktop app, so callers on a phone are not relayed while priority mode is on.
 
@@ -45,7 +45,7 @@ Be realistic: if your community wants positional audio, a client-side overlay, o
 3. Bind the owner bot to the command channel, add speaker bots with **Add Speaker**, and bind each one to a squad voice channel.
 4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.
 
-Need more than one caller? Use `/start mode:many` for a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Use `/start mode:one_many`. Details: [how it works](../voice-flow.md).
+Need more than one caller? Pick **Squad callers**, a conference where everyone hears everyone except themselves (mix-minus). Want squads to stay silent toward each other? Pick **Lead and squads**. Set the server's default mode in `/setup`, or choose one in `/start` for a single raid. Details: [how it works](../voice-flow.md).
 
 *The hosted bot is free to use and has a limited number of speakers; at peak times, when load is high, capacity may be limited ([terms](../terms.md)). Self-hosting is free under the Elastic License 2.0 with unlimited speakers and servers.*
 

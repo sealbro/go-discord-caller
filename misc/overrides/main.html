@@ -2,6 +2,8 @@
 
 {#- SEO: Open Graph + Twitter Card + JSON-LD structured data -#}
 {% block extrahead %}
+  <link rel="icon" href="{{ 'favicon.ico' | url }}" sizes="48x48">
+  <link rel="apple-touch-icon" href="{{ 'apple-touch-icon.png' | url }}">
   {% set title = page.meta.title if page and page.meta and page.meta.title else (page.title if page and page.title else config.site_name) %}
   {% set description = page.meta.description if page and page.meta and page.meta.description else config.site_description %}
   {% set keywords = page.meta.keywords if page and page.meta and page.meta.keywords else config.extra.keywords %}

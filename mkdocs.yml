@@ -18,6 +18,7 @@ site_dir: misc/www
 theme:
   name: material
   custom_dir: misc/overrides
+  favicon: favicon.svg
   font: false
   icon:
     repo: fontawesome/brands/github

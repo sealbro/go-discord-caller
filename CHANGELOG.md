@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **`/status` shows the running raid's mode**: under Voice Raid, a Mode line names it, such as Squad callers (host) or Squad callers (guest), in the server's language.
+- **`/status` and the raid start reply show the running raid's mode**: a Mode line names it, such as Squad callers (host) or Squad callers (guest), in the server's language. The start reply shows the mode actually used, which is the server default from `/setup` when `/start` names none.
 
 ### Fixed
 - **Speaker bots leave the moment a raid stops**: they used to stay 2 to 7 seconds while the bot undeafened them one by one. They now leave at once, and a speaker is undeafened at its next join only when its channel has a caller to hear.

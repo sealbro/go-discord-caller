@@ -16,7 +16,6 @@ type watchRecorder struct {
 }
 
 func (*watchRecorder) Register(snowflake.ID, bool) {}
-func (*watchRecorder) Close(context.Context)       {}
 func (w *watchRecorder) Watch(sources map[snowflake.ID]snowflake.ID) {
 	w.mu.Lock()
 	defer w.mu.Unlock()

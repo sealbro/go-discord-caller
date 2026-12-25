@@ -72,13 +72,13 @@ func requireListenerCaller(t *testing.T) {
 // healthy, and capture nothing. reconcileSpeakerDeaf clears the flag on every
 // capture-mode join for exactly this reason.
 //
-// The test strands the flag the way a crash does: deafen the speaker while it
-// is connected during a capture raid (capture teardown has no undeafen step, so
-// the flag survives the stop), then start a fresh capture raid and require that
-// the join repaired it.
+// The test strands the flag the way a crash or a non-capture raid does:
+// deafen the speaker while it is connected during a capture raid (teardown has
+// no undeafen step, so the flag survives the stop), then start a fresh capture
+// raid and require that the join repaired it.
 //
-// The speaker's channel needs a caller throughout. Without one the bot deafens
-// the speaker itself and undoes that on stop, erasing the stranded flag.
+// The speaker's channel needs a caller throughout: a capture join clears the
+// flag only when its channel has someone to hear.
 func TestE20_CaptureRaidRepairsStrandedDeaf(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
@@ -108,7 +108,7 @@ func TestE20_CaptureRaidRepairsStrandedDeaf(t *testing.T) {
 	waitForDeaf(t, guildID, speakerID, false, deafWait, "capture-mode speaker should hear")
 
 	// Strand the flag while the speaker is connected (Discord rejects the PATCH
-	// otherwise). Capture-mode teardown has no undeafen step, so this survives
+	// otherwise). Teardown has no undeafen step, so this survives
 	// the stop below — the same state a crash leaves behind.
 	if err := h.Listener.SetServerDeaf(guildID, speakerID, true); err != nil {
 		t.Fatalf("strand deaf flag on speaker %s: %v", speakerID, err)

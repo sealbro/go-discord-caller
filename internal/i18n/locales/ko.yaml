@@ -147,7 +147,6 @@ status.raid_guest:
   other: "🔴 게스트 릴레이 → {{.Host}} (스피커 {{.Count}}개 참여)"
 
 status.summary_active: "🔴 진행 중 · {{.Mode}} · 레이드 채널 수: {{.N}}"
-status.you_not_in_voice: "음성 채널에 있지 않습니다."
 status.you_channel_outside: "{{.Channel}} 채널은 레이드에 포함되지 않습니다."
 status.you_channel_relayed: "{{.Channel}} 채널은 레이드 중입니다: 이 채널의 콜러 목소리가 중계됩니다."
 status.you_channel_listen: "{{.Channel}} 채널은 레이드 중이며 듣기만 합니다: 이 모드에서는 이 채널의 콜러 목소리가 중계되지 않습니다."

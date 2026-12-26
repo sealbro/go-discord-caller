@@ -42,18 +42,14 @@ func (h *CommandHandlers) statusMessage(guildID snowflake.ID, loc *i18n.Localize
 // for everyone else, followed by what the viewer's own place in voice means.
 // The relay code lets another server join the raid, so only managers see it.
 func (h *CommandHandlers) statusContent(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
-	var content string
-	if v.manager {
-		content = status.Render(loc)
-		if status.Session != nil {
-			content += "\n" + loc.T("priority.desktop_only")
-		}
-	} else {
-		content = raidSummary(status, loc)
+	if !v.manager {
+		return raidSummary(status, loc) + youLines(status, v, loc)
 	}
+	content := status.Render(loc)
 	if status.Session == nil {
 		return content
 	}
+	content += "\n" + loc.T("priority.desktop_only") + "\n"
 	if lines := youLines(status, v, loc); lines != "" {
 		content += "\n" + lines
 	}
@@ -85,13 +81,17 @@ func raidChannels(status guild.Status) []snowflake.ID {
 }
 
 // youLines tells the viewer what their voice channel does in the raid and,
-// for a caller or anyone in a relayed channel, whether they are heard.
+// for a caller or anyone in a relayed channel, whether they are heard. A
+// viewer out of voice gets no channel line: a caller learns it from the heard
+// line, and anyone else has nothing to be told.
 func youLines(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
+	if status.Session == nil {
+		return ""
+	}
 	var lines []string
 	channel := "<#" + v.voice.ChannelID.String() + ">"
 	switch {
 	case v.voice.ChannelID == 0:
-		lines = append(lines, loc.T("status.you_not_in_voice"))
 	case !v.voice.InRaid:
 		lines = append(lines, loc.T("status.you_channel_outside", "Channel", channel))
 	case v.voice.Captured:
@@ -101,6 +101,9 @@ func youLines(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
 	}
 	if heard := heardLine(status, v, loc); heard != "" {
 		lines = append(lines, heard)
+	}
+	if len(lines) == 0 {
+		return ""
 	}
 	return strings.Join(lines, "\n") + "\n"
 }

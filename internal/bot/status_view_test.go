@@ -285,3 +285,31 @@ func TestStatusTextRendersInEveryLocale(t *testing.T) {
 }
 
 var rawKey = regexp.MustCompile(`\b(status|callers|btn|err)\.[a-z_]+\b`)
+
+func TestStatus_Layout(t *testing.T) {
+	t.Parallel()
+	h := &CommandHandlers{manager: raidFake(false)}
+	status := runningRaid(testGuildID)
+	relayed := manager.ViewerVoice{ChannelID: viewTestOwnerCh, InRaid: true, Captured: true}
+	summary := "**Voice Raid:** 🔴 active · Squad callers (host) · channels in the raid: 2\n"
+	managerView := status.Render(en) + "\n" + en.T("priority.desktop_only") + "\n"
+	cases := []struct {
+		name string
+		v    statusViewer
+		want string
+	}{
+		{"member: the summary, then their channel, no blank line", statusViewer{voice: relayed},
+			summary + "<#4101> is in the raid: callers here are relayed.\n🔴 **You are heard:** no, only members with <@&4102> are relayed\n"},
+		{"member out of voice: the summary alone", statusViewer{}, summary},
+		{"caller out of voice: told once, by the heard line", statusViewer{caller: true},
+			summary + "🔴 **You are heard:** no, you are not in a voice channel\n"},
+		{"manager out of voice: no line about their own voice", statusViewer{manager: true}, managerView},
+		{"manager in voice: their lines after a blank line", statusViewer{manager: true, caller: true, voice: relayed},
+			managerView + "\n<#4101> is in the raid: callers here are relayed.\n🟢 **You are heard:** yes\n"},
+	}
+	for _, c := range cases {
+		if got := h.statusContent(status, c.v, en); got != c.want {
+			t.Errorf("%s:\n got %q\nwant %q", c.name, got, c.want)
+		}
+	}
+}

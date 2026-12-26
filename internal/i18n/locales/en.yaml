@@ -155,7 +155,6 @@ status.raid_guest:
   other: "🔴 guest relay → {{.Host}} ({{.Count}} speakers joined)"
 
 status.summary_active: "🔴 active · {{.Mode}} · channels in the raid: {{.N}}"
-status.you_not_in_voice: "You are not in a voice channel."
 status.you_channel_outside: "{{.Channel}} is not part of the raid."
 status.you_channel_relayed: "{{.Channel}} is in the raid: callers here are relayed."
 status.you_channel_listen: "{{.Channel}} is in the raid and only listens: callers here are not relayed in this mode."

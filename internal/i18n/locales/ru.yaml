@@ -174,7 +174,6 @@ status.raid_guest:
   other: "🔴 гостевая relay-сессия → {{.Host}} ({{.Count}} speaker-а подключено)"
 
 status.summary_active: "🔴 активен · {{.Mode}} · каналов в рейде: {{.N}}"
-status.you_not_in_voice: "Вы не в голосовом канале."
 status.you_channel_outside: "{{.Channel}} не участвует в рейде."
 status.you_channel_relayed: "{{.Channel}} в рейде: голос callers отсюда передаётся."
 status.you_channel_listen: "{{.Channel}} в рейде и только слушает: в этом режиме голос callers отсюда не передаётся."

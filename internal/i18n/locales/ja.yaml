@@ -147,7 +147,6 @@ status.raid_guest:
   other: "🔴 ゲストリレー → {{.Host}}（スピーカー {{.Count}} 台参加）"
 
 status.summary_active: "🔴 進行中 · {{.Mode}} · レイドのチャンネル数：{{.N}}"
-status.you_not_in_voice: "ボイスチャンネルに参加していません。"
 status.you_channel_outside: "{{.Channel}} はレイドに含まれていません。"
 status.you_channel_relayed: "{{.Channel}} はレイド中です：ここのコーラーの声は中継されます。"
 status.you_channel_listen: "{{.Channel}} はレイド中で聞くだけです：このモードではここのコーラーの声は中継されません。"

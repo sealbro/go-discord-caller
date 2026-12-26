@@ -174,7 +174,6 @@ status.raid_guest:
   other: "🔴 гостьова ретрансляція → {{.Host}} ({{.Count}} speaker-бота зайшли)"
 
 status.summary_active: "🔴 активний · {{.Mode}} · каналів у рейді: {{.N}}"
-status.you_not_in_voice: "Ви не в голосовому каналі."
 status.you_channel_outside: "{{.Channel}} не бере участі в рейді."
 status.you_channel_relayed: "{{.Channel}} у рейді: голос ведучих звідси передається."
 status.you_channel_listen: "{{.Channel}} у рейді й лише слухає: у цьому режимі голос ведучих звідси не передається."

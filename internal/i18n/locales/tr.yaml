@@ -156,7 +156,6 @@ status.raid_guest:
   other: "🔴 misafir aktarma → {{.Host}} ({{.Count}} speaker katıldı)"
 
 status.summary_active: "🔴 aktif · {{.Mode}} · baskındaki kanallar: {{.N}}"
-status.you_not_in_voice: "Bir ses kanalında değilsin."
 status.you_channel_outside: "{{.Channel}} baskının parçası değil."
 status.you_channel_relayed: "{{.Channel}} baskında: buradaki callerların sesi aktarılıyor."
 status.you_channel_listen: "{{.Channel}} baskında ve yalnızca dinliyor: bu modda buradaki callerların sesi aktarılmıyor."

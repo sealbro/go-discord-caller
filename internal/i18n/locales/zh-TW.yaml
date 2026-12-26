@@ -147,7 +147,6 @@ status.raid_guest:
   other: "🔴 客方中繼 → {{.Host}}（{{.Count}} 個播報機器人已加入）"
 
 status.summary_active: "🔴 進行中 · {{.Mode}} · 團戰頻道數：{{.N}}"
-status.you_not_in_voice: "你不在語音頻道中。"
 status.you_channel_outside: "{{.Channel}} 不在團戰中。"
 status.you_channel_relayed: "{{.Channel}} 在團戰中：這裡的指揮聲音會被轉播。"
 status.you_channel_listen: "{{.Channel}} 在團戰中且只收聽：此模式下這裡的指揮聲音不會被轉播。"

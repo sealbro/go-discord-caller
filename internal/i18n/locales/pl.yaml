@@ -174,7 +174,6 @@ status.raid_guest:
   other: "🔴 relay gościa → {{.Host}} ({{.Count}} speakera podłączonych)"
 
 status.summary_active: "🔴 aktywny · {{.Mode}} · kanały w raidzie: {{.N}}"
-status.you_not_in_voice: "Nie jesteś na kanale głosowym."
 status.you_channel_outside: "{{.Channel}} nie należy do raidu."
 status.you_channel_relayed: "{{.Channel}} jest w raidzie: głos callerów z tego kanału jest przekazywany."
 status.you_channel_listen: "{{.Channel}} jest w raidzie i tylko słucha: w tym trybie głos callerów z tego kanału nie jest przekazywany."

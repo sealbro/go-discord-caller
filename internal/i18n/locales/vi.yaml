@@ -156,7 +156,6 @@ status.raid_guest:
   other: "🔴 relay khách → {{.Host}} ({{.Count}} bot loa đã vào)"
 
 status.summary_active: "🔴 đang diễn ra · {{.Mode}} · số kênh trong raid: {{.N}}"
-status.you_not_in_voice: "Bạn không ở kênh thoại nào."
 status.you_channel_outside: "{{.Channel}} không thuộc raid."
 status.you_channel_relayed: "{{.Channel}} đang trong raid: giọng người chỉ huy ở đây được chuyển tiếp."
 status.you_channel_listen: "{{.Channel}} đang trong raid và chỉ nghe: ở chế độ này giọng người chỉ huy ở đây không được chuyển tiếp."

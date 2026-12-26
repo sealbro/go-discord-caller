@@ -2,7 +2,6 @@ package bot
 
 import (
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/disgoorg/disgo/discord"
@@ -56,48 +55,34 @@ func (h *CommandHandlers) statusContent(status guild.Status, v statusViewer, loc
 	return content
 }
 
-// raidSummary is what a member without a manager's rights sees of the raid.
+// raidSummary is what a member without a manager's rights sees of the raid:
+// whether one runs, and nothing about how it is set up.
 func raidSummary(status guild.Status, loc *i18n.Localizer) string {
 	if status.Session == nil {
-		return fmt.Sprintf("**%s:** %s\n", loc.T("status.raid"), loc.T("status.raid_inactive"))
+		return loc.T("status.summary_inactive") + "\n"
 	}
-	return fmt.Sprintf("**%s:** %s\n", loc.T("status.raid"), loc.T("status.summary_active",
-		"Mode", status.Session.Mode.Pretty(loc), "N", len(raidChannels(status))))
+	return loc.T("status.summary_active") + "\n"
 }
 
-// raidChannels returns the distinct channels the raid's bots are bound to.
-func raidChannels(status guild.Status) []snowflake.ID {
-	var channels []snowflake.ID
-	add := func(botID snowflake.ID) {
-		if chID, ok := status.BoundChannels[botID]; ok && !slices.Contains(channels, chID) {
-			channels = append(channels, chID)
-		}
-	}
-	add(status.OwnerUserID)
-	for _, sp := range status.Session.Speakers {
-		add(sp.ID)
-	}
-	return channels
-}
-
-// youLines tells the viewer what their voice channel does in the raid and,
-// for a caller or anyone in a relayed channel, whether they are heard. A
-// viewer out of voice gets no channel line: a caller learns it from the heard
-// line, and anyone else has nothing to be told.
+// youLines tells a caller whether they are heard, which already covers what
+// their channel does. Anyone else is told what their channel does, and in a
+// relayed channel that they are not heard without the capture role. A viewer
+// out of voice who is not a caller gets nothing.
 func youLines(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
 	if status.Session == nil {
 		return ""
 	}
 	var lines []string
-	channel := "<#" + v.voice.ChannelID.String() + ">"
-	switch {
-	case v.voice.ChannelID == 0:
-	case !v.voice.InRaid:
-		lines = append(lines, loc.T("status.you_channel_outside", "Channel", channel))
-	case v.voice.Captured:
-		lines = append(lines, loc.T("status.you_channel_relayed", "Channel", channel))
-	default:
-		lines = append(lines, loc.T("status.you_channel_listen", "Channel", channel))
+	if !v.caller {
+		switch {
+		case v.voice.ChannelID == 0:
+		case !v.voice.InRaid:
+			lines = append(lines, loc.T("status.you_channel_outside"))
+		case v.voice.Captured:
+			lines = append(lines, loc.T("status.you_channel_relayed"))
+		default:
+			lines = append(lines, loc.T("status.you_channel_listen"))
+		}
 	}
 	if heard := heardLine(status, v, loc); heard != "" {
 		lines = append(lines, heard)
@@ -116,7 +101,7 @@ func heardLine(status guild.Status, v statusViewer, loc *i18n.Localizer) string 
 		if !v.voice.Captured || status.CallerRoleID == nil {
 			return ""
 		}
-		return loc.T("status.heard_no_role", "Role", "<@&"+status.CallerRoleID.String()+">")
+		return loc.T("status.heard_no_role")
 	}
 	switch {
 	case v.voice.Muted:

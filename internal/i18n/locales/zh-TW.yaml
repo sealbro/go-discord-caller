@@ -146,17 +146,18 @@ status.raid_active_with_guests:
 status.raid_guest:
   other: "🔴 客方中繼 → {{.Host}}（{{.Count}} 個播報機器人已加入）"
 
-status.summary_active: "🔴 進行中 · {{.Mode}} · 團戰頻道數：{{.N}}"
-status.you_channel_outside: "{{.Channel}} 不在團戰中。"
-status.you_channel_relayed: "{{.Channel}} 在團戰中：這裡的指揮聲音會被轉播。"
-status.you_channel_listen: "{{.Channel}} 在團戰中且只收聽：此模式下這裡的指揮聲音不會被轉播。"
+status.summary_active: "🔴 語音團戰進行中。"
+status.summary_inactive: "⚫ 目前沒有進行中的語音團戰。"
+status.you_channel_outside: "你的語音頻道不在團戰中。"
+status.you_channel_relayed: "你的語音頻道在團戰中：這裡的指揮聲音會被轉播。"
+status.you_channel_listen: "你的語音頻道在團戰中，只收聽。"
 status.heard_yes: "🟢 **你的聲音被轉播：** 是"
 status.heard_priority: "🟡 **你的聲音被轉播：** 僅在你以優先方式說話時（按鍵說話（優先））"
 status.heard_no_muted: "🔴 **你的聲音被轉播：** 否，你在本次團戰中將自己靜音了。請點擊「取消我的靜音」。"
 status.heard_no_voice: "🔴 **你的聲音被轉播：** 否，你不在語音頻道中"
 status.heard_no_outside: "🔴 **你的聲音被轉播：** 否，你的頻道不在團戰中"
 status.heard_no_listen: "🔴 **你的聲音被轉播：** 否，此模式下你所在頻道的指揮不會被轉播"
-status.heard_no_role: "🔴 **你的聲音被轉播：** 否，只有擁有 {{.Role}} 的成員會被轉播"
+status.heard_no_role: "🔴 **你的聲音被轉播：** 否，你沒有收音身分組"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "本伺服器的指揮"

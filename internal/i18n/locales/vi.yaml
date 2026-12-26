@@ -155,17 +155,18 @@ status.raid_guest:
   one: "🔴 relay khách → {{.Host}} ({{.Count}} bot loa đã vào)"
   other: "🔴 relay khách → {{.Host}} ({{.Count}} bot loa đã vào)"
 
-status.summary_active: "🔴 đang diễn ra · {{.Mode}} · số kênh trong raid: {{.N}}"
-status.you_channel_outside: "{{.Channel}} không thuộc raid."
-status.you_channel_relayed: "{{.Channel}} đang trong raid: giọng người chỉ huy ở đây được chuyển tiếp."
-status.you_channel_listen: "{{.Channel}} đang trong raid và chỉ nghe: ở chế độ này giọng người chỉ huy ở đây không được chuyển tiếp."
+status.summary_active: "🔴 Một raid thoại đang diễn ra."
+status.summary_inactive: "⚫ Không có raid thoại nào đang diễn ra."
+status.you_channel_outside: "Kênh thoại của bạn không thuộc raid."
+status.you_channel_relayed: "Kênh thoại của bạn đang trong raid: giọng người chỉ huy ở đây được chuyển tiếp."
+status.you_channel_listen: "Kênh thoại của bạn đang trong raid và chỉ nghe."
 status.heard_yes: "🟢 **Giọng bạn được nghe:** có"
 status.heard_priority: "🟡 **Giọng bạn được nghe:** chỉ khi bạn nói với ưu tiên (Nhấn để nói (Ưu tiên))"
 status.heard_no_muted: "🔴 **Giọng bạn được nghe:** không, bạn đã tự tắt tiếng cho raid này. Nhấn Bật tiếng tôi."
 status.heard_no_voice: "🔴 **Giọng bạn được nghe:** không, bạn không ở kênh thoại nào"
 status.heard_no_outside: "🔴 **Giọng bạn được nghe:** không, kênh của bạn không thuộc raid"
 status.heard_no_listen: "🔴 **Giọng bạn được nghe:** không, ở chế độ này người chỉ huy trong kênh của bạn không được chuyển tiếp"
-status.heard_no_role: "🔴 **Giọng bạn được nghe:** không, chỉ thành viên có {{.Role}} được chuyển tiếp"
+status.heard_no_role: "🔴 **Giọng bạn được nghe:** không, bạn không có vai trò thu âm"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Người chỉ huy trong máy chủ này"

@@ -146,17 +146,18 @@ status.raid_active_with_guests:
 status.raid_guest:
   other: "🔴 게스트 릴레이 → {{.Host}} (스피커 {{.Count}}개 참여)"
 
-status.summary_active: "🔴 진행 중 · {{.Mode}} · 레이드 채널 수: {{.N}}"
-status.you_channel_outside: "{{.Channel}} 채널은 레이드에 포함되지 않습니다."
-status.you_channel_relayed: "{{.Channel}} 채널은 레이드 중입니다: 이 채널의 콜러 목소리가 중계됩니다."
-status.you_channel_listen: "{{.Channel}} 채널은 레이드 중이며 듣기만 합니다: 이 모드에서는 이 채널의 콜러 목소리가 중계되지 않습니다."
+status.summary_active: "🔴 보이스 레이드가 진행 중입니다."
+status.summary_inactive: "⚫ 진행 중인 보이스 레이드가 없습니다."
+status.you_channel_outside: "내 음성 채널은 레이드에 포함되지 않습니다."
+status.you_channel_relayed: "내 음성 채널은 레이드 중입니다: 이 채널의 콜러 목소리가 중계됩니다."
+status.you_channel_listen: "내 음성 채널은 레이드 중이며 듣기만 합니다."
 status.heard_yes: "🟢 **내 목소리:** 전달됨"
 status.heard_priority: "🟡 **내 목소리:** 우선권으로 말하는 동안에만 전달됨 (눌러서 말하기(우선권))"
 status.heard_no_muted: "🔴 **내 목소리:** 전달 안 됨, 이 레이드에서 스스로 음소거했습니다. 음소거 해제를 누르세요."
 status.heard_no_voice: "🔴 **내 목소리:** 전달 안 됨, 음성 채널에 있지 않습니다"
 status.heard_no_outside: "🔴 **내 목소리:** 전달 안 됨, 내 채널이 레이드에 포함되지 않습니다"
 status.heard_no_listen: "🔴 **내 목소리:** 전달 안 됨, 이 모드에서는 내 채널의 콜러가 중계되지 않습니다"
-status.heard_no_role: "🔴 **내 목소리:** 전달 안 됨, {{.Role}} 역할이 있는 멤버만 중계됩니다"
+status.heard_no_role: "🔴 **내 목소리:** 전달 안 됨, 캡처 역할이 없습니다"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "이 서버의 콜러"

@@ -173,17 +173,18 @@ status.raid_guest:
   many: "🔴 гостевая relay-сессия → {{.Host}} ({{.Count}} speaker-ов подключено)"
   other: "🔴 гостевая relay-сессия → {{.Host}} ({{.Count}} speaker-а подключено)"
 
-status.summary_active: "🔴 активен · {{.Mode}} · каналов в рейде: {{.N}}"
-status.you_channel_outside: "{{.Channel}} не участвует в рейде."
-status.you_channel_relayed: "{{.Channel}} в рейде: голос callers отсюда передаётся."
-status.you_channel_listen: "{{.Channel}} в рейде и только слушает: в этом режиме голос callers отсюда не передаётся."
+status.summary_active: "🔴 Идёт голосовой рейд."
+status.summary_inactive: "⚫ Голосовой рейд не идёт."
+status.you_channel_outside: "Ваш голосовой канал не участвует в рейде."
+status.you_channel_relayed: "Ваш голосовой канал в рейде: голос callers отсюда передаётся."
+status.you_channel_listen: "Ваш голосовой канал в рейде и только слушает."
 status.heard_yes: "🟢 **Вас слышно:** да"
 status.heard_priority: "🟡 **Вас слышно:** только пока вы говорите с приоритетом («Режим рации (приоритет)»)"
 status.heard_no_muted: "🔴 **Вас слышно:** нет, вы выключили свой голос на этот рейд. Нажмите «Включить мой голос»."
 status.heard_no_voice: "🔴 **Вас слышно:** нет, вы не в голосовом канале"
 status.heard_no_outside: "🔴 **Вас слышно:** нет, ваш канал не участвует в рейде"
 status.heard_no_listen: "🔴 **Вас слышно:** нет, в этом режиме голос callers из вашего канала не передаётся"
-status.heard_no_role: "🔴 **Вас слышно:** нет, передаётся только голос участников с ролью {{.Role}}"
+status.heard_no_role: "🔴 **Вас слышно:** нет, у вас нет роли захвата"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callers на этом сервере"

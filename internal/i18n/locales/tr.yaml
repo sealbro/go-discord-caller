@@ -155,17 +155,18 @@ status.raid_guest:
   one: "🔴 misafir aktarma → {{.Host}} ({{.Count}} speaker katıldı)"
   other: "🔴 misafir aktarma → {{.Host}} ({{.Count}} speaker katıldı)"
 
-status.summary_active: "🔴 aktif · {{.Mode}} · baskındaki kanallar: {{.N}}"
-status.you_channel_outside: "{{.Channel}} baskının parçası değil."
-status.you_channel_relayed: "{{.Channel}} baskında: buradaki callerların sesi aktarılıyor."
-status.you_channel_listen: "{{.Channel}} baskında ve yalnızca dinliyor: bu modda buradaki callerların sesi aktarılmıyor."
+status.summary_active: "🔴 Bir ses baskını sürüyor."
+status.summary_inactive: "⚫ Süren bir ses baskını yok."
+status.you_channel_outside: "Ses kanalın baskının parçası değil."
+status.you_channel_relayed: "Ses kanalın baskında: buradaki callerların sesi aktarılıyor."
+status.you_channel_listen: "Ses kanalın baskında ve yalnızca dinliyor."
 status.heard_yes: "🟢 **Sesin duyuluyor:** evet"
 status.heard_priority: "🟡 **Sesin duyuluyor:** yalnızca öncelikle konuşurken (Bas Konuş (Öncelikli))"
 status.heard_no_muted: "🔴 **Sesin duyuluyor:** hayır, bu baskın için kendini susturdun. Sesimi aç'a bas."
 status.heard_no_voice: "🔴 **Sesin duyuluyor:** hayır, bir ses kanalında değilsin"
 status.heard_no_outside: "🔴 **Sesin duyuluyor:** hayır, kanalın baskının parçası değil"
 status.heard_no_listen: "🔴 **Sesin duyuluyor:** hayır, bu modda kanalındaki callerların sesi aktarılmıyor"
-status.heard_no_role: "🔴 **Sesin duyuluyor:** hayır, yalnızca {{.Role}} rolüne sahip üyelerin sesi aktarılıyor"
+status.heard_no_role: "🔴 **Sesin duyuluyor:** hayır, yakalama rolün yok"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Bu sunucudaki callerlar"

@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **`/status` for everyone, shaped by who asks**: any member can run it. Everyone sees whether a raid runs, its mode, and whether their own voice channel is relayed. A caller also sees whether they are heard right now, or why not, and gets **Mute me**: the bot stops relaying them, and the speaker bot in their channel deafens when nobody else there is relayed, until they press **Unmute me** or the raid ends. Managers keep the full status and get a **Callers** button listing this server's active and muted callers, with allied servers shown as counts only. The new `/status` description may take up to an hour to appear.
+- **`/status` for everyone, shaped by who asks**: any member can run it. Everyone else sees in plain words whether a raid runs and whether their own voice channel is relayed. A caller also sees whether they are heard right now, or why not, and gets **Mute me**: the bot stops relaying them, and the speaker bot in their channel deafens when nobody else there is relayed, until they press **Unmute me** or the raid ends. Managers keep the full status and get a **Callers** button listing this server's active and muted callers, with allied servers shown as counts only. The new `/status` description may take up to an hour to appear.
 
 ## [0.21.1] - 2026-12-25
 

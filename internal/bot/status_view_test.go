@@ -82,8 +82,16 @@ func TestStatus_EachViewerGetsTheirRowsAndButtons(t *testing.T) {
 			if strings.Contains(content, viewTestAllyCode) != v.wantCode {
 				t.Errorf("relay code shown = %v, want %v:\n%s", !v.wantCode, v.wantCode, content)
 			}
-			if want := "🔴 active · Squad callers (host) · channels in the raid: 2"; !v.wantCode && !strings.Contains(content, want) {
-				t.Errorf("member summary does not name the mode and both channels:\n%s", content)
+			if v.wantCode {
+				return
+			}
+			if !strings.HasPrefix(content, "🔴 A voice raid is running.\n") {
+				t.Errorf("member summary does not say a raid is running:\n%s", content)
+			}
+			for _, detail := range []string{guild.RaidModeGuildCaller.Pretty(en), "<#", "<@"} {
+				if strings.Contains(content, detail) {
+					t.Errorf("member summary shows %q, which only managers see:\n%s", detail, content)
+				}
 			}
 		})
 	}
@@ -291,7 +299,7 @@ func TestStatus_Layout(t *testing.T) {
 	h := &CommandHandlers{manager: raidFake(false)}
 	status := runningRaid(testGuildID)
 	relayed := manager.ViewerVoice{ChannelID: viewTestOwnerCh, InRaid: true, Captured: true}
-	summary := "**Voice Raid:** 🔴 active · Squad callers (host) · channels in the raid: 2\n"
+	summary := "🔴 A voice raid is running.\n"
 	managerView := status.Render(en) + "\n" + en.T("priority.desktop_only") + "\n"
 	cases := []struct {
 		name string
@@ -299,13 +307,15 @@ func TestStatus_Layout(t *testing.T) {
 		want string
 	}{
 		{"member: the summary, then their channel, no blank line", statusViewer{voice: relayed},
-			summary + "<#4101> is in the raid: callers here are relayed.\n🔴 **You are heard:** no, only members with <@&4102> are relayed\n"},
+			summary + "Your voice channel is in the raid: callers here are relayed.\n🔴 **You are heard:** no, you do not have the capture role\n"},
 		{"member out of voice: the summary alone", statusViewer{}, summary},
 		{"caller out of voice: told once, by the heard line", statusViewer{caller: true},
 			summary + "🔴 **You are heard:** no, you are not in a voice channel\n"},
 		{"manager out of voice: no line about their own voice", statusViewer{manager: true}, managerView},
 		{"manager in voice: their lines after a blank line", statusViewer{manager: true, caller: true, voice: relayed},
-			managerView + "\n<#4101> is in the raid: callers here are relayed.\n🟢 **You are heard:** yes\n"},
+			managerView + "\n🟢 **You are heard:** yes\n"},
+		{"caller outside the raid: told once, by the heard line", statusViewer{caller: true, voice: manager.ViewerVoice{ChannelID: 9}},
+			summary + "🔴 **You are heard:** no, your channel is not part of the raid\n"},
 	}
 	for _, c := range cases {
 		if got := h.statusContent(status, c.v, en); got != c.want {

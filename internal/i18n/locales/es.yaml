@@ -155,17 +155,18 @@ status.raid_guest:
   one: "🔴 relay invitado → {{.Host}} ({{.Count}} speaker conectado)"
   other: "🔴 relay invitado → {{.Host}} ({{.Count}} speakers conectados)"
 
-status.summary_active: "🔴 activo · {{.Mode}} · canales en la raid: {{.N}}"
-status.you_channel_outside: "{{.Channel}} no forma parte de la raid."
-status.you_channel_relayed: "{{.Channel}} está en la raid: los callers de aquí se retransmiten."
-status.you_channel_listen: "{{.Channel}} está en la raid y solo escucha: los callers de aquí no se retransmiten en este modo."
+status.summary_active: "🔴 Hay una raid de voz en curso."
+status.summary_inactive: "⚫ No hay ninguna raid de voz en curso."
+status.you_channel_outside: "Tu canal de voz no forma parte de la raid."
+status.you_channel_relayed: "Tu canal de voz está en la raid: los callers de aquí se retransmiten."
+status.you_channel_listen: "Tu canal de voz está en la raid y solo escucha."
 status.heard_yes: "🟢 **Se te escucha:** sí"
 status.heard_priority: "🟡 **Se te escucha:** solo mientras hablas con prioridad (Pulsar para hablar (Prioridad))"
 status.heard_no_muted: "🔴 **Se te escucha:** no, te silenciaste para esta raid. Pulsa «Activar mi voz»."
 status.heard_no_voice: "🔴 **Se te escucha:** no, no estás en un canal de voz"
 status.heard_no_outside: "🔴 **Se te escucha:** no, tu canal no forma parte de la raid"
 status.heard_no_listen: "🔴 **Se te escucha:** no, los callers de tu canal no se retransmiten en este modo"
-status.heard_no_role: "🔴 **Se te escucha:** no, solo se retransmite a los miembros con {{.Role}}"
+status.heard_no_role: "🔴 **Se te escucha:** no, no tienes el rol de captura"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callers en este servidor"

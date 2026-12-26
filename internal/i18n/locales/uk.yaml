@@ -173,17 +173,18 @@ status.raid_guest:
   many: "🔴 гостьова ретрансляція → {{.Host}} ({{.Count}} speaker-ботів зайшли)"
   other: "🔴 гостьова ретрансляція → {{.Host}} ({{.Count}} speaker-бота зайшли)"
 
-status.summary_active: "🔴 активний · {{.Mode}} · каналів у рейді: {{.N}}"
-status.you_channel_outside: "{{.Channel}} не бере участі в рейді."
-status.you_channel_relayed: "{{.Channel}} у рейді: голос ведучих звідси передається."
-status.you_channel_listen: "{{.Channel}} у рейді й лише слухає: у цьому режимі голос ведучих звідси не передається."
+status.summary_active: "🔴 Триває голосовий рейд."
+status.summary_inactive: "⚫ Голосовий рейд не триває."
+status.you_channel_outside: "Ваш голосовий канал не бере участі в рейді."
+status.you_channel_relayed: "Ваш голосовий канал у рейді: голос ведучих звідси передається."
+status.you_channel_listen: "Ваш голосовий канал у рейді й лише слухає."
 status.heard_yes: "🟢 **Вас чути:** так"
 status.heard_priority: "🟡 **Вас чути:** лише поки ви говорите з пріоритетом («Натисни й говори (пріоритет)»)"
 status.heard_no_muted: "🔴 **Вас чути:** ні, ви вимкнули свій голос на цей рейд. Натисніть «Увімкнути мій голос»."
 status.heard_no_voice: "🔴 **Вас чути:** ні, ви не в голосовому каналі"
 status.heard_no_outside: "🔴 **Вас чути:** ні, ваш канал не бере участі в рейді"
 status.heard_no_listen: "🔴 **Вас чути:** ні, у цьому режимі голос ведучих з вашого каналу не передається"
-status.heard_no_role: "🔴 **Вас чути:** ні, передається лише голос учасників з роллю {{.Role}}"
+status.heard_no_role: "🔴 **Вас чути:** ні, у вас немає ролі захоплення"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Ведучі на цьому сервері"

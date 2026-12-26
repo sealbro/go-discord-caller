@@ -154,17 +154,18 @@ status.raid_guest:
   one: "🔴 guest relay → {{.Host}} ({{.Count}} speaker joined)"
   other: "🔴 guest relay → {{.Host}} ({{.Count}} speakers joined)"
 
-status.summary_active: "🔴 active · {{.Mode}} · channels in the raid: {{.N}}"
-status.you_channel_outside: "{{.Channel}} is not part of the raid."
-status.you_channel_relayed: "{{.Channel}} is in the raid: callers here are relayed."
-status.you_channel_listen: "{{.Channel}} is in the raid and only listens: callers here are not relayed in this mode."
+status.summary_active: "🔴 A voice raid is running."
+status.summary_inactive: "⚫ No voice raid is running."
+status.you_channel_outside: "Your voice channel is not part of the raid."
+status.you_channel_relayed: "Your voice channel is in the raid: callers here are relayed."
+status.you_channel_listen: "Your voice channel is in the raid and only listens."
 status.heard_yes: "🟢 **You are heard:** yes"
 status.heard_priority: "🟡 **You are heard:** only while you speak with priority (Push to Talk (Priority))"
 status.heard_no_muted: "🔴 **You are heard:** no, you muted yourself for this raid. Press Unmute me."
 status.heard_no_voice: "🔴 **You are heard:** no, you are not in a voice channel"
 status.heard_no_outside: "🔴 **You are heard:** no, your channel is not part of the raid"
 status.heard_no_listen: "🔴 **You are heard:** no, callers in your channel are not relayed in this mode"
-status.heard_no_role: "🔴 **You are heard:** no, only members with {{.Role}} are relayed"
+status.heard_no_role: "🔴 **You are heard:** no, you do not have the capture role"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callers in this server"

@@ -146,17 +146,18 @@ status.raid_active_with_guests:
 status.raid_guest:
   other: "🔴 ゲストリレー → {{.Host}}（スピーカー {{.Count}} 台参加）"
 
-status.summary_active: "🔴 進行中 · {{.Mode}} · レイドのチャンネル数：{{.N}}"
-status.you_channel_outside: "{{.Channel}} はレイドに含まれていません。"
-status.you_channel_relayed: "{{.Channel}} はレイド中です：ここのコーラーの声は中継されます。"
-status.you_channel_listen: "{{.Channel}} はレイド中で聞くだけです：このモードではここのコーラーの声は中継されません。"
+status.summary_active: "🔴 ボイスレイドが進行中です。"
+status.summary_inactive: "⚫ 進行中のボイスレイドはありません。"
+status.you_channel_outside: "あなたのボイスチャンネルはレイドに含まれていません。"
+status.you_channel_relayed: "あなたのボイスチャンネルはレイド中です：ここのコーラーの声は中継されます。"
+status.you_channel_listen: "あなたのボイスチャンネルはレイド中で、聞くだけです。"
 status.heard_yes: "🟢 **あなたの声：** 届いています"
 status.heard_priority: "🟡 **あなたの声：** 優先で話している間だけ届きます（プッシュ・トゥ・トーク（優先））"
 status.heard_no_muted: "🔴 **あなたの声：** 届いていません。このレイドで自分をミュートしています。「ミュート解除」を押してください。"
 status.heard_no_voice: "🔴 **あなたの声：** 届いていません。ボイスチャンネルにいません"
 status.heard_no_outside: "🔴 **あなたの声：** 届いていません。あなたのチャンネルはレイドに含まれていません"
 status.heard_no_listen: "🔴 **あなたの声：** 届いていません。このモードではあなたのチャンネルのコーラーは中継されません"
-status.heard_no_role: "🔴 **あなたの声：** 届いていません。中継されるのは {{.Role}} を持つメンバーだけです"
+status.heard_no_role: "🔴 **あなたの声：** 届いていません。キャプチャロールを持っていません"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "このサーバーのコーラー"

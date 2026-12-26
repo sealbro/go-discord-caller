@@ -155,17 +155,18 @@ status.raid_guest:
   one: "🔴 relay invité → {{.Host}} ({{.Count}} speaker connecté)"
   other: "🔴 relay invité → {{.Host}} ({{.Count}} speakers connectés)"
 
-status.summary_active: "🔴 actif · {{.Mode}} · salons dans le raid : {{.N}}"
-status.you_channel_outside: "{{.Channel}} ne fait pas partie du raid."
-status.you_channel_relayed: "{{.Channel}} est dans le raid : les callers ici sont relayés."
-status.you_channel_listen: "{{.Channel}} est dans le raid et écoute seulement : les callers ici ne sont pas relayés dans ce mode."
+status.summary_active: "🔴 Un raid vocal est en cours."
+status.summary_inactive: "⚫ Aucun raid vocal en cours."
+status.you_channel_outside: "Votre salon vocal ne fait pas partie du raid."
+status.you_channel_relayed: "Votre salon vocal est dans le raid : les callers ici sont relayés."
+status.you_channel_listen: "Votre salon vocal est dans le raid et écoute seulement."
 status.heard_yes: "🟢 **On vous entend :** oui"
 status.heard_priority: "🟡 **On vous entend :** seulement quand vous parlez avec priorité (Appuyer pour parler (Prioritaire))"
 status.heard_no_muted: "🔴 **On vous entend :** non, vous avez coupé votre micro pour ce raid. Appuyez sur « Rétablir mon micro »."
 status.heard_no_voice: "🔴 **On vous entend :** non, vous n'êtes dans aucun salon vocal"
 status.heard_no_outside: "🔴 **On vous entend :** non, votre salon ne fait pas partie du raid"
 status.heard_no_listen: "🔴 **On vous entend :** non, les callers de votre salon ne sont pas relayés dans ce mode"
-status.heard_no_role: "🔴 **On vous entend :** non, seuls les membres ayant {{.Role}} sont relayés"
+status.heard_no_role: "🔴 **On vous entend :** non, vous n'avez pas le rôle de capture"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callers de ce serveur"

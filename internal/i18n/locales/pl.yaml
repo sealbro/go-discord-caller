@@ -173,17 +173,18 @@ status.raid_guest:
   many: "🔴 relay gościa → {{.Host}} ({{.Count}} speakerów podłączonych)"
   other: "🔴 relay gościa → {{.Host}} ({{.Count}} speakera podłączonych)"
 
-status.summary_active: "🔴 aktywny · {{.Mode}} · kanały w raidzie: {{.N}}"
-status.you_channel_outside: "{{.Channel}} nie należy do raidu."
-status.you_channel_relayed: "{{.Channel}} jest w raidzie: głos callerów z tego kanału jest przekazywany."
-status.you_channel_listen: "{{.Channel}} jest w raidzie i tylko słucha: w tym trybie głos callerów z tego kanału nie jest przekazywany."
+status.summary_active: "🔴 Trwa raid głosowy."
+status.summary_inactive: "⚫ Nie trwa żaden raid głosowy."
+status.you_channel_outside: "Twój kanał głosowy nie należy do raidu."
+status.you_channel_relayed: "Twój kanał głosowy jest w raidzie: głos callerów z tego kanału jest przekazywany."
+status.you_channel_listen: "Twój kanał głosowy jest w raidzie i tylko słucha."
 status.heard_yes: "🟢 **Słychać cię:** tak"
 status.heard_priority: "🟡 **Słychać cię:** tylko gdy mówisz z priorytetem (Naciśnij, aby mówić (priorytet))"
 status.heard_no_muted: "🔴 **Słychać cię:** nie, wyciszyłeś się na ten raid. Naciśnij „Włącz mój głos”."
 status.heard_no_voice: "🔴 **Słychać cię:** nie, nie jesteś na kanale głosowym"
 status.heard_no_outside: "🔴 **Słychać cię:** nie, twój kanał nie należy do raidu"
 status.heard_no_listen: "🔴 **Słychać cię:** nie, w tym trybie callerzy z twojego kanału nie są przekazywani"
-status.heard_no_role: "🔴 **Słychać cię:** nie, przekazywani są tylko członkowie z {{.Role}}"
+status.heard_no_role: "🔴 **Słychać cię:** nie, nie masz roli przechwytywania"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callerzy na tym serwerze"

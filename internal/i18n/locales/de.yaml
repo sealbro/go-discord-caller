@@ -155,17 +155,18 @@ status.raid_guest:
   one: "🔴 Gast-Relay → {{.Host}} ({{.Count}} Speaker beigetreten)"
   other: "🔴 Gast-Relay → {{.Host}} ({{.Count}} Speaker beigetreten)"
 
-status.summary_active: "🔴 aktiv · {{.Mode}} · Kanäle im Raid: {{.N}}"
-status.you_channel_outside: "{{.Channel}} gehört nicht zum Raid."
-status.you_channel_relayed: "{{.Channel}} ist im Raid: Caller hier werden übertragen."
-status.you_channel_listen: "{{.Channel}} ist im Raid und hört nur zu: Caller hier werden in diesem Modus nicht übertragen."
+status.summary_active: "🔴 Ein Voice-Raid läuft."
+status.summary_inactive: "⚫ Es läuft kein Voice-Raid."
+status.you_channel_outside: "Dein Sprachkanal gehört nicht zum Raid."
+status.you_channel_relayed: "Dein Sprachkanal ist im Raid: Caller hier werden übertragen."
+status.you_channel_listen: "Dein Sprachkanal ist im Raid und hört nur zu."
 status.heard_yes: "🟢 **Du bist zu hören:** ja"
 status.heard_priority: "🟡 **Du bist zu hören:** nur solange du mit Priorität sprichst (Push-to-Talk (Priorität))"
 status.heard_no_muted: "🔴 **Du bist zu hören:** nein, du hast dich für diesen Raid stummgeschaltet. Drücke „Stummschaltung aufheben“."
 status.heard_no_voice: "🔴 **Du bist zu hören:** nein, du bist in keinem Sprachkanal"
 status.heard_no_outside: "🔴 **Du bist zu hören:** nein, dein Kanal gehört nicht zum Raid"
 status.heard_no_listen: "🔴 **Du bist zu hören:** nein, Caller in deinem Kanal werden in diesem Modus nicht übertragen"
-status.heard_no_role: "🔴 **Du bist zu hören:** nein, nur Mitglieder mit {{.Role}} werden übertragen"
+status.heard_no_role: "🔴 **Du bist zu hören:** nein, du hast die Aufnahmerolle nicht"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Caller auf diesem Server"

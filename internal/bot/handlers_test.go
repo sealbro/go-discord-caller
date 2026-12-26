@@ -73,6 +73,10 @@ type fakeManager struct {
 	priorityOptions []string // per start or join: "on", "off" or "default"
 	prioritySets    []bool   // SetPriorityMode
 	roleLacksPrio   bool     // CaptureRoleWithoutPriority: the capture role lacks Priority Speaker
+
+	viewer   manager.ViewerVoice // ViewerVoice for every member; Muted follows SetCallerMuted
+	muteSets []bool              // SetCallerMuted
+	callers  manager.RaidCallers
 }
 
 type snowflakePair struct{ guild, user snowflake.ID }
@@ -143,6 +147,28 @@ func (f *fakeManager) CaptureRoleWithoutPriority(snowflake.ID) (snowflake.ID, bo
 }
 
 const fakeCaptureRole snowflake.ID = 62
+
+func (f *fakeManager) SetCallerMuted(g, _ snowflake.ID, muted bool) bool {
+	if !f.HasActiveSession(g) {
+		return false
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.muteSets = append(f.muteSets, muted)
+	f.viewer.Muted = muted
+	return true
+}
+func (f *fakeManager) ViewerVoice(snowflake.ID, snowflake.ID) manager.ViewerVoice {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.viewer
+}
+func (f *fakeManager) RaidCallers(g snowflake.ID) (manager.RaidCallers, bool) {
+	if !f.HasActiveSession(g) {
+		return manager.RaidCallers{}, false
+	}
+	return f.callers, true
+}
 
 func (f *fakeManager) PriorityMode(snowflake.ID) bool {
 	f.mu.Lock()

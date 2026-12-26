@@ -13,11 +13,11 @@ cmd.start.opt.mode.choice.many: "분대 콜러: 모든 채널이 서로를 들�
 cmd.start.opt.mode.choice.one_many: "리더와 분대: 분대는 오너 봇의 채널만 들음"
 
 cmd.stop.description: "활성 스피커를 모두 음성 채널에서 내보냅니다"
-cmd.status.description: "스피커 연결 상태와 보이스 레이드 상태를 보여 줍니다"
+cmd.status.description: "보이스 레이드와 내 목소리가 전달되는지 표시합니다"
 
 # ── Generic errors ────────────────────────────────────────────────────────────
 err.need_manager: "❌ 이 명령어를 사용하려면 '서버 관리하기' 권한이나 서버의 매니저 역할이 필요합니다."
-err.need_status_access: "❌ 이 명령어를 사용하려면 '서버 관리하기' 권한, 서버의 매니저 역할 또는 캡처 역할이 필요합니다."
+err.need_caller: "❌ 캡처 역할이 있는 멤버만 자신을 음소거하거나 해제할 수 있습니다."
 err.need_admin: "❌ 이 명령어를 사용하려면 '관리자' 권한이 필요합니다."
 err.role_not_bindable: "❌ 이 역할은 사용할 수 없습니다. @everyone이나 봇이 관리하는 역할이 아닌 일반 역할을 선택하세요."
 err.guild_only: "이 명령어는 서버 안에서만 사용할 수 있습니다"
@@ -104,6 +104,9 @@ btn.priority_turn_on: "🎙 우선: 끔 · 켜기"
 btn.priority_turn_off: "🎙 우선: 켬 · 끄기"
 btn.status: "📊 상태"
 btn.stop: "⏹ 중지"
+btn.mute_me: "🔇 내 음소거"
+btn.unmute_me: "🎙 음소거 해제"
+btn.callers: "👥 콜러"
 btn.invite: "🔗 서버에 초대"
 btn.guide: "📖 설정 가이드"
 btn.full_setup: "⚙️ 전체 설정"
@@ -142,6 +145,27 @@ status.raid_active_with_guests:
   other: "🔴 진행 중 (스피커 {{.Count}}개 참여) — 게스트: {{.Guests}}"
 status.raid_guest:
   other: "🔴 게스트 릴레이 → {{.Host}} (스피커 {{.Count}}개 참여)"
+
+status.summary_active: "🔴 진행 중 · {{.Mode}} · 레이드 채널 수: {{.N}}"
+status.you_not_in_voice: "음성 채널에 있지 않습니다."
+status.you_channel_outside: "{{.Channel}} 채널은 레이드에 포함되지 않습니다."
+status.you_channel_relayed: "{{.Channel}} 채널은 레이드 중입니다: 이 채널의 콜러 목소리가 중계됩니다."
+status.you_channel_listen: "{{.Channel}} 채널은 레이드 중이며 듣기만 합니다: 이 모드에서는 이 채널의 콜러 목소리가 중계되지 않습니다."
+status.heard_yes: "🟢 **내 목소리:** 전달됨"
+status.heard_priority: "🟡 **내 목소리:** 우선권으로 말하는 동안에만 전달됨 (눌러서 말하기(우선권))"
+status.heard_no_muted: "🔴 **내 목소리:** 전달 안 됨, 이 레이드에서 스스로 음소거했습니다. 음소거 해제를 누르세요."
+status.heard_no_voice: "🔴 **내 목소리:** 전달 안 됨, 음성 채널에 있지 않습니다"
+status.heard_no_outside: "🔴 **내 목소리:** 전달 안 됨, 내 채널이 레이드에 포함되지 않습니다"
+status.heard_no_listen: "🔴 **내 목소리:** 전달 안 됨, 이 모드에서는 내 채널의 콜러가 중계되지 않습니다"
+status.heard_no_role: "🔴 **내 목소리:** 전달 안 됨, {{.Role}} 역할이 있는 멤버만 중계됩니다"
+
+# ── Callers list (/status Callers button) ─────────────────────────────────────
+callers.title: "이 서버의 콜러"
+callers.active: "🟢 활성 ({{.N}}): {{.Users}}"
+callers.muted: "🔇 음소거 ({{.N}}): {{.Users}}"
+callers.nobody: "없음"
+callers.allies_title: "동맹 서버"
+callers.ally_line: "{{.Server}}: 활성 {{.Active}} · 음소거 {{.Muted}}"
 
 # ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
 raid_mode.one_caller_host: "단일 샷콜러 (호스트)"

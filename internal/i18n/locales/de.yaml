@@ -13,11 +13,11 @@ cmd.start.opt.mode.choice.many: "Squad-Caller: jeder Kanal hört jeden anderen"
 cmd.start.opt.mode.choice.one_many: "Lead und Squads: Squads hören nur den Kanal des Owner-Bots"
 
 cmd.stop.description: "Alle aktiven Speaker dazu bringen, ihre Sprachkanäle zu verlassen"
-cmd.status.description: "Aktuelle Speaker-Bindungen und den Voice-Raid-Status anzeigen"
+cmd.status.description: "Den Voice-Raid anzeigen und ob du zu hören bist"
 
 # ── Generic errors ────────────────────────────────────────────────────────────
 err.need_manager: "❌ Du benötigst die Berechtigung „Server verwalten“ oder die Manager-Rolle des Servers, um diesen Befehl zu nutzen."
-err.need_status_access: "❌ Du benötigst die Berechtigung „Server verwalten“, die Manager-Rolle oder die Aufnahme-Rolle des Servers, um diesen Befehl zu nutzen."
+err.need_caller: "❌ Nur Mitglieder mit der Aufnahmerolle können sich selbst stumm- oder lautschalten."
 err.need_admin: "❌ Du benötigst die Berechtigung „Administrator“, um diesen Befehl zu nutzen."
 err.role_not_bindable: "❌ Diese Rolle kann nicht verwendet werden: Wähle eine normale Rolle, nicht @everyone oder eine von einem Bot verwaltete Rolle."
 err.guild_only: "dieser Befehl kann nur innerhalb eines Servers verwendet werden"
@@ -106,6 +106,9 @@ btn.priority_turn_on: "🎙 Priorität: AUS · einschalten"
 btn.priority_turn_off: "🎙 Priorität: AN · ausschalten"
 btn.status: "📊 Status"
 btn.stop: "⏹ Beenden"
+btn.mute_me: "🔇 Mich stummschalten"
+btn.unmute_me: "🎙 Stummschaltung aufheben"
+btn.callers: "👥 Caller"
 btn.invite: "🔗 Auf Server einladen"
 btn.guide: "📖 Einrichtungsanleitung"
 btn.full_setup: "⚙️ Vollständige Einrichtung"
@@ -151,6 +154,27 @@ status.raid_active_with_guests:
 status.raid_guest:
   one: "🔴 Gast-Relay → {{.Host}} ({{.Count}} Speaker beigetreten)"
   other: "🔴 Gast-Relay → {{.Host}} ({{.Count}} Speaker beigetreten)"
+
+status.summary_active: "🔴 aktiv · {{.Mode}} · Kanäle im Raid: {{.N}}"
+status.you_not_in_voice: "Du bist in keinem Sprachkanal."
+status.you_channel_outside: "{{.Channel}} gehört nicht zum Raid."
+status.you_channel_relayed: "{{.Channel}} ist im Raid: Caller hier werden übertragen."
+status.you_channel_listen: "{{.Channel}} ist im Raid und hört nur zu: Caller hier werden in diesem Modus nicht übertragen."
+status.heard_yes: "🟢 **Du bist zu hören:** ja"
+status.heard_priority: "🟡 **Du bist zu hören:** nur solange du mit Priorität sprichst (Push-to-Talk (Priorität))"
+status.heard_no_muted: "🔴 **Du bist zu hören:** nein, du hast dich für diesen Raid stummgeschaltet. Drücke „Stummschaltung aufheben“."
+status.heard_no_voice: "🔴 **Du bist zu hören:** nein, du bist in keinem Sprachkanal"
+status.heard_no_outside: "🔴 **Du bist zu hören:** nein, dein Kanal gehört nicht zum Raid"
+status.heard_no_listen: "🔴 **Du bist zu hören:** nein, Caller in deinem Kanal werden in diesem Modus nicht übertragen"
+status.heard_no_role: "🔴 **Du bist zu hören:** nein, nur Mitglieder mit {{.Role}} werden übertragen"
+
+# ── Callers list (/status Callers button) ─────────────────────────────────────
+callers.title: "Caller auf diesem Server"
+callers.active: "🟢 Aktiv ({{.N}}): {{.Users}}"
+callers.muted: "🔇 Stumm ({{.N}}): {{.Users}}"
+callers.nobody: "niemand"
+callers.allies_title: "Verbündete Server"
+callers.ally_line: "{{.Server}}: {{.Active}} aktiv · {{.Muted}} stumm"
 
 # ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
 raid_mode.one_caller_host: "Ein Shotcaller (Host)"

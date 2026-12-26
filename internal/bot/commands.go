@@ -149,12 +149,14 @@ func (h *CommandHandlers) Register(r handler.Router) {
 	r.SlashCommand("/setup", h.withAdmin(h.handleSetup))
 	r.SlashCommand("/start", h.withManager(h.handleStartVoiceRaid))
 	r.SlashCommand("/stop", h.withManager(h.handleStopVoiceRaid))
-	r.SlashCommand("/status", h.withManagerOrCaller(h.handleStatus))
+	r.SlashCommand("/status", h.withGuild(h.handleStatus))
 
 	// Start message components
-	r.ButtonComponent("/status/show", h.withStatusAccessButton(h.handleStatusButton))
-	r.ButtonComponent("/status/priority/{state}", h.withStatusAccessButton(h.handlePriorityToggle))
-	r.ButtonComponent("/status/stop", h.withStatusAccessButton(h.handleStopButton))
+	r.ButtonComponent("/status/show", h.withMemberButton(h.handleStatusButton))
+	r.ButtonComponent("/status/priority/{state}", h.withMemberButton(h.handlePriorityToggle))
+	r.ButtonComponent("/status/stop", h.withMemberButton(h.handleStopButton))
+	r.ButtonComponent("/status/mute/{state}", h.withMemberButton(h.handleMuteToggle))
+	r.ButtonComponent("/status/callers", h.withMemberButton(h.handleCallersButton))
 	r.SelectMenuComponent(refusalRoleMenuID, h.withGuildSelectMenu(h.handleRefusalRoleMenu))
 
 	// First-run setup wizard

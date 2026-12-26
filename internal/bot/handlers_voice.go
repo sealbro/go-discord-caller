@@ -307,37 +307,15 @@ func (h *CommandHandlers) handleStopButton(guildID snowflake.ID, loc *i18n.Local
 	return nil
 }
 
-// handleStatus responds with an ephemeral snapshot of the guild's configuration and
-// session state. Authorization handled by withManagerOrCaller middleware; the
-// relay code lets another server join the raid, so only managers see it.
+// handleStatus responds with an ephemeral status shaped by who is asking: see
+// statusViewer.
 func (h *CommandHandlers) handleStatus(guildID snowflake.ID, loc *i18n.Localizer, _ discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
+	content, components := h.statusMessage(guildID, loc, e.Member())
 	return e.CreateMessage(discord.MessageCreate{
-		Content:    h.statusContent(guildID, loc, e.Member()),
-		Components: h.statusComponents(guildID, loc, e.Member()),
+		Content:    content,
+		Components: components,
 		Flags:      discord.MessageFlagEphemeral,
 	})
-}
-
-// handleStatusButton redraws the message it sits on with the current status,
-// so repeated clicks refresh one message instead of piling up new ones.
-func (h *CommandHandlers) handleStatusButton(guildID snowflake.ID, loc *i18n.Localizer, _ discord.ButtonInteractionData, e *handler.ComponentEvent) error {
-	return e.UpdateMessage(discord.NewMessageUpdate().
-		WithContent(h.statusContent(guildID, loc, e.Member())).
-		WithComponents(h.statusComponents(guildID, loc, e.Member())...))
-}
-
-// statusComponents offers a refresh to everyone, and to managers while a raid
-// runs the priority-mode switch and a stop button.
-func (h *CommandHandlers) statusComponents(guildID snowflake.ID, loc *i18n.Localizer, member *discord.ResolvedMember) []discord.LayoutComponent {
-	buttons := []discord.ActionRowSubComponent{statusButton(loc)}
-	if h.offersPrioritySwitch(guildID, member) {
-		priority := discord.NewSecondaryButton(loc.T("btn.priority_turn_on"), "/status/priority/on")
-		if h.manager.PriorityMode(guildID) {
-			priority = discord.NewPrimaryButton(loc.T("btn.priority_turn_off"), "/status/priority/off")
-		}
-		buttons = append(buttons, priority, stopButton(loc))
-	}
-	return []discord.LayoutComponent{discord.NewActionRow(buttons...)}
 }
 
 // handlePriorityToggle switches priority mode for the running raid only; the
@@ -349,26 +327,7 @@ func (h *CommandHandlers) handlePriorityToggle(guildID snowflake.ID, loc *i18n.L
 	if !h.manager.SetPriorityMode(guildID, e.Vars["state"] == "on") {
 		return e.CreateMessage(ephemeral(loc.T("raid.none_active")))
 	}
-	components := h.statusComponents(guildID, loc, e.Member())
-	return e.UpdateMessage(discord.NewMessageUpdate().
-		WithContent(h.statusContent(guildID, loc, e.Member())).
-		WithComponents(components...))
-}
-
-func (h *CommandHandlers) offersPrioritySwitch(guildID snowflake.ID, member *discord.ResolvedMember) bool {
-	return h.manager.HasActiveSession(guildID) && h.isManagerAuthorized(guildID, member)
-}
-
-func (h *CommandHandlers) statusContent(guildID snowflake.ID, loc *i18n.Localizer, member *discord.ResolvedMember) string {
-	status := h.manager.GetStatus(guildID)
-	if !h.isManagerAuthorized(guildID, member) {
-		status.AllyCode = ""
-	}
-	content := status.Render(loc)
-	if h.offersPrioritySwitch(guildID, member) {
-		content += "\n" + loc.T("priority.desktop_only")
-	}
-	return content
+	return h.redrawStatus(guildID, loc, e)
 }
 
 func statusButton(loc *i18n.Localizer) discord.ButtonComponent {

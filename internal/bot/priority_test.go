@@ -97,8 +97,8 @@ func TestSetupPriorityDefaultButton(t *testing.T) {
 		if !componentsHaveLabel(*upd.Components, label) {
 			t.Errorf("redrawn menu has no %q button", label)
 		}
-		if !strings.Contains(*upd.Content, en.T("priority.desktop_only")) {
-			t.Errorf("setup menu beside the priority button lacks the desktop-only note: %q", *upd.Content)
+		if strings.Contains(*upd.Content, en.T("priority.desktop_only")) != want {
+			t.Errorf("setup menu with the default %v: desktop-only note shown %v, want %v: %q", want, !want, want, *upd.Content)
 		}
 	}
 }
@@ -173,8 +173,19 @@ func TestStatusPriorityButton(t *testing.T) {
 		if !componentsHaveLabel(messageComponents(t, resp), en.T("btn.priority_turn_on")) {
 			t.Error("manager's /status during a raid has no priority switch")
 		}
-		if got := messageContent(t, resp); !strings.Contains(got, en.T("priority.desktop_only")) {
-			t.Errorf("/status offering the switch lacks the desktop-only note: %q", got)
+		if got := messageContent(t, resp); strings.Contains(got, en.T("priority.desktop_only")) {
+			t.Errorf("/status with priority off and nothing suggested shows the desktop-only note: %q", got)
+		}
+	})
+	t.Run("the phone note shows while priority mode is on", func(t *testing.T) {
+		on := func(g snowflake.ID) guild.Status {
+			st := running(g)
+			st.PriorityMode = true
+			return st
+		}
+		h := newInteractionHarness(t, &fakeManager{hasActiveFn: always, statusFn: on})
+		if got := messageContent(t, h.dispatch(slashPayload(memberJSON(permManage), "status"))); !strings.Contains(got, en.T("priority.desktop_only")) {
+			t.Errorf("manager's /status in priority mode lacks the desktop-only note: %q", got)
 		}
 	})
 	t.Run("no switch without a raid or for a non-manager", func(t *testing.T) {
@@ -311,7 +322,8 @@ func TestStatusSuggestsPriorityToManagers(t *testing.T) {
 		{"member", statusViewer{}, false},
 	} {
 		got := h.statusContent(status, tt.v, en)
-		if strings.Contains(got, suggest) != tt.want || strings.Contains(got, en.T("priority.suggest_setup")) != tt.want {
+		if strings.Contains(got, suggest) != tt.want || strings.Contains(got, en.T("priority.suggest_setup")) != tt.want ||
+			strings.Contains(got, en.T("priority.desktop_only")) != tt.want {
 			t.Errorf("%s: suggestion shown %v, want %v:\n%s", tt.name, !tt.want, tt.want, got)
 		}
 	}

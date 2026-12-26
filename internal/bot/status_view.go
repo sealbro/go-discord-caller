@@ -52,9 +52,10 @@ func (h *CommandHandlers) statusContent(status guild.Status, v statusViewer, loc
 		return content
 	}
 	if lines := h.prioritySuggestion(status.GuildID, loc); lines != "" {
-		content += "\n" + lines + "\n"
+		content += "\n" + lines + "\n" + loc.T("priority.desktop_only") + "\n"
+	} else if status.PriorityMode {
+		content += "\n" + loc.T("priority.desktop_only") + "\n"
 	}
-	content += "\n" + loc.T("priority.desktop_only") + "\n"
 	if lines := youLines(status, v, loc); lines != "" {
 		content += "\n" + lines
 	}

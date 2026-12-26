@@ -68,7 +68,11 @@ func (h *CommandHandlers) buildMainSetupMessage(guildID snowflake.ID, loc *i18n.
 	components = append(components, discord.NewActionRow(buttons...))
 	components = append(components, h.buttonRow(loc)...)
 
-	return status.Render(loc) + "\n" + loc.T("priority.desktop_only"), components
+	content := status.Render(loc)
+	if h.manager.PriorityModeDefault(guildID) {
+		content += "\n" + loc.T("priority.desktop_only")
+	}
+	return content, components
 }
 
 const defaultModeMenuID = "/setup/default-mode"

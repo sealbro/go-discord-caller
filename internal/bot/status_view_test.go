@@ -301,7 +301,7 @@ func TestStatus_Layout(t *testing.T) {
 	relayed := manager.ViewerVoice{ChannelID: viewTestOwnerCh, InRaid: true, Captured: true}
 	summary := "🔴 A voice raid is running.\n"
 	intro := "\nℹ️ This bot relays callers' voices between the raid's voice channels. Your voice is not relayed. To be relayed, ask the server administrators for the capture role.\n"
-	managerView := status.Render(en) + "\n" + en.T("priority.desktop_only") + "\n"
+	managerView := status.Render(en)
 	cases := []struct {
 		name string
 		v    statusViewer
@@ -321,6 +321,11 @@ func TestStatus_Layout(t *testing.T) {
 		if got := h.statusContent(status, c.v, en); got != c.want {
 			t.Errorf("%s:\n got %q\nwant %q", c.name, got, c.want)
 		}
+	}
+	priority := runningRaid(testGuildID)
+	priority.PriorityMode = true
+	if got, want := h.statusContent(priority, statusViewer{manager: true}, en), priority.Render(en)+"\n"+en.T("priority.desktop_only")+"\n"; got != want {
+		t.Errorf("manager in priority mode:\n got %q\nwant %q", got, want)
 	}
 	idle := statusWithSpeakers(1, true)(testGuildID)
 	if got, want := h.statusContent(idle, statusViewer{}, en), "⚫ No voice raid is running.\n"+intro; got != want {

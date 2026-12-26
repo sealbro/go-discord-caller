@@ -5,8 +5,11 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/sealbro/go-discord-caller/internal/telemetry"
 	"github.com/sealbro/go-discord-caller/internal/telemetry/spantest"
 	"go.opentelemetry.io/otel/codes"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
+	"go.opentelemetry.io/otel/trace"
 )
 
 func TestStartPhaseNestsAndRecordsError(t *testing.T) {
@@ -16,8 +19,18 @@ func TestStartPhaseNestsAndRecordsError(t *testing.T) {
 	_, endInner := startPhase(outerCtx, "voice.conn.open")
 	endInner(errors.New("join timeout"))
 	endOuter(nil)
+	// The recorder is process-wide: a span another test's goroutine ends
+	// meanwhile must not count as one of these.
+	_, unrelated := telemetry.Tracer.Start(context.Background(), "unrelated")
+	unrelated.End()
 
-	spans := ended()
+	traceID := trace.SpanFromContext(outerCtx).SpanContext().TraceID()
+	var spans []sdktrace.ReadOnlySpan
+	for _, span := range ended() {
+		if span.SpanContext().TraceID() == traceID {
+			spans = append(spans, span)
+		}
+	}
 	if len(spans) != 2 {
 		t.Fatalf("want 2 ended spans, got %d", len(spans))
 	}

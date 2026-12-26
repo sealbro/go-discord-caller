@@ -111,7 +111,7 @@ func newInteractionHarness(t *testing.T, m *fakeManager) *interactionHarness {
 	})
 
 	h := NewCommandHandlers(m, newTestBotMetrics(t), i18n.MustBundle())
-	h.SetGuideURL(testGuideURL)
+	h.SetAboutURL(testAboutURL)
 	r := handler.New()
 	h.Register(r)
 	return &interactionHarness{
@@ -148,10 +148,10 @@ func (h *interactionHarness) noFollowUpNow(why string) {
 // buttons do not have.
 func linkID(url string) string { return "link:" + url }
 
-// testGuideURL is the setup guide the harness configures, as SETUP_GUIDE_URL would.
-const testGuideURL = "https://example.org/setup-guide"
+// testAboutURL is the page the harness configures, as ABOUT_URL would.
+const testAboutURL = "https://example.org/setup-guide"
 
-var guideID = linkID(testGuideURL)
+var guideID = linkID(testAboutURL)
 
 // roundTripFunc answers REST calls in memory, so a harness can run inside a
 // synctest bubble, where a real socket is never durably blocked.
@@ -913,7 +913,7 @@ func TestGuideLinkFollowsConfiguration(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			h := newInteractionHarness(t, &fakeManager{startFn: failStart(manager.ErrNoDeafenPermission)})
-			h.handlers.SetGuideURL(tt.url)
+			h.handlers.SetAboutURL(tt.url)
 			h.dispatch(slashPayload(memberJSON(permManage), "start"))
 			if got, want := h.followUp(), en.T("raid.no_deafen_permission"); got != want {
 				t.Errorf("follow-up = %q, want %q", got, want)

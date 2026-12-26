@@ -47,7 +47,7 @@ func buttonIDs(components []discord.LayoutComponent) []string {
 			continue
 		}
 		for _, ic := range row.Components {
-			if b, ok := ic.(discord.ButtonComponent); ok {
+			if b, ok := ic.(discord.ButtonComponent); ok && b.Style != discord.ButtonStyleLink {
 				ids = append(ids, b.CustomID)
 			}
 		}

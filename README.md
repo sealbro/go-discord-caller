@@ -188,8 +188,7 @@ Configuration is loaded from environment variables (a `.env` file in the working
 | `DISCORD_SPEAKER_BOT_TOKEN_N` | ⚠️       | … any numeric suffix; gaps in numbering are supported                                                   |
 | `SESSION_IDLE_TIMEOUT`        | ❌        | How long a voice raid may stay [idle](docs/VOICE_FLOW.md#when-a-raid-ends) before it stops (default: `10m`; `0` disables) |
 | `MIXER_MAX_BITRATE`           | ❌        | Highest bitrate for mixed audio, which follows the voice channel's bitrate up to it: `8000`–`510000` bit/s (default: `64000`) |
-| `SETUP_GUIDE_URL`             | ❌        | Where the Guide buttons in `/setup`, the setup wizard and refusals link to, e.g. `https://gocaller.bot/get-started/#set-up`; empty or unset hides them |
-| `ABOUT_URL`                   | ❌        | Where the About button on the `/status` of a member without the capture role links to, e.g. `https://gocaller.bot/`; empty or unset hides it |
+| `ABOUT_URL`                   | ❌        | The bot's own page, e.g. `https://gocaller.bot/`: the Guide buttons in `/setup`, the setup wizard and refusals, and the About button on the `/status` of a member without the capture role, link to it; empty or unset hides them |
 | `STORE_PATH`                  | ❌        | Path to the YAML persistence file (default: `store.yaml`)                                               |
 | `STORE_ENCRYPTION_KEY`        | ❌        | Encrypts the store file at rest (AES-256-GCM): base64 of 32 bytes, e.g. `openssl rand -base64 32`. A plain file is rewritten encrypted. Keep the key: the file cannot be read without it |
 | `OTEL_ENDPOINT`               | ❌        | OTLP gRPC endpoint for traces, metrics, and logs (e.g. `alloy:4317`); empty or unset disables telemetry |

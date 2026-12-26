@@ -156,10 +156,10 @@ func TestStatus_HeardLineGivesTheReason(t *testing.T) {
 		{"not in voice", true, false, manager.ViewerVoice{}, "status.heard_no_voice"},
 		{"outside the raid", true, false, manager.ViewerVoice{ChannelID: ownerCh + 50}, "status.heard_no_outside"},
 		{"listen-only channel", true, false, manager.ViewerVoice{ChannelID: ownerCh, InRaid: true}, "status.heard_no_listen"},
-		{"no role, relayed channel", false, false, manager.ViewerVoice{ChannelID: ownerCh, InRaid: true, Captured: true}, "status.heard_no_role"},
+		{"no role, relayed channel", false, false, manager.ViewerVoice{ChannelID: ownerCh, InRaid: true, Captured: true}, ""},
 		{"no role, listen-only channel", false, false, manager.ViewerVoice{ChannelID: ownerCh, InRaid: true}, ""},
 	}
-	heardKeys := []string{"status.heard_yes", "status.heard_priority", "status.heard_no_muted", "status.heard_no_voice", "status.heard_no_outside", "status.heard_no_listen", "status.heard_no_role"}
+	heardKeys := []string{"status.heard_yes", "status.heard_priority", "status.heard_no_muted", "status.heard_no_voice", "status.heard_no_outside", "status.heard_no_listen"}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
 			t.Parallel()
@@ -300,6 +300,7 @@ func TestStatus_Layout(t *testing.T) {
 	status := runningRaid(testGuildID)
 	relayed := manager.ViewerVoice{ChannelID: viewTestOwnerCh, InRaid: true, Captured: true}
 	summary := "🔴 A voice raid is running.\n"
+	intro := "\nℹ️ This bot relays callers' voices between the raid's voice channels. Your voice is not relayed. To be relayed, ask the server administrators for the capture role.\n"
 	managerView := status.Render(en) + "\n" + en.T("priority.desktop_only") + "\n"
 	cases := []struct {
 		name string
@@ -307,8 +308,8 @@ func TestStatus_Layout(t *testing.T) {
 		want string
 	}{
 		{"member: the summary, then their channel, no blank line", statusViewer{voice: relayed},
-			summary + "Your voice channel is in the raid: callers here are relayed.\n🔴 **You are heard:** no, you do not have the capture role\n"},
-		{"member out of voice: the summary alone", statusViewer{}, summary},
+			summary + "Your voice channel is in the raid: callers here are relayed.\n" + intro},
+		{"member out of voice: the summary and the intro", statusViewer{}, summary + intro},
 		{"caller out of voice: told once, by the heard line", statusViewer{caller: true},
 			summary + "🔴 **You are heard:** no, you are not in a voice channel\n"},
 		{"manager out of voice: no line about their own voice", statusViewer{manager: true}, managerView},
@@ -320,6 +321,43 @@ func TestStatus_Layout(t *testing.T) {
 	for _, c := range cases {
 		if got := h.statusContent(status, c.v, en); got != c.want {
 			t.Errorf("%s:\n got %q\nwant %q", c.name, got, c.want)
+		}
+	}
+	idle := statusWithSpeakers(1, true)(testGuildID)
+	if got, want := h.statusContent(idle, statusViewer{}, en), "⚫ No voice raid is running.\n"+intro; got != want {
+		t.Errorf("member without a raid is not told what the bot does:\n got %q\nwant %q", got, want)
+	}
+}
+
+func TestStatus_AboutButtonForMembersOnly(t *testing.T) {
+	t.Parallel()
+	const about = "https://example.org/about"
+	aboutLink := func(components []discord.LayoutComponent) string {
+		for _, c := range components {
+			for _, ic := range c.(discord.ActionRowComponent).Components {
+				if b, ok := ic.(discord.ButtonComponent); ok && b.Style == discord.ButtonStyleLink && b.Label == en.T("btn.about") {
+					return b.URL
+				}
+			}
+		}
+		return ""
+	}
+	status := runningRaid(testGuildID)
+	for _, c := range []struct {
+		name string
+		url  string
+		v    statusViewer
+		want string
+	}{
+		{"member", about, statusViewer{}, about},
+		{"member, no URL set", "", statusViewer{}, ""},
+		{"caller", about, statusViewer{caller: true}, ""},
+		{"manager", about, statusViewer{manager: true}, ""},
+	} {
+		h := &CommandHandlers{manager: raidFake(false)}
+		h.SetAboutURL(c.url)
+		if got := aboutLink(h.statusComponents(testGuildID, status, c.v, en)); got != c.want {
+			t.Errorf("%s: About link = %q, want %q", c.name, got, c.want)
 		}
 	}
 }

@@ -109,6 +109,7 @@ btn.stop: "⏹ Arrêter"
 btn.mute_me: "🔇 Couper mon micro"
 btn.unmute_me: "🎙 Rétablir mon micro"
 btn.callers: "👥 Callers"
+btn.about: "ℹ️ À propos du bot"
 btn.invite: "🔗 Inviter sur le serveur"
 btn.guide: "📖 Guide d'installation"
 btn.full_setup: "⚙️ Configuration complète"
@@ -166,7 +167,7 @@ status.heard_no_muted: "🔴 **On vous entend :** non, vous avez coupé votre mi
 status.heard_no_voice: "🔴 **On vous entend :** non, vous n'êtes dans aucun salon vocal"
 status.heard_no_outside: "🔴 **On vous entend :** non, votre salon ne fait pas partie du raid"
 status.heard_no_listen: "🔴 **On vous entend :** non, les callers de votre salon ne sont pas relayés dans ce mode"
-status.heard_no_role: "🔴 **On vous entend :** non, vous n'avez pas le rôle de capture"
+status.member_intro: "ℹ️ Ce bot relaie la voix des callers entre les salons vocaux du raid. Votre voix n'est pas relayée. Pour qu'elle le soit, demandez le rôle de capture aux administrateurs du serveur."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callers de ce serveur"

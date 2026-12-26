@@ -107,6 +107,7 @@ btn.stop: "⏹ 停止"
 btn.mute_me: "🔇 将我静音"
 btn.unmute_me: "🎙 取消我的静音"
 btn.callers: "👥 指挥"
+btn.about: "ℹ️ 关于机器人"
 btn.invite: "🔗 邀请到服务器"
 btn.guide: "📖 设置指南"
 btn.full_setup: "⚙️ 完整设置"
@@ -157,7 +158,7 @@ status.heard_no_muted: "🔴 **你的声音被转播：** 否，你在本次团�
 status.heard_no_voice: "🔴 **你的声音被转播：** 否，你不在语音频道中"
 status.heard_no_outside: "🔴 **你的声音被转播：** 否，你的频道不在团战中"
 status.heard_no_listen: "🔴 **你的声音被转播：** 否，此模式下你所在频道的指挥不会被转播"
-status.heard_no_role: "🔴 **你的声音被转播：** 否，你没有收音身份组"
+status.member_intro: "ℹ️ 这个机器人会在团战的语音频道之间转播指挥的声音。你的声音不会被转播。如需被转播，请向服务器管理员申请收音身份组。"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "本服务器的指挥"

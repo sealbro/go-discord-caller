@@ -109,6 +109,7 @@ btn.stop: "⏹ Durdur"
 btn.mute_me: "🔇 Beni sustur"
 btn.unmute_me: "🎙 Sesimi aç"
 btn.callers: "👥 Callerlar"
+btn.about: "ℹ️ Bot hakkında"
 btn.invite: "🔗 Sunucuya Davet Et"
 btn.guide: "📖 Kurulum rehberi"
 btn.full_setup: "⚙️ Tam kurulum"
@@ -166,7 +167,7 @@ status.heard_no_muted: "🔴 **Sesin duyuluyor:** hayır, bu baskın için kendi
 status.heard_no_voice: "🔴 **Sesin duyuluyor:** hayır, bir ses kanalında değilsin"
 status.heard_no_outside: "🔴 **Sesin duyuluyor:** hayır, kanalın baskının parçası değil"
 status.heard_no_listen: "🔴 **Sesin duyuluyor:** hayır, bu modda kanalındaki callerların sesi aktarılmıyor"
-status.heard_no_role: "🔴 **Sesin duyuluyor:** hayır, yakalama rolün yok"
+status.member_intro: "ℹ️ Bu bot, callerların sesini baskının ses kanalları arasında aktarır. Senin sesin aktarılmıyor. Aktarılması için sunucu yöneticilerinden yakalama rolünü iste."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Bu sunucudaki callerlar"

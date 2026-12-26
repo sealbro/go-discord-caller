@@ -107,6 +107,7 @@ btn.stop: "⏹ 停止"
 btn.mute_me: "🔇 將我靜音"
 btn.unmute_me: "🎙 取消我的靜音"
 btn.callers: "👥 指揮"
+btn.about: "ℹ️ 關於機器人"
 btn.invite: "🔗 邀請到伺服器"
 btn.guide: "📖 設定指南"
 btn.full_setup: "⚙️ 完整設定"
@@ -157,7 +158,7 @@ status.heard_no_muted: "🔴 **你的聲音被轉播：** 否，你在本次團�
 status.heard_no_voice: "🔴 **你的聲音被轉播：** 否，你不在語音頻道中"
 status.heard_no_outside: "🔴 **你的聲音被轉播：** 否，你的頻道不在團戰中"
 status.heard_no_listen: "🔴 **你的聲音被轉播：** 否，此模式下你所在頻道的指揮不會被轉播"
-status.heard_no_role: "🔴 **你的聲音被轉播：** 否，你沒有收音身分組"
+status.member_intro: "ℹ️ 這個機器人會在團戰的語音頻道之間轉播指揮的聲音。你的聲音不會被轉播。如需被轉播，請向伺服器管理員申請收音身分組。"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "本伺服器的指揮"

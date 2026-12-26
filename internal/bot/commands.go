@@ -112,6 +112,9 @@ type CommandHandlers struct {
 	addSpeakerPages setupWizards
 	// guideURL is where Guide buttons link to; empty leaves them out.
 	guideURL string
+	// aboutURL is where the About button on a member's /status links to;
+	// empty leaves it out.
+	aboutURL string
 }
 
 // NewCommandHandlers creates a new CommandHandlers.
@@ -121,6 +124,10 @@ func NewCommandHandlers(m ManagerService, metrics *telemetry.BotMetrics, bundle 
 
 // SetGuideURL changes where Guide buttons link to; empty leaves them out.
 func (h *CommandHandlers) SetGuideURL(url string) { h.guideURL = url }
+
+// SetAboutURL changes where the About button on a member's /status links to;
+// empty leaves it out.
+func (h *CommandHandlers) SetAboutURL(url string) { h.aboutURL = url }
 
 // buttonRow lays out buttons as one row and adds the Guide button when one is
 // configured. It returns no row when there is nothing to show.

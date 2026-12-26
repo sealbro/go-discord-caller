@@ -226,6 +226,7 @@ func New(cfg *config.Config, st store.Store, meter metric.Meter) (*Bot, error) {
 	// Wire command handlers.
 	cmdHandlers := NewCommandHandlers(managerSvc, &metrics.Bot, bundle)
 	cmdHandlers.SetGuideURL(cfg.SetupGuideURL)
+	cmdHandlers.SetAboutURL(cfg.AboutURL)
 	cmdHandlers.Register(r)
 
 	b := &Bot{

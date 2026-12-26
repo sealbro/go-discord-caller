@@ -109,6 +109,7 @@ btn.stop: "⏹ Dừng"
 btn.mute_me: "🔇 Tắt tiếng tôi"
 btn.unmute_me: "🎙 Bật tiếng tôi"
 btn.callers: "👥 Người chỉ huy"
+btn.about: "ℹ️ Giới thiệu bot"
 btn.invite: "🔗 Mời vào máy chủ"
 btn.guide: "📖 Hướng dẫn cài đặt"
 btn.full_setup: "⚙️ Thiết lập đầy đủ"
@@ -166,7 +167,7 @@ status.heard_no_muted: "🔴 **Giọng bạn được nghe:** không, bạn đã
 status.heard_no_voice: "🔴 **Giọng bạn được nghe:** không, bạn không ở kênh thoại nào"
 status.heard_no_outside: "🔴 **Giọng bạn được nghe:** không, kênh của bạn không thuộc raid"
 status.heard_no_listen: "🔴 **Giọng bạn được nghe:** không, ở chế độ này người chỉ huy trong kênh của bạn không được chuyển tiếp"
-status.heard_no_role: "🔴 **Giọng bạn được nghe:** không, bạn không có vai trò thu âm"
+status.member_intro: "ℹ️ Bot này chuyển tiếp giọng của người chỉ huy giữa các kênh thoại của raid. Giọng của bạn không được chuyển tiếp. Để được chuyển tiếp, hãy xin quản trị viên máy chủ vai trò thu âm."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Người chỉ huy trong máy chủ này"

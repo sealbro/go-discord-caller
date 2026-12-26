@@ -56,6 +56,10 @@ type Config struct {
 	// the refusals that setup can fix link to. Set by SETUP_GUIDE_URL; empty
 	// leaves the buttons out.
 	SetupGuideURL string
+	// AboutURL is where the About button on a member's /status links to: a
+	// page that explains the bot to someone it does not relay. Set by
+	// ABOUT_URL; empty leaves the button out.
+	AboutURL string
 	// Test holds optional test/debug audio overrides
 	Test TestConfig
 }
@@ -108,7 +112,8 @@ func Load() (*Config, error) {
 		VoiceLogLevel:      parseVoiceLogLevel(os.Getenv("VOICE_LOG_LEVEL")),
 		SessionIdleTimeout: parseSessionIdleTimeout(os.Getenv("SESSION_IDLE_TIMEOUT")),
 		MixerMaxBitrate:    parseMixerMaxBitrate(os.Getenv("MIXER_MAX_BITRATE")),
-		SetupGuideURL:      setupGuideURL(),
+		SetupGuideURL:      linkURL("SETUP_GUIDE_URL"),
+		AboutURL:           linkURL("ABOUT_URL"),
 		Test: TestConfig{
 			AllowBots: os.Getenv("TEST_ALLOW_BOTS") == "true",
 		},
@@ -134,15 +139,16 @@ func parseSessionIdleTimeout(s string) time.Duration {
 	return d
 }
 
-// setupGuideURL reads SETUP_GUIDE_URL. Discord refuses a whole message whose
-// link button is not an http(s) URL, so anything else leaves the button out.
-func setupGuideURL() string {
-	raw := strings.TrimSpace(os.Getenv("SETUP_GUIDE_URL"))
+// linkURL reads the link button URL in env var name. Discord refuses a whole
+// message whose link button is not an http(s) URL, so anything else leaves
+// the button out.
+func linkURL(name string) string {
+	raw := strings.TrimSpace(os.Getenv(name))
 	if raw == "" {
 		return ""
 	}
 	if u, err := url.Parse(raw); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		slog.Warn("invalid SETUP_GUIDE_URL; Guide buttons are hidden", slog.String("value", raw))
+		slog.Warn("invalid link URL; its button is hidden", slog.String("env", name), slog.String("value", raw))
 		return ""
 	}
 	return raw

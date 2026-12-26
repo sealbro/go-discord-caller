@@ -108,6 +108,7 @@ btn.stop: "⏹ Stop"
 btn.mute_me: "🔇 Mute me"
 btn.unmute_me: "🎙 Unmute me"
 btn.callers: "👥 Callers"
+btn.about: "ℹ️ About the bot"
 btn.invite: "🔗 Invite to Server"
 btn.guide: "📖 Setup guide"
 btn.full_setup: "⚙️ Full setup"
@@ -165,7 +166,7 @@ status.heard_no_muted: "🔴 **You are heard:** no, you muted yourself for this 
 status.heard_no_voice: "🔴 **You are heard:** no, you are not in a voice channel"
 status.heard_no_outside: "🔴 **You are heard:** no, your channel is not part of the raid"
 status.heard_no_listen: "🔴 **You are heard:** no, callers in your channel are not relayed in this mode"
-status.heard_no_role: "🔴 **You are heard:** no, you do not have the capture role"
+status.member_intro: "ℹ️ This bot relays callers' voices between the raid's voice channels. Your voice is not relayed. To be relayed, ask the server administrators for the capture role."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callers in this server"

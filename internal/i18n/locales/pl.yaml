@@ -113,6 +113,7 @@ btn.stop: "⏹ Zatrzymaj"
 btn.mute_me: "🔇 Wycisz mnie"
 btn.unmute_me: "🎙 Włącz mój głos"
 btn.callers: "👥 Callerzy"
+btn.about: "ℹ️ O bocie"
 btn.invite: "🔗 Zaproś na serwer"
 btn.guide: "📖 Poradnik konfiguracji"
 btn.full_setup: "⚙️ Pełna konfiguracja"
@@ -184,7 +185,7 @@ status.heard_no_muted: "🔴 **Słychać cię:** nie, wyciszyłeś się na ten r
 status.heard_no_voice: "🔴 **Słychać cię:** nie, nie jesteś na kanale głosowym"
 status.heard_no_outside: "🔴 **Słychać cię:** nie, twój kanał nie należy do raidu"
 status.heard_no_listen: "🔴 **Słychać cię:** nie, w tym trybie callerzy z twojego kanału nie są przekazywani"
-status.heard_no_role: "🔴 **Słychać cię:** nie, nie masz roli przechwytywania"
+status.member_intro: "ℹ️ Ten bot przekazuje głos callerów między kanałami głosowymi raidu. Twój głos nie jest przekazywany. Aby był, poproś administratorów serwera o rolę przechwytywania."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callerzy na tym serwerze"

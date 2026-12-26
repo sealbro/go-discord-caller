@@ -107,6 +107,7 @@ btn.stop: "⏹ 중지"
 btn.mute_me: "🔇 내 음소거"
 btn.unmute_me: "🎙 음소거 해제"
 btn.callers: "👥 콜러"
+btn.about: "ℹ️ 봇 소개"
 btn.invite: "🔗 서버에 초대"
 btn.guide: "📖 설정 가이드"
 btn.full_setup: "⚙️ 전체 설정"
@@ -157,7 +158,7 @@ status.heard_no_muted: "🔴 **내 목소리:** 전달 안 됨, 이 레이드에
 status.heard_no_voice: "🔴 **내 목소리:** 전달 안 됨, 음성 채널에 있지 않습니다"
 status.heard_no_outside: "🔴 **내 목소리:** 전달 안 됨, 내 채널이 레이드에 포함되지 않습니다"
 status.heard_no_listen: "🔴 **내 목소리:** 전달 안 됨, 이 모드에서는 내 채널의 콜러가 중계되지 않습니다"
-status.heard_no_role: "🔴 **내 목소리:** 전달 안 됨, 캡처 역할이 없습니다"
+status.member_intro: "ℹ️ 이 봇은 레이드 음성 채널 사이에서 콜러의 목소리를 중계합니다. 내 목소리는 중계되지 않습니다. 중계되려면 서버 관리자에게 캡처 역할을 요청하세요."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "이 서버의 콜러"

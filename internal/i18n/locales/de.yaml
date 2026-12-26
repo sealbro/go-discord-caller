@@ -109,6 +109,7 @@ btn.stop: "⏹ Beenden"
 btn.mute_me: "🔇 Mich stummschalten"
 btn.unmute_me: "🎙 Stummschaltung aufheben"
 btn.callers: "👥 Caller"
+btn.about: "ℹ️ Über den Bot"
 btn.invite: "🔗 Auf Server einladen"
 btn.guide: "📖 Einrichtungsanleitung"
 btn.full_setup: "⚙️ Vollständige Einrichtung"
@@ -166,7 +167,7 @@ status.heard_no_muted: "🔴 **Du bist zu hören:** nein, du hast dich für dies
 status.heard_no_voice: "🔴 **Du bist zu hören:** nein, du bist in keinem Sprachkanal"
 status.heard_no_outside: "🔴 **Du bist zu hören:** nein, dein Kanal gehört nicht zum Raid"
 status.heard_no_listen: "🔴 **Du bist zu hören:** nein, Caller in deinem Kanal werden in diesem Modus nicht übertragen"
-status.heard_no_role: "🔴 **Du bist zu hören:** nein, du hast die Aufnahmerolle nicht"
+status.member_intro: "ℹ️ Dieser Bot überträgt die Stimmen der Caller zwischen den Sprachkanälen des Raids. Deine Stimme wird nicht übertragen. Bitte die Server-Administratoren um die Aufnahmerolle, damit sie übertragen wird."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Caller auf diesem Server"

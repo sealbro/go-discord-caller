@@ -109,6 +109,7 @@ btn.stop: "⏹ Detener"
 btn.mute_me: "🔇 Silenciarme"
 btn.unmute_me: "🎙 Activar mi voz"
 btn.callers: "👥 Callers"
+btn.about: "ℹ️ Sobre el bot"
 btn.invite: "🔗 Invitar al servidor"
 btn.guide: "📖 Guía de configuración"
 btn.full_setup: "⚙️ Configuración completa"
@@ -166,7 +167,7 @@ status.heard_no_muted: "🔴 **Se te escucha:** no, te silenciaste para esta rai
 status.heard_no_voice: "🔴 **Se te escucha:** no, no estás en un canal de voz"
 status.heard_no_outside: "🔴 **Se te escucha:** no, tu canal no forma parte de la raid"
 status.heard_no_listen: "🔴 **Se te escucha:** no, los callers de tu canal no se retransmiten en este modo"
-status.heard_no_role: "🔴 **Se te escucha:** no, no tienes el rol de captura"
+status.member_intro: "ℹ️ Este bot retransmite la voz de los callers entre los canales de voz de la raid. Tu voz no se retransmite. Para que se retransmita, pide el rol de captura a los administradores del servidor."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Callers en este servidor"

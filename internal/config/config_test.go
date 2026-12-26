@@ -120,7 +120,7 @@ func TestLoadReadsEnvironment(t *testing.T) {
 	}
 }
 
-func TestSetupGuideURL(t *testing.T) {
+func TestLinkURL(t *testing.T) {
 	const guide = "https://example.org/guide"
 	for _, tt := range []struct {
 		name  string
@@ -134,9 +134,11 @@ func TestSetupGuideURL(t *testing.T) {
 		{"other scheme", "ftp://example.org/guide", ""},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
-			t.Setenv("SETUP_GUIDE_URL", tt.value)
-			if got := setupGuideURL(); got != tt.want {
-				t.Errorf("setupGuideURL() = %q, want %q", got, tt.want)
+			for _, name := range []string{"SETUP_GUIDE_URL", "ABOUT_URL"} {
+				t.Setenv(name, tt.value)
+				if got := linkURL(name); got != tt.want {
+					t.Errorf("linkURL(%s) = %q, want %q", name, got, tt.want)
+				}
 			}
 		})
 	}

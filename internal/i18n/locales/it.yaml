@@ -109,6 +109,7 @@ btn.stop: "⏹ Ferma"
 btn.mute_me: "🔇 Silenziami"
 btn.unmute_me: "🎙 Riattivami"
 btn.callers: "👥 Caller"
+btn.about: "ℹ️ Informazioni sul bot"
 btn.invite: "🔗 Invita nel server"
 btn.guide: "📖 Guida alla configurazione"
 btn.full_setup: "⚙️ Configurazione completa"
@@ -166,7 +167,7 @@ status.heard_no_muted: "🔴 **Ti si sente:** no, ti sei silenziato per questo r
 status.heard_no_voice: "🔴 **Ti si sente:** no, non sei in un canale vocale"
 status.heard_no_outside: "🔴 **Ti si sente:** no, il tuo canale non fa parte del raid"
 status.heard_no_listen: "🔴 **Ti si sente:** no, i caller nel tuo canale non vengono inoltrati in questa modalità"
-status.heard_no_role: "🔴 **Ti si sente:** no, non hai il ruolo di cattura"
+status.member_intro: "ℹ️ Questo bot inoltra la voce dei caller tra i canali vocali del raid. La tua voce non viene inoltrata. Per esserlo, chiedi il ruolo di cattura agli amministratori del server."
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "Caller in questo server"

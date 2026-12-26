@@ -42,7 +42,11 @@ func (h *CommandHandlers) statusMessage(guildID snowflake.ID, loc *i18n.Localize
 // The relay code lets another server join the raid, so only managers see it.
 func (h *CommandHandlers) statusContent(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
 	if !v.manager {
-		return raidSummary(status, loc) + youLines(status, v, loc)
+		content := raidSummary(status, loc) + youLines(status, v, loc)
+		if !v.caller {
+			content += "\n" + loc.T("status.member_intro") + "\n"
+		}
+		return content
 	}
 	content := status.Render(loc)
 	if status.Session == nil {
@@ -65,9 +69,9 @@ func raidSummary(status guild.Status, loc *i18n.Localizer) string {
 }
 
 // youLines tells a caller whether they are heard, which already covers what
-// their channel does. Anyone else is told what their channel does, and in a
-// relayed channel that they are not heard without the capture role. A viewer
-// out of voice who is not a caller gets nothing.
+// their channel does. Anyone else is told what their channel does; a member
+// without the capture role learns why they are not relayed from the member
+// intro instead.
 func youLines(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
 	if status.Session == nil {
 		return ""
@@ -93,15 +97,11 @@ func youLines(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
 	return strings.Join(lines, "\n") + "\n"
 }
 
-// heardLine answers "am I heard right now?" with the first reason that stops
-// it. A member without the caller role is told only when they sit in a
-// relayed channel, where the question comes up.
+// heardLine answers "am I heard right now?" for a caller, with the first
+// reason that stops it.
 func heardLine(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
 	if !v.caller {
-		if !v.voice.Captured || status.CallerRoleID == nil {
-			return ""
-		}
-		return loc.T("status.heard_no_role")
+		return ""
 	}
 	switch {
 	case v.voice.Muted:
@@ -138,6 +138,9 @@ func (h *CommandHandlers) statusComponents(guildID snowflake.ID, status guild.St
 			priority = discord.NewPrimaryButton(loc.T("btn.priority_turn_off"), "/status/priority/off")
 		}
 		buttons = append(buttons, priority, discord.NewSecondaryButton(loc.T("btn.callers"), "/status/callers"), stopButton(loc))
+	}
+	if !v.caller && !v.manager && h.aboutURL != "" {
+		buttons = append(buttons, discord.NewLinkButton(loc.T("btn.about"), h.aboutURL))
 	}
 	rows := []discord.LayoutComponent{discord.NewActionRow(buttons...)}
 	if v.admin && setupIncomplete(status) {

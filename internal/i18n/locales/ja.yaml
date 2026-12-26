@@ -107,6 +107,7 @@ btn.stop: "⏹ 停止"
 btn.mute_me: "🔇 自分をミュート"
 btn.unmute_me: "🎙 ミュート解除"
 btn.callers: "👥 コーラー"
+btn.about: "ℹ️ このボットについて"
 btn.invite: "🔗 サーバーに招待"
 btn.guide: "📖 セットアップガイド"
 btn.full_setup: "⚙️ 詳細セットアップ"
@@ -157,7 +158,7 @@ status.heard_no_muted: "🔴 **あなたの声：** 届いていません。こ�
 status.heard_no_voice: "🔴 **あなたの声：** 届いていません。ボイスチャンネルにいません"
 status.heard_no_outside: "🔴 **あなたの声：** 届いていません。あなたのチャンネルはレイドに含まれていません"
 status.heard_no_listen: "🔴 **あなたの声：** 届いていません。このモードではあなたのチャンネルのコーラーは中継されません"
-status.heard_no_role: "🔴 **あなたの声：** 届いていません。キャプチャロールを持っていません"
+status.member_intro: "ℹ️ このボットは、レイドのボイスチャンネル間でコーラーの声を中継します。あなたの声は中継されていません。中継してほしい場合は、サーバーの管理者にキャプチャロールを依頼してください。"
 
 # ── Callers list (/status Callers button) ─────────────────────────────────────
 callers.title: "このサーバーのコーラー"

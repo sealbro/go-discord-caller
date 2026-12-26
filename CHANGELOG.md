@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Priority mode is suggested for crowded raids**: when a raid has two callers or more for each of its bots, the owner bot included, the `/start` reply and a manager's `/status` suggest priority mode, with the keybind each caller needs, the note that phones cannot use it, a warning when the capture role lacks Priority Speaker, and a button to turn it on. It stays quiet once a manager switches priority mode during the raid. The note that phones cannot use priority keybinds now shows in `/status` and `/setup` only while priority mode is on, or with the suggestion.
 - **`/status` for everyone, shaped by who asks**: any member can run it. A member without the capture role sees only whether a raid is running, and is told what the bot does, that their voice is not relayed and that the server administrators can give them the capture role, with an About button when `ABOUT_URL` is set. A caller also sees whether they are heard right now, or why not, and gets **Mute me**: the bot stops relaying them, and the speaker bot in their channel deafens when nobody else there is relayed, until they press **Unmute me** or the raid ends. Managers keep the full status and get a **Callers** button listing this server's active and muted callers, with allied servers shown as counts only. The new `/status` description may take up to an hour to appear.
 
 ### Changed

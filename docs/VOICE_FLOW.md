@@ -626,6 +626,13 @@ sequenceDiagram
 - **Per raid.** The mode lives with the raid and ends with it; the next
   `/start` without the option goes back to the server default. A guest guild
   uses its own.
+- **Suggested for crowded raids.** While priority mode is off, the `/start`
+  reply and a manager's `/status` suggest it once the raid has at least two
+  unmuted callers in its relayed channels for each of its bots, the owner bot
+  included: 8 callers for 4 bots. The suggestion carries the keybind setup, the
+  phone limit, the Priority Speaker warning and a button to turn it on. Allies'
+  callers are not counted. A manager who switches priority mode during the raid,
+  or a start that chose it, silences the suggestion for that raid.
 
 ## Mix-minus rule
 

@@ -77,6 +77,9 @@ type fakeManager struct {
 	viewer   manager.ViewerVoice // ViewerVoice for every member; Muted follows SetCallerMuted
 	muteSets []bool              // SetCallerMuted
 	callers  manager.RaidCallers
+	// suggestion, when suggest is set, is the priority suggestion of a running raid.
+	suggestion manager.PrioritySuggestion
+	suggest    bool
 }
 
 type snowflakePair struct{ guild, user snowflake.ID }
@@ -168,6 +171,10 @@ func (f *fakeManager) RaidCallers(g snowflake.ID) (manager.RaidCallers, bool) {
 		return manager.RaidCallers{}, false
 	}
 	return f.callers, true
+}
+
+func (f *fakeManager) SuggestPriority(snowflake.ID) (manager.PrioritySuggestion, bool) {
+	return f.suggestion, f.suggest
 }
 
 func (f *fakeManager) PriorityMode(snowflake.ID) bool {

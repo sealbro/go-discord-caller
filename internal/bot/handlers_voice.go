@@ -133,7 +133,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				h.followUp(e, loc.T("raid.join_failed", "Code", code)+skipped)
 				return
 			}
-			h.followUpWithRaidButtons(e, loc, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+h.priorityLines(guildID, loc)+skipped)
+			h.followUpWithRaidButtons(e, guildID, loc, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+h.priorityLines(guildID, loc)+skipped)
 		}()
 		return nil
 	}
@@ -212,7 +212,7 @@ func (h *CommandHandlers) startHostRaid(e interactionReply, cmdCtx context.Conte
 		msg += h.priorityLines(guildID, loc)
 		msg += skipped
 		slog.InfoContext(cmdCtx, "voice raid started")
-		h.followUpWithRaidButtons(e, loc, msg)
+		h.followUpWithRaidButtons(e, guildID, loc, msg)
 	}()
 }
 
@@ -340,23 +340,47 @@ func stopButton(loc *i18n.Localizer) discord.ButtonComponent {
 
 // followUpWithRaidButtons is followUp with buttons to show the status and to
 // stop the raid that just started or was joined.
-func (h *CommandHandlers) followUpWithRaidButtons(e interactionReply, loc *i18n.Localizer, content string) {
+func (h *CommandHandlers) followUpWithRaidButtons(e interactionReply, guildID snowflake.ID, loc *i18n.Localizer, content string) {
 	msg := ephemeral(content)
-	msg.Components = []discord.LayoutComponent{discord.NewActionRow(statusButton(loc), stopButton(loc))}
+	buttons := []discord.ActionRowSubComponent{statusButton(loc)}
+	if _, suggested := h.manager.SuggestPriority(guildID); suggested {
+		buttons = append(buttons, discord.NewPrimaryButton(loc.T("btn.priority_turn_on"), "/priority/on"))
+	}
+	buttons = append(buttons, stopButton(loc))
+	msg.Components = []discord.LayoutComponent{discord.NewActionRow(buttons...)}
 	if _, err := e.CreateFollowupMessage(msg); err != nil {
 		slog.Warn("failed to send follow-up message", slog.Any("err", err))
 	}
 }
 
 // priorityLines explains priority mode in the reply to a raid start, and warns
-// when the capture role cannot send the priority key.
+// when the capture role cannot send the priority key. With priority off, it
+// suggests it when the raid has more callers than its bots carry well.
 func (h *CommandHandlers) priorityLines(guildID snowflake.ID, loc *i18n.Localizer) string {
 	if !h.manager.PriorityMode(guildID) {
+		if suggestion := h.prioritySuggestion(guildID, loc); suggestion != "" {
+			return "\n\n" + suggestion + "\n" + loc.T("priority.desktop_only")
+		}
 		return ""
 	}
 	lines := "\n\n" + loc.T("raid.priority_mode_hint") + "\n" + loc.T("priority.desktop_only")
 	if role, lacks := h.manager.CaptureRoleWithoutPriority(guildID); lacks {
 		lines += "\n" + loc.T("raid.priority_permission_tip", "Role", "<@&"+role.String()+">")
+	}
+	return lines
+}
+
+// prioritySuggestion suggests priority mode for guildID's raid, with the
+// keybind callers set first and a warning when the capture role lacks Priority
+// Speaker; empty when the raid does not need it.
+func (h *CommandHandlers) prioritySuggestion(guildID snowflake.ID, loc *i18n.Localizer) string {
+	s, ok := h.manager.SuggestPriority(guildID)
+	if !ok {
+		return ""
+	}
+	lines := loc.T("priority.suggest", "Callers", s.Callers, "Bots", s.Bots) + "\n" + loc.T("priority.suggest_setup")
+	if s.RoleLacksPriority != 0 {
+		lines += "\n" + loc.T("raid.priority_permission_tip", "Role", "<@&"+s.RoleLacksPriority.String()+">")
 	}
 	return lines
 }

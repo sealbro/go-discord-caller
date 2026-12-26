@@ -63,6 +63,8 @@ raid.started_with_code: "🔴 **Voice raid iniciado.** Os speakers entraram em s
 raid.priority_mode_hint: "🎙 **O modo prioridade está ativo.** Os callers só são ouvidos enquanto falam com prioridade: pressione Detecção de voz (prioridade) ou segure Pressionar para falar (prioridade)."
 raid.priority_permission_tip: "⚠️ Dica: {{.Role}} não tem **Voz prioritária**. Conceda em Configurações do servidor → Cargos, ou os callers podem não ser ouvidos no modo prioridade."
 priority.desktop_only: "📱 Os atalhos de prioridade só existem no app de desktop do Discord: callers no celular não são retransmitidos com o modo prioridade ativo."
+priority.suggest: "💡 **Experimente o modo prioridade:** {{.Callers}} callers para {{.Bots}} bots. Com a prioridade ativa, os callers só são retransmitidos enquanto falam com prioridade, então não falam uns por cima dos outros."
+priority.suggest_setup: "Antes de ativar, cada caller configura um atalho no app de desktop do Discord: Configurações de usuário → Atalhos de teclado → Detecção de voz (prioridade) ou Pressionar para falar (prioridade)."
 raid.speakers_joined:
   one: "{{.Joined}} de {{.Count}} speaker entrou em seu canal."
   other: "{{.Joined}} de {{.Count}} speakers entraram em seus canais."

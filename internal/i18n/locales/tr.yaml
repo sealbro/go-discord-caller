@@ -63,6 +63,8 @@ raid.started_with_code: "🔴 **Sesli baskın başladı.** Speaker'lar bağlı k
 raid.priority_mode_hint: "🎙 **Öncelik modu açık.** Callerlar yalnızca öncelikli konuşurken duyulur: Ses Etkinliği (Öncelik) tuşuna basın veya Bas-Konuş (Öncelik) tuşunu basılı tutun."
 raid.priority_permission_tip: "⚠️ İpucu: {{.Role}} rolünde **Öncelikli Konuşmacı** izni yok. Sunucu Ayarları → Roller'den verin, yoksa öncelik modunda callerlar duyulmayabilir."
 priority.desktop_only: "📱 Öncelik tuş atamaları yalnızca Discord masaüstü uygulamasında var: öncelik modu açıkken telefondaki callerlar aktarılmaz."
+priority.suggest: "💡 **Öncelik modunu deneyin:** {{.Bots}} bot için {{.Callers}} caller var. Öncelik açıkken callerlar yalnızca öncelikli konuşurken aktarılır, böylece birbirlerinin sözünü kesmezler."
+priority.suggest_setup: "Açmadan önce her caller, Discord masaüstü uygulamasında bir tuş ataması yapar: Kullanıcı Ayarları → Tuş Atamaları → Ses Etkinliği (Öncelik) veya Bas-Konuş (Öncelik)."
 raid.speakers_joined:
   one: "{{.Count}} speaker'dan {{.Joined}} tanesi kanalına katıldı."
   other: "{{.Count}} speaker'dan {{.Joined}} tanesi kanallarına katıldı."

@@ -63,6 +63,8 @@ raid.started_with_code: "🔴 **Đã bắt đầu raid thoại.** Các bot loa �
 raid.priority_mode_hint: "🎙 **Chế độ ưu tiên đang bật.** Chỉ nghe được người chỉ huy khi họ nói ở chế độ ưu tiên: nhấn Phát hiện giọng nói (Ưu tiên), hoặc giữ Nhấn để nói (Ưu tiên)."
 raid.priority_permission_tip: "⚠️ Mẹo: {{.Role}} chưa có quyền **Người nói ưu tiên**. Hãy cấp trong Cài đặt máy chủ → Vai trò, nếu không người chỉ huy có thể không được nghe thấy ở chế độ ưu tiên."
 priority.desktop_only: "📱 Phím tắt ưu tiên chỉ có trong ứng dụng Discord trên máy tính: người chỉ huy dùng điện thoại sẽ không được chuyển tiếp khi bật chế độ ưu tiên."
+priority.suggest: "💡 **Hãy thử chế độ ưu tiên:** {{.Callers}} người chỉ huy cho {{.Bots}} bot. Khi bật ưu tiên, người chỉ huy chỉ được chuyển tiếp khi nói ở chế độ ưu tiên, nên họ không nói chồng lên nhau."
+priority.suggest_setup: "Trước khi bật, mỗi người chỉ huy đặt phím tắt trong ứng dụng Discord trên máy tính: Cài đặt người dùng → Phím tắt → Phát hiện giọng nói (Ưu tiên) hoặc Nhấn để nói (Ưu tiên)."
 raid.speakers_joined:
   one: "{{.Joined}}/{{.Count}} bot loa đã vào kênh của mình."
   other: "{{.Joined}}/{{.Count}} bot loa đã vào kênh của mình."

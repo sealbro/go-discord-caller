@@ -62,6 +62,8 @@ raid.started_with_code: "🔴 **Voice raid started.** Speakers have joined their
 raid.priority_mode_hint: "🎙 **Priority mode is on.** Callers are heard only while speaking with priority: press Voice Activity Priority, or hold Push to Talk (Priority)."
 raid.priority_permission_tip: "⚠️ Tip: {{.Role}} lacks **Priority Speaker**. Grant it in Server Settings → Roles, or callers may not be heard in priority mode."
 priority.desktop_only: "📱 Priority keybinds exist only in Discord's desktop app: callers on a phone are not relayed while priority mode is on."
+priority.suggest: "💡 **Try priority mode:** {{.Callers}} callers for {{.Bots}} bots. With priority on, callers are relayed only while they speak with priority, so they do not talk over each other."
+priority.suggest_setup: "Before you turn it on, each caller sets a keybind in Discord's desktop app: User Settings → Keybinds → Voice Activity Priority, or Push to Talk (Priority)."
 raid.speakers_joined:
   one: "{{.Joined}} of {{.Count}} speaker joined its channel."
   other: "{{.Joined}} of {{.Count}} speakers joined their channels."

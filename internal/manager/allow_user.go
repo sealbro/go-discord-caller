@@ -31,7 +31,10 @@ type AllowFilter struct {
 	lastAdmitted atomic.Int64
 	// priorityMode relays a caller only while priorityHeld has them.
 	priorityMode atomic.Bool
-	priorityHeld sync.Map // user ID → struct{}: holding the priority key
+	// priorityChosen is set once a manager picked priority mode for this raid,
+	// at /start or with the switch, and silences the priority suggestion.
+	priorityChosen atomic.Bool
+	priorityHeld   sync.Map // user ID → struct{}: holding the priority key
 }
 
 // RoleID returns the caller role ID this filter was built for. Returns 0 when
@@ -91,6 +94,7 @@ func (m *Service) buildAllowUserFilter(guildID snowflake.ID, view *viewProbe, op
 	}
 	f := &AllowFilter{view: view, roleID: roleID}
 	f.SetPriorityMode(priorityMode)
+	f.priorityChosen.Store(opts.PriorityMode != nil)
 	return f
 }
 
@@ -207,6 +211,7 @@ func (m *Service) SetPriorityMode(guildID snowflake.ID, on bool) bool {
 		return false
 	}
 	f.SetPriorityMode(on)
+	f.priorityChosen.Store(true)
 	return true
 }
 

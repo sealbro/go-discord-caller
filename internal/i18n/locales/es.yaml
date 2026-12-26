@@ -63,6 +63,8 @@ raid.started_with_code: "🔴 **Voice raid iniciado.** Los speakers se han unido
 raid.priority_mode_hint: "🎙 **El modo prioridad está activo.** Los callers se oyen solo mientras hablan con prioridad: pulsa Actividad de voz (prioridad) o mantén Pulsar para hablar (prioridad)."
 raid.priority_permission_tip: "⚠️ Consejo: {{.Role}} no tiene **Prioridad de palabra**. Concédelo en Ajustes del servidor → Roles o puede que no se oiga a los callers en modo prioridad."
 priority.desktop_only: "📱 Los atajos de prioridad solo existen en la app de escritorio de Discord: los callers desde el móvil no se retransmiten con el modo prioridad activo."
+priority.suggest: "💡 **Prueba el modo prioridad:** {{.Callers}} callers para {{.Bots}} bots. Con la prioridad activa, los callers solo se retransmiten mientras hablan con prioridad, así no se pisan."
+priority.suggest_setup: "Antes de activarlo, cada caller configura un atajo en la app de escritorio de Discord: Ajustes de usuario → Atajos de teclado → Actividad de voz (prioridad) o Pulsar para hablar (prioridad)."
 raid.speakers_joined:
   one: "{{.Joined}} de {{.Count}} speaker se unió a su canal."
   other: "{{.Joined}} de {{.Count}} speakers se unieron a sus canales."

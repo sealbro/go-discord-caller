@@ -165,6 +165,8 @@ Priority mode relays a caller only while they speak with Discord's priority spea
 
 Priority keybinds exist only in Discord's desktop app, so callers on a phone are not relayed while priority mode is on.
 
+**When to turn it on:** while priority mode is off, the `/start` reply and a manager's `/status` suggest it once the raid has two callers or more for each of its bots, the owner bot included: 8 callers for 4 bots. The suggestion repeats the setup above and comes with a button to turn priority on. It stops once a manager switches priority mode during the raid, either way.
+
 ## Inter-guild relay
 
 Each guild has a persistent **relay code** (8-character, e.g. `A3BX7KQP`) shown in `/status`. Administrators can reset it from `/setup` (not during a raid).

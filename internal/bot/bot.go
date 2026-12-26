@@ -106,6 +106,9 @@ type StatusProvider interface {
 	ViewerVoice(guildID, userID snowflake.ID) manager.ViewerVoice
 	// RaidCallers lists the raid's callers; false when no raid is running.
 	RaidCallers(guildID snowflake.ID) (manager.RaidCallers, bool)
+	// SuggestPriority reports whether the raid has enough callers for its bots
+	// that priority mode would help, while it is off and no manager chose it.
+	SuggestPriority(guildID snowflake.ID) (manager.PrioritySuggestion, bool)
 }
 
 // SeedManager handles speaker bot registration on startup and guild events.

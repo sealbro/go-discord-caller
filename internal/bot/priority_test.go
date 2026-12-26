@@ -9,6 +9,7 @@ import (
 	"github.com/disgoorg/snowflake/v2"
 	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/i18n"
+	"github.com/sealbro/go-discord-caller/internal/manager"
 )
 
 const priorityOption = `{"name":"priority","type":5,"value":%s}`
@@ -245,4 +246,76 @@ func TestStartOptionOrder(t *testing.T) {
 		return
 	}
 	t.Fatal("no /start command built")
+}
+
+// A raid with two callers or more per bot is offered priority mode at start,
+// with what callers need first and a one-press switch; a smaller raid is not.
+func TestStartReplySuggestsPriority(t *testing.T) {
+	t.Parallel()
+	suggest := en.T("priority.suggest", "Callers", 8, "Bots", 4)
+	setup := en.T("priority.suggest_setup")
+	tip := en.T("raid.priority_permission_tip", "Role", "<@&62>")
+	for _, tt := range []struct {
+		name        string
+		suggestion  *manager.PrioritySuggestion
+		wantSuggest bool
+		wantTip     bool
+	}{
+		{"few callers", nil, false, false},
+		{"two callers per bot", &manager.PrioritySuggestion{Callers: 8, Bots: 4}, true, false},
+		{"role lacks Priority Speaker", &manager.PrioritySuggestion{Callers: 8, Bots: 4, RoleLacksPriority: 62}, true, true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			m := &fakeManager{statusFn: statusWithSpeakers(1, true)}
+			if tt.suggestion != nil {
+				m.suggestion, m.suggest = *tt.suggestion, true
+			}
+			h := newInteractionHarness(t, m)
+			h.dispatch(slashPayload(memberJSON(permManage), "start"))
+			got := h.followUp()
+			for _, line := range []string{suggest, setup, en.T("priority.desktop_only")} {
+				if strings.Contains(got, line) != tt.wantSuggest {
+					t.Errorf("start reply %q: line %q shown %v, want %v", got, line, !tt.wantSuggest, tt.wantSuggest)
+				}
+			}
+			if strings.Contains(got, tip) != tt.wantTip {
+				t.Errorf("start reply %q: permission tip shown %v, want %v", got, !tt.wantTip, tt.wantTip)
+			}
+			want := []string{"/status/show", stopButtonID}
+			if tt.wantSuggest {
+				want = []string{"/status/show", "/priority/on", stopButtonID}
+			}
+			if buttons := <-h.buttons; !slices.Equal(buttons, want) {
+				t.Errorf("start reply buttons = %v, want %v", buttons, want)
+			}
+		})
+	}
+}
+
+// Only managers see the suggestion in /status, next to their priority switch.
+func TestStatusSuggestsPriorityToManagers(t *testing.T) {
+	t.Parallel()
+	m := raidFake(true)
+	m.suggestion, m.suggest = manager.PrioritySuggestion{Callers: 9, Bots: 3}, true
+	h := &CommandHandlers{manager: m}
+	status := runningRaid(testGuildID)
+	suggest := en.T("priority.suggest", "Callers", 9, "Bots", 3)
+	for _, tt := range []struct {
+		name string
+		v    statusViewer
+		want bool
+	}{
+		{"manager", statusViewer{manager: true}, true},
+		{"caller", statusViewer{caller: true}, false},
+		{"member", statusViewer{}, false},
+	} {
+		got := h.statusContent(status, tt.v, en)
+		if strings.Contains(got, suggest) != tt.want || strings.Contains(got, en.T("priority.suggest_setup")) != tt.want {
+			t.Errorf("%s: suggestion shown %v, want %v:\n%s", tt.name, !tt.want, tt.want, got)
+		}
+	}
+	if got := en.T("priority.suggest", "Callers", 9, "Bots", 3); !strings.Contains(got, "9 callers for 3 bots") {
+		t.Errorf("suggestion text %q does not carry the counts", got)
+	}
 }

@@ -42,11 +42,10 @@ func (h *CommandHandlers) statusMessage(guildID snowflake.ID, loc *i18n.Localize
 // The relay code lets another server join the raid, so only managers see it.
 func (h *CommandHandlers) statusContent(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
 	if !v.manager {
-		content := raidSummary(status, loc) + youLines(status, v, loc)
 		if !v.caller {
-			content += "\n" + loc.T("status.member_intro") + "\n"
+			return raidSummary(status, loc) + "\n" + loc.T("status.member_intro") + "\n"
 		}
-		return content
+		return raidSummary(status, loc) + youLines(status, v, loc)
 	}
 	content := status.Render(loc)
 	if status.Session == nil {
@@ -69,9 +68,8 @@ func raidSummary(status guild.Status, loc *i18n.Localizer) string {
 }
 
 // youLines tells a caller whether they are heard, which already covers what
-// their channel does. Anyone else is told what their channel does; a member
-// without the capture role learns why they are not relayed from the member
-// intro instead.
+// their channel does, and tells a manager who is not a caller what their
+// channel does.
 func youLines(status guild.Status, v statusViewer, loc *i18n.Localizer) string {
 	if status.Session == nil {
 		return ""

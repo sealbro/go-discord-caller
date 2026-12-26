@@ -307,8 +307,7 @@ func TestStatus_Layout(t *testing.T) {
 		v    statusViewer
 		want string
 	}{
-		{"member: the summary, then their channel, no blank line", statusViewer{voice: relayed},
-			summary + "Your voice channel is in the raid: callers here are relayed.\n" + intro},
+		{"member in a relayed channel: only the raid line and the intro", statusViewer{voice: relayed}, summary + intro},
 		{"member out of voice: the summary and the intro", statusViewer{}, summary + intro},
 		{"caller out of voice: told once, by the heard line", statusViewer{caller: true},
 			summary + "🔴 **You are heard:** no, you are not in a voice channel\n"},

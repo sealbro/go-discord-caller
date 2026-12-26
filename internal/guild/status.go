@@ -115,7 +115,7 @@ func (s Status) Render(loc Translator) string {
 	var sb strings.Builder
 
 	if s.GuildName != "" {
-		fmt.Fprintf(&sb, "**%s:** %s\n", t("status.guild"), escapeMarkdown(s.GuildName))
+		fmt.Fprintf(&sb, "**%s:** %s\n", t("status.guild"), EscapeMarkdown(s.GuildName))
 	}
 
 	if s.CallerRoleID != nil {
@@ -166,7 +166,7 @@ func (s Status) Render(loc Translator) string {
 		if s.Session.IsGuest {
 			host := s.Session.AllyCode
 			if s.HostGuildName != "" {
-				host = fmt.Sprintf("%s (`%s`)", escapeMarkdown(s.HostGuildName), s.Session.AllyCode)
+				host = fmt.Sprintf("%s (`%s`)", EscapeMarkdown(s.HostGuildName), s.Session.AllyCode)
 			}
 			fmt.Fprintf(&sb, "\n**%s:** %s\n", raidLabel,
 				t("status.raid_guest", "Count", len(s.Session.Speakers), "Host", host))
@@ -270,12 +270,13 @@ var markdownEscaper = strings.NewReplacer(
 	"<", `\<`, ">", `\>`, "[", `\[`, "]", `\]`, "(", `\(`, ")", `\)`, "#", `\#`,
 )
 
-func escapeMarkdown(s string) string { return markdownEscaper.Replace(s) }
+// EscapeMarkdown neutralises Discord markdown in text someone else chose.
+func EscapeMarkdown(s string) string { return markdownEscaper.Replace(s) }
 
 func escapeAll(names []string) []string {
 	escaped := make([]string, len(names))
 	for i, name := range names {
-		escaped[i] = escapeMarkdown(name)
+		escaped[i] = EscapeMarkdown(name)
 	}
 	return escaped
 }

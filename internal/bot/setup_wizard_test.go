@@ -187,7 +187,7 @@ func TestWizardAsksForWhatIsMissing(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			h := &CommandHandlers{manager: tt.server.manager(), guideURL: testGuideURL}
+			h := &CommandHandlers{manager: tt.server.manager(), aboutURL: testAboutURL}
 			content, components := h.buildWizardMessage(testGuildID, en)
 			wantTranslated(t, content, components)
 			if want := wizardHeader(tt.step) + "\n" + tt.text; !strings.HasPrefix(content, want) {

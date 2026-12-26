@@ -22,6 +22,8 @@ import (
 //     onVoiceLeave → ReconnectBotChannel.
 //   - E9: a speaker dragged out of its channel is returned by onVoiceMove →
 //     OnBotVoiceMove → ReconnectBotChannel. Needs Move Members for the listener.
+//   - E26: a caller who mutes themselves from /status is not relayed, and is
+//     again once they unmute.
 //   - E4 + E19: stopping the raid leaves the speaker's deaf flag for its next
 //     join to set, and a restart on the same manager resumes delivery without
 //     touching the gateway.
@@ -86,6 +88,19 @@ func TestE1_OneCallerLifecycle(t *testing.T) {
 		}
 		quiet("key released")
 		t.Log("E25: audio follows the priority bit")
+	})
+
+	phase(t, "E26 self-mute stops relaying the caller until unmute", func(t *testing.T) {
+		callerID := h.Speaker.ID()
+		if !mgr.SetCallerMuted(guildID, callerID, true) {
+			t.Fatal("no raid running to mute the caller in")
+		}
+		defer mgr.SetCallerMuted(guildID, callerID, false)
+		AssertFramesHeldBack(t, h.Listener, speakerID, "caller muted themselves")
+
+		mgr.SetCallerMuted(guildID, callerID, false)
+		AssertFramesIncreasedBy(t, h.Listener, speakerID, 100, 20*time.Second)
+		t.Log("E26: a self-muted caller is held back and relayed again on unmute")
 	})
 
 	phase(t, "E8 rejoin after voice leave", func(t *testing.T) {

@@ -246,6 +246,7 @@ func (c *deafController) Watch(sources map[snowflake.ID]snowflake.ID) {
 	if c == nil || c.view == nil {
 		return
 	}
+	c.view.recordCaptureChannels(sources)
 	report := func(view *viewProbe) {
 		capturing := make(map[snowflake.ID]bool, len(sources))
 		for sourceID, channelID := range sources {

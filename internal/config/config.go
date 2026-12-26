@@ -52,10 +52,10 @@ type Config struct {
 	// at; each mixer otherwise follows its voice channel's bitrate. Set by
 	// MIXER_MAX_BITRATE; 0 means the built-in default.
 	MixerMaxBitrate int
-	// SetupGuideURL is where the Guide buttons in /setup, the setup wizard and
-	// the refusals that setup can fix link to. Set by SETUP_GUIDE_URL; empty
-	// leaves the buttons out.
-	SetupGuideURL string
+	// AboutURL is the bot's own page: the Guide buttons in /setup, the setup
+	// wizard and the refusals that setup can fix, and the About button on a
+	// member's /status, link to it. Set by ABOUT_URL; empty leaves them out.
+	AboutURL string
 	// Test holds optional test/debug audio overrides
 	Test TestConfig
 }
@@ -108,7 +108,7 @@ func Load() (*Config, error) {
 		VoiceLogLevel:      parseVoiceLogLevel(os.Getenv("VOICE_LOG_LEVEL")),
 		SessionIdleTimeout: parseSessionIdleTimeout(os.Getenv("SESSION_IDLE_TIMEOUT")),
 		MixerMaxBitrate:    parseMixerMaxBitrate(os.Getenv("MIXER_MAX_BITRATE")),
-		SetupGuideURL:      setupGuideURL(),
+		AboutURL:           aboutURL(),
 		Test: TestConfig{
 			AllowBots: os.Getenv("TEST_ALLOW_BOTS") == "true",
 		},
@@ -134,15 +134,15 @@ func parseSessionIdleTimeout(s string) time.Duration {
 	return d
 }
 
-// setupGuideURL reads SETUP_GUIDE_URL. Discord refuses a whole message whose
-// link button is not an http(s) URL, so anything else leaves the button out.
-func setupGuideURL() string {
-	raw := strings.TrimSpace(os.Getenv("SETUP_GUIDE_URL"))
+// aboutURL reads ABOUT_URL. Discord refuses a whole message whose link button
+// is not an http(s) URL, so anything else leaves the buttons out.
+func aboutURL() string {
+	raw := strings.TrimSpace(os.Getenv("ABOUT_URL"))
 	if raw == "" {
 		return ""
 	}
 	if u, err := url.Parse(raw); err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
-		slog.Warn("invalid SETUP_GUIDE_URL; Guide buttons are hidden", slog.String("value", raw))
+		slog.Warn("invalid ABOUT_URL; its buttons are hidden", slog.String("value", raw))
 		return ""
 	}
 	return raw

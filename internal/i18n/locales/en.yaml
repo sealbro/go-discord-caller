@@ -12,11 +12,11 @@ cmd.start.opt.mode.choice.many: "Squad callers: every channel hears every other"
 cmd.start.opt.mode.choice.one_many: "Lead and squads: squads hear only the owner bot's channel"
 
 cmd.stop.description: "Make all active speakers leave their voice channels"
-cmd.status.description: "Show current speaker bindings and voice raid state"
+cmd.status.description: "Show the voice raid and whether you are heard"
 
 # ── Generic errors ────────────────────────────────────────────────────────────
 err.need_manager: "❌ You need the Manage Server permission or the server's manager role to use this command."
-err.need_status_access: "❌ You need the Manage Server permission, the server's manager role or the capture role to use this command."
+err.need_caller: "❌ Only members with the capture role can mute or unmute themselves."
 err.need_admin: "❌ You need the Administrator permission to use this command."
 err.role_not_bindable: "❌ This role cannot be used: pick a regular role, not @everyone or a bot-managed role."
 err.guild_only: "this command can only be used inside a server"
@@ -105,6 +105,10 @@ btn.priority_turn_on: "🎙 Priority: OFF · turn on"
 btn.priority_turn_off: "🎙 Priority: ON · turn off"
 btn.status: "📊 Status"
 btn.stop: "⏹ Stop"
+btn.mute_me: "🔇 Mute me"
+btn.unmute_me: "🎙 Unmute me"
+btn.callers: "👥 Callers"
+btn.about: "ℹ️ About the bot"
 btn.invite: "🔗 Invite to Server"
 btn.guide: "📖 Setup guide"
 btn.full_setup: "⚙️ Full setup"
@@ -150,6 +154,27 @@ status.raid_active_with_guests:
 status.raid_guest:
   one: "🔴 guest relay → {{.Host}} ({{.Count}} speaker joined)"
   other: "🔴 guest relay → {{.Host}} ({{.Count}} speakers joined)"
+
+status.summary_active: "🔴 A voice raid is running."
+status.summary_inactive: "⚫ No voice raid is running."
+status.you_channel_outside: "Your voice channel is not part of the raid."
+status.you_channel_relayed: "Your voice channel is in the raid: callers here are relayed."
+status.you_channel_listen: "Your voice channel is in the raid and only listens."
+status.heard_yes: "🟢 **You are heard:** yes"
+status.heard_priority: "🟡 **You are heard:** only while you speak with priority (Push to Talk (Priority))"
+status.heard_no_muted: "🔴 **You are heard:** no, you muted yourself for this raid. Press Unmute me."
+status.heard_no_voice: "🔴 **You are heard:** no, you are not in a voice channel"
+status.heard_no_outside: "🔴 **You are heard:** no, your channel is not part of the raid"
+status.heard_no_listen: "🔴 **You are heard:** no, callers in your channel are not relayed in this mode"
+status.member_intro: "ℹ️ This bot relays callers' voices between the raid's voice channels. Your voice is not relayed. To be relayed, ask the server administrators for the capture role."
+
+# ── Callers list (/status Callers button) ─────────────────────────────────────
+callers.title: "Callers in this server"
+callers.active: "🟢 Active ({{.N}}): {{.Users}}"
+callers.muted: "🔇 Muted ({{.N}}): {{.Users}}"
+callers.nobody: "nobody"
+callers.allies_title: "Allied servers"
+callers.ally_line: "{{.Server}}: {{.Active}} active · {{.Muted}} muted"
 
 # ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
 raid_mode.one_caller_host: "One shot caller (host)"

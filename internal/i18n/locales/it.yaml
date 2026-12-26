@@ -13,11 +13,11 @@ cmd.start.opt.mode.choice.many: "Caller di squadra: ogni canale sente tutti gli 
 cmd.start.opt.mode.choice.one_many: "Leader e squadre: le squadre sentono solo il canale del bot principale"
 
 cmd.stop.description: "Fa uscire tutti gli speaker attivi dai loro canali vocali"
-cmd.status.description: "Mostra gli speaker associati e lo stato del raid vocale"
+cmd.status.description: "Mostra il raid vocale e se ti si sente"
 
 # ── Generic errors ────────────────────────────────────────────────────────────
 err.need_manager: "❌ Per usare questo comando ti serve il permesso «Gestisci server» o il ruolo manager del server."
-err.need_status_access: "❌ Per usare questo comando ti serve il permesso «Gestisci server», il ruolo manager del server o il ruolo di cattura."
+err.need_caller: "❌ Solo i membri con il ruolo di cattura possono silenziarsi o riattivarsi."
 err.need_admin: "❌ Per usare questo comando ti serve il permesso «Amministratore»."
 err.role_not_bindable: "❌ Questo ruolo non si può usare: scegli un ruolo normale, non @everyone né un ruolo gestito da un bot."
 err.guild_only: "questo comando si può usare solo all'interno di un server"
@@ -106,6 +106,10 @@ btn.priority_turn_on: "🎙 Priorità: NO · attiva"
 btn.priority_turn_off: "🎙 Priorità: SÌ · disattiva"
 btn.status: "📊 Stato"
 btn.stop: "⏹ Ferma"
+btn.mute_me: "🔇 Silenziami"
+btn.unmute_me: "🎙 Riattivami"
+btn.callers: "👥 Caller"
+btn.about: "ℹ️ Informazioni sul bot"
 btn.invite: "🔗 Invita nel server"
 btn.guide: "📖 Guida alla configurazione"
 btn.full_setup: "⚙️ Configurazione completa"
@@ -151,6 +155,27 @@ status.raid_active_with_guests:
 status.raid_guest:
   one: "🔴 relay ospite → {{.Host}} ({{.Count}} speaker entrato)"
   other: "🔴 relay ospite → {{.Host}} ({{.Count}} speaker entrati)"
+
+status.summary_active: "🔴 È in corso un raid vocale."
+status.summary_inactive: "⚫ Nessun raid vocale in corso."
+status.you_channel_outside: "Il tuo canale vocale non fa parte del raid."
+status.you_channel_relayed: "Il tuo canale vocale è nel raid: i caller qui vengono inoltrati."
+status.you_channel_listen: "Il tuo canale vocale è nel raid e ascolta soltanto."
+status.heard_yes: "🟢 **Ti si sente:** sì"
+status.heard_priority: "🟡 **Ti si sente:** solo mentre parli con priorità (Premi per parlare (Priorità))"
+status.heard_no_muted: "🔴 **Ti si sente:** no, ti sei silenziato per questo raid. Premi «Riattivami»."
+status.heard_no_voice: "🔴 **Ti si sente:** no, non sei in un canale vocale"
+status.heard_no_outside: "🔴 **Ti si sente:** no, il tuo canale non fa parte del raid"
+status.heard_no_listen: "🔴 **Ti si sente:** no, i caller nel tuo canale non vengono inoltrati in questa modalità"
+status.member_intro: "ℹ️ Questo bot inoltra la voce dei caller tra i canali vocali del raid. La tua voce non viene inoltrata. Per esserlo, chiedi il ruolo di cattura agli amministratori del server."
+
+# ── Callers list (/status Callers button) ─────────────────────────────────────
+callers.title: "Caller in questo server"
+callers.active: "🟢 Attivi ({{.N}}): {{.Users}}"
+callers.muted: "🔇 Silenziati ({{.N}}): {{.Users}}"
+callers.nobody: "nessuno"
+callers.allies_title: "Server alleati"
+callers.ally_line: "{{.Server}}: {{.Active}} attivi · {{.Muted}} silenziati"
 
 # ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
 raid_mode.one_caller_host: "Un shot caller (host)"

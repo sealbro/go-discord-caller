@@ -59,6 +59,9 @@ type SessionManager interface {
 	PriorityMode(guildID snowflake.ID) bool
 	// ClearPriority forgets that a user holds the priority key.
 	ClearPriority(guildID, userID snowflake.ID)
+	// SetCallerMuted mutes or unmutes a caller for the running raid only;
+	// false when no raid is running.
+	SetCallerMuted(guildID, userID snowflake.ID, muted bool) bool
 }
 
 // BindingManager handles channel and role bindings.
@@ -99,6 +102,10 @@ type StatusProvider interface {
 	HasManagerRole(guildID snowflake.ID, memberRoleIDs []snowflake.ID) bool
 	HasCallerRole(guildID snowflake.ID, memberRoleIDs []snowflake.ID) bool
 	IsBot(user discord.User) bool
+	// ViewerVoice reports where a member is in voice relative to the raid.
+	ViewerVoice(guildID, userID snowflake.ID) manager.ViewerVoice
+	// RaidCallers lists the raid's callers; false when no raid is running.
+	RaidCallers(guildID snowflake.ID) (manager.RaidCallers, bool)
 }
 
 // SeedManager handles speaker bot registration on startup and guild events.
@@ -218,7 +225,7 @@ func New(cfg *config.Config, st store.Store, meter metric.Meter) (*Bot, error) {
 
 	// Wire command handlers.
 	cmdHandlers := NewCommandHandlers(managerSvc, &metrics.Bot, bundle)
-	cmdHandlers.SetGuideURL(cfg.SetupGuideURL)
+	cmdHandlers.SetAboutURL(cfg.AboutURL)
 	cmdHandlers.Register(r)
 
 	b := &Bot{

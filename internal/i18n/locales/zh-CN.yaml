@@ -13,11 +13,11 @@ cmd.start.opt.mode.choice.many: "小队指挥：每个频道都能听到其他�
 cmd.start.opt.mode.choice.one_many: "指挥与小队：小队只听得到主机器人的频道"
 
 cmd.stop.description: "让所有在线的播报机器人离开语音频道"
-cmd.status.description: "显示播报机器人的绑定情况和语音团战状态"
+cmd.status.description: "显示语音团战状态以及你的声音是否被转播"
 
 # ── Generic errors ────────────────────────────────────────────────────────────
 err.need_manager: "❌ 使用此命令需要“管理服务器”权限或本服务器的管理身份组。"
-err.need_status_access: "❌ 使用此命令需要“管理服务器”权限、本服务器的管理身份组或收音身份组。"
+err.need_caller: "❌ 只有拥有收音身份组的成员才能将自己静音或取消静音。"
 err.need_admin: "❌ 使用此命令需要“管理员”权限。"
 err.role_not_bindable: "❌ 不能使用此身份组：请选择普通身份组，不要选 @everyone 或由机器人管理的身份组。"
 err.guild_only: "此命令只能在服务器内使用"
@@ -104,6 +104,10 @@ btn.priority_turn_on: "🎙 优先：关 · 开启"
 btn.priority_turn_off: "🎙 优先：开 · 关闭"
 btn.status: "📊 状态"
 btn.stop: "⏹ 停止"
+btn.mute_me: "🔇 将我静音"
+btn.unmute_me: "🎙 取消我的静音"
+btn.callers: "👥 指挥"
+btn.about: "ℹ️ 关于机器人"
 btn.invite: "🔗 邀请到服务器"
 btn.guide: "📖 设置指南"
 btn.full_setup: "⚙️ 完整设置"
@@ -142,6 +146,27 @@ status.raid_active_with_guests:
   other: "🔴 进行中（{{.Count}} 个播报机器人已加入）— 客方：{{.Guests}}"
 status.raid_guest:
   other: "🔴 客方中继 → {{.Host}}（{{.Count}} 个播报机器人已加入）"
+
+status.summary_active: "🔴 语音团战进行中。"
+status.summary_inactive: "⚫ 当前没有进行中的语音团战。"
+status.you_channel_outside: "你的语音频道不在团战中。"
+status.you_channel_relayed: "你的语音频道在团战中：这里的指挥声音会被转播。"
+status.you_channel_listen: "你的语音频道在团战中，只收听。"
+status.heard_yes: "🟢 **你的声音被转播：** 是"
+status.heard_priority: "🟡 **你的声音被转播：** 仅在你以优先方式说话时（按键说话（优先））"
+status.heard_no_muted: "🔴 **你的声音被转播：** 否，你在本次团战中将自己静音了。请点击“取消我的静音”。"
+status.heard_no_voice: "🔴 **你的声音被转播：** 否，你不在语音频道中"
+status.heard_no_outside: "🔴 **你的声音被转播：** 否，你的频道不在团战中"
+status.heard_no_listen: "🔴 **你的声音被转播：** 否，此模式下你所在频道的指挥不会被转播"
+status.member_intro: "ℹ️ 这个机器人会在团战的语音频道之间转播指挥的声音。你的声音不会被转播。如需被转播，请向服务器管理员申请收音身份组。"
+
+# ── Callers list (/status Callers button) ─────────────────────────────────────
+callers.title: "本服务器的指挥"
+callers.active: "🟢 活跃（{{.N}}）：{{.Users}}"
+callers.muted: "🔇 已静音（{{.N}}）：{{.Users}}"
+callers.nobody: "无"
+callers.allies_title: "同盟服务器"
+callers.ally_line: "{{.Server}}：活跃 {{.Active}} · 已静音 {{.Muted}}"
 
 # ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
 raid_mode.one_caller_host: "单人指挥（主办方）"

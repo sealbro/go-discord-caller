@@ -39,9 +39,10 @@ type AllowFilter struct {
 func (f *AllowFilter) RoleID() snowflake.ID { return f.roleID }
 
 // Check returns true if userID is allowed to send audio: in voice holding the
-// caller role and, while priority mode is on, holding the priority key.
+// caller role, not muted by themselves and, while priority mode is on, holding
+// the priority key.
 func (f *AllowFilter) Check(userID snowflake.ID) bool {
-	if !f.view.holdsRole(userID, f.roleID) {
+	if f.view.isMuted(userID) || !f.view.holdsRole(userID, f.roleID) {
 		return false
 	}
 	if !f.priorityMode.Load() {

@@ -13,11 +13,11 @@ cmd.start.opt.mode.choice.many: "Chỉ huy các đội: mọi kênh nghe thấy 
 cmd.start.opt.mode.choice.one_many: "Trưởng và các đội: các đội chỉ nghe kênh của bot chính"
 
 cmd.stop.description: "Cho tất cả bot loa đang hoạt động rời kênh thoại"
-cmd.status.description: "Hiển thị liên kết bot loa và trạng thái raid thoại"
+cmd.status.description: "Hiển thị raid thoại và giọng bạn có được nghe không"
 
 # ── Generic errors ────────────────────────────────────────────────────────────
 err.need_manager: "❌ Bạn cần quyền \"Quản Lý Máy Chủ\" hoặc vai trò quản lý của máy chủ để dùng lệnh này."
-err.need_status_access: "❌ Bạn cần quyền \"Quản Lý Máy Chủ\", vai trò quản lý của máy chủ hoặc vai trò thu âm để dùng lệnh này."
+err.need_caller: "❌ Chỉ thành viên có vai trò thu âm mới có thể tự tắt hoặc bật tiếng."
 err.need_admin: "❌ Bạn cần quyền \"Quản Trị Viên\" để dùng lệnh này."
 err.role_not_bindable: "❌ Không thể dùng vai trò này: hãy chọn một vai trò thường, không phải @everyone hay vai trò do bot quản lý."
 err.guild_only: "lệnh này chỉ dùng được trong máy chủ"
@@ -106,6 +106,10 @@ btn.priority_turn_on: "🎙 Ưu tiên: TẮT · bật"
 btn.priority_turn_off: "🎙 Ưu tiên: BẬT · tắt"
 btn.status: "📊 Trạng thái"
 btn.stop: "⏹ Dừng"
+btn.mute_me: "🔇 Tắt tiếng tôi"
+btn.unmute_me: "🎙 Bật tiếng tôi"
+btn.callers: "👥 Người chỉ huy"
+btn.about: "ℹ️ Giới thiệu bot"
 btn.invite: "🔗 Mời vào máy chủ"
 btn.guide: "📖 Hướng dẫn cài đặt"
 btn.full_setup: "⚙️ Thiết lập đầy đủ"
@@ -151,6 +155,27 @@ status.raid_active_with_guests:
 status.raid_guest:
   one: "🔴 relay khách → {{.Host}} ({{.Count}} bot loa đã vào)"
   other: "🔴 relay khách → {{.Host}} ({{.Count}} bot loa đã vào)"
+
+status.summary_active: "🔴 Một raid thoại đang diễn ra."
+status.summary_inactive: "⚫ Không có raid thoại nào đang diễn ra."
+status.you_channel_outside: "Kênh thoại của bạn không thuộc raid."
+status.you_channel_relayed: "Kênh thoại của bạn đang trong raid: giọng người chỉ huy ở đây được chuyển tiếp."
+status.you_channel_listen: "Kênh thoại của bạn đang trong raid và chỉ nghe."
+status.heard_yes: "🟢 **Giọng bạn được nghe:** có"
+status.heard_priority: "🟡 **Giọng bạn được nghe:** chỉ khi bạn nói với ưu tiên (Nhấn để nói (Ưu tiên))"
+status.heard_no_muted: "🔴 **Giọng bạn được nghe:** không, bạn đã tự tắt tiếng cho raid này. Nhấn Bật tiếng tôi."
+status.heard_no_voice: "🔴 **Giọng bạn được nghe:** không, bạn không ở kênh thoại nào"
+status.heard_no_outside: "🔴 **Giọng bạn được nghe:** không, kênh của bạn không thuộc raid"
+status.heard_no_listen: "🔴 **Giọng bạn được nghe:** không, ở chế độ này người chỉ huy trong kênh của bạn không được chuyển tiếp"
+status.member_intro: "ℹ️ Bot này chuyển tiếp giọng của người chỉ huy giữa các kênh thoại của raid. Giọng của bạn không được chuyển tiếp. Để được chuyển tiếp, hãy xin quản trị viên máy chủ vai trò thu âm."
+
+# ── Callers list (/status Callers button) ─────────────────────────────────────
+callers.title: "Người chỉ huy trong máy chủ này"
+callers.active: "🟢 Đang hoạt động ({{.N}}): {{.Users}}"
+callers.muted: "🔇 Đã tắt tiếng ({{.N}}): {{.Users}}"
+callers.nobody: "không ai"
+callers.allies_title: "Máy chủ đồng minh"
+callers.ally_line: "{{.Server}}: {{.Active}} hoạt động · {{.Muted}} tắt tiếng"
 
 # ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
 raid_mode.one_caller_host: "Một shot caller (chủ)"

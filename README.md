@@ -136,7 +136,7 @@ Each server picks its default mode in `/setup`, and `/start mode:` picks another
 
 ## Slash commands
 
-> The manager role is configured inside `/setup`. "Manager" below means the Manage Server permission or the manager role; `/status` also accepts the capture role, but only managers see the relay code. The `mode` option is picked from a list: `one` appears as "One shot caller", `many` as "Squad callers" and `one_many` as "Lead and squads".
+> The manager role is configured inside `/setup`. "Manager" below means the Manage Server permission or the manager role. Anyone may run `/status`, and only managers see the relay code. The `mode` option is picked from a list: `one` appears as "One shot caller", `many` as "Squad callers" and `one_many` as "Lead and squads".
 
 | Command                        | Required role | Description                                                                                                                                       |
 |--------------------------------|---------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -149,7 +149,7 @@ Each server picks its default mode in `/setup`, and `/start mode:` picks another
 | `/start code:XXXXXX mode:many` | Manager       | Join an existing relay session as an **active participant** — also captures local audio (only effective when the host uses `mode:many` or `mode:one_many`) |
 | `/start code:XXXXXX mode:one_many` | Manager   | Join an existing relay session as a **hub-and-spoke participant** — members in your speaker channels are heard by the host owner, and every local channel hears the host owner (only effective when the host uses `mode:many` or `mode:one_many`) |
 | `/stop`                        | Manager       | Stop the active voice raid and make all speakers leave their channels                                                                             |
-| `/status`                      | Manager, capture role | Show the current capture role, manager role, owner channel, speaker bindings, relay code, and session state; during a raid, managers switch [priority mode](#priority-mode-setup) on or off here (the server default is set in `/setup`) |
+| `/status`                      | Anyone | Managers see the capture role, manager role, owner channel, speaker bindings, relay code and session state; everyone else sees in plain words whether a raid runs, and a member without the capture role is told what the bot does and whom to ask for the role. During a raid a caller sees whether they are heard right now, with a **Mute me** button that stops relaying them until they unmute or the raid ends. Managers switch [priority mode](#priority-mode-setup) on or off here (the server default is set in `/setup`) and list the raid's callers, active and muted |
 
 ### Priority mode setup
 
@@ -188,7 +188,7 @@ Configuration is loaded from environment variables (a `.env` file in the working
 | `DISCORD_SPEAKER_BOT_TOKEN_N` | ⚠️       | … any numeric suffix; gaps in numbering are supported                                                   |
 | `SESSION_IDLE_TIMEOUT`        | ❌        | How long a voice raid may stay [idle](docs/VOICE_FLOW.md#when-a-raid-ends) before it stops (default: `10m`; `0` disables) |
 | `MIXER_MAX_BITRATE`           | ❌        | Highest bitrate for mixed audio, which follows the voice channel's bitrate up to it: `8000`–`510000` bit/s (default: `64000`) |
-| `SETUP_GUIDE_URL`             | ❌        | Where the Guide buttons in `/setup`, the setup wizard and refusals link to, e.g. `https://gocaller.bot/get-started/#set-up`; empty or unset hides them |
+| `ABOUT_URL`                   | ❌        | The bot's own page, e.g. `https://gocaller.bot/`: the Guide buttons in `/setup`, the setup wizard and refusals, and the About button on the `/status` of a member without the capture role, link to it; empty or unset hides them |
 | `STORE_PATH`                  | ❌        | Path to the YAML persistence file (default: `store.yaml`)                                               |
 | `STORE_ENCRYPTION_KEY`        | ❌        | Encrypts the store file at rest (AES-256-GCM): base64 of 32 bytes, e.g. `openssl rand -base64 32`. A plain file is rewritten encrypted. Keep the key: the file cannot be read without it |
 | `OTEL_ENDPOINT`               | ❌        | OTLP gRPC endpoint for traces, metrics, and logs (e.g. `alloy:4317`); empty or unset disables telemetry |

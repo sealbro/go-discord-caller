@@ -13,11 +13,11 @@ cmd.start.opt.mode.choice.many: "部隊コーラー：全チャンネルが互�
 cmd.start.opt.mode.choice.one_many: "リーダーと部隊：部隊はオーナーボットのチャンネルだけを聞く"
 
 cmd.stop.description: "参加中のスピーカーをすべてボイスチャンネルから退出させます"
-cmd.status.description: "スピーカーの割り当てとボイスレイドの状態を表示します"
+cmd.status.description: "ボイスレイドと自分の声が届いているかを表示します"
 
 # ── Generic errors ────────────────────────────────────────────────────────────
 err.need_manager: "❌ このコマンドを使うには「サーバー管理」権限か、サーバーのマネージャーロールが必要です。"
-err.need_status_access: "❌ このコマンドを使うには「サーバー管理」権限、サーバーのマネージャーロール、またはキャプチャロールが必要です。"
+err.need_caller: "❌ 自分をミュート・ミュート解除できるのはキャプチャロールを持つメンバーだけです。"
 err.need_admin: "❌ このコマンドを使うには「管理者」権限が必要です。"
 err.role_not_bindable: "❌ このロールは使えません。@everyone やボットが管理するロールではなく、通常のロールを選んでください。"
 err.guild_only: "このコマンドはサーバー内でのみ使えます"
@@ -104,6 +104,10 @@ btn.priority_turn_on: "🎙 優先：オフ · オンにする"
 btn.priority_turn_off: "🎙 優先：オン · オフにする"
 btn.status: "📊 ステータス"
 btn.stop: "⏹ 停止"
+btn.mute_me: "🔇 自分をミュート"
+btn.unmute_me: "🎙 ミュート解除"
+btn.callers: "👥 コーラー"
+btn.about: "ℹ️ このボットについて"
 btn.invite: "🔗 サーバーに招待"
 btn.guide: "📖 セットアップガイド"
 btn.full_setup: "⚙️ 詳細セットアップ"
@@ -142,6 +146,27 @@ status.raid_active_with_guests:
   other: "🔴 進行中（スピーカー {{.Count}} 台参加）— ゲスト：{{.Guests}}"
 status.raid_guest:
   other: "🔴 ゲストリレー → {{.Host}}（スピーカー {{.Count}} 台参加）"
+
+status.summary_active: "🔴 ボイスレイドが進行中です。"
+status.summary_inactive: "⚫ 進行中のボイスレイドはありません。"
+status.you_channel_outside: "あなたのボイスチャンネルはレイドに含まれていません。"
+status.you_channel_relayed: "あなたのボイスチャンネルはレイド中です：ここのコーラーの声は中継されます。"
+status.you_channel_listen: "あなたのボイスチャンネルはレイド中で、聞くだけです。"
+status.heard_yes: "🟢 **あなたの声：** 届いています"
+status.heard_priority: "🟡 **あなたの声：** 優先で話している間だけ届きます（プッシュ・トゥ・トーク（優先））"
+status.heard_no_muted: "🔴 **あなたの声：** 届いていません。このレイドで自分をミュートしています。「ミュート解除」を押してください。"
+status.heard_no_voice: "🔴 **あなたの声：** 届いていません。ボイスチャンネルにいません"
+status.heard_no_outside: "🔴 **あなたの声：** 届いていません。あなたのチャンネルはレイドに含まれていません"
+status.heard_no_listen: "🔴 **あなたの声：** 届いていません。このモードではあなたのチャンネルのコーラーは中継されません"
+status.member_intro: "ℹ️ このボットは、レイドのボイスチャンネル間でコーラーの声を中継します。あなたの声は中継されていません。中継してほしい場合は、サーバーの管理者にキャプチャロールを依頼してください。"
+
+# ── Callers list (/status Callers button) ─────────────────────────────────────
+callers.title: "このサーバーのコーラー"
+callers.active: "🟢 アクティブ（{{.N}}）：{{.Users}}"
+callers.muted: "🔇 ミュート中（{{.N}}）：{{.Users}}"
+callers.nobody: "なし"
+callers.allies_title: "同盟サーバー"
+callers.ally_line: "{{.Server}}：アクティブ {{.Active}} · ミュート中 {{.Muted}}"
 
 # ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
 raid_mode.one_caller_host: "単独ショットコーラー（ホスト）"

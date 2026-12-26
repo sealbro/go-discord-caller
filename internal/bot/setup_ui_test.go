@@ -68,7 +68,7 @@ func TestMainSetupLinksTheGuide(t *testing.T) {
 	loc := i18n.MustBundle().For("", discord.LocaleEnglishUS)
 	h := &CommandHandlers{
 		manager:  &fakeManager{nextSpeakerFn: func() (snowflake.ID, bool) { return 601, true }},
-		guideURL: testGuideURL,
+		aboutURL: testAboutURL,
 	}
 
 	_, components := h.buildMainSetupMessage(guildID, loc)
@@ -86,7 +86,7 @@ func TestMainSetupLinksTheGuide(t *testing.T) {
 			t.Errorf("a row holds %d components, Discord allows 5", len(row.Components))
 		}
 		for _, ic := range row.Components {
-			if b, ok := ic.(discord.ButtonComponent); ok && b.URL == testGuideURL {
+			if b, ok := ic.(discord.ButtonComponent); ok && b.URL == testAboutURL {
 				guides++
 			}
 		}
@@ -95,7 +95,7 @@ func TestMainSetupLinksTheGuide(t *testing.T) {
 		t.Errorf("guide links = %d, want 1", guides)
 	}
 
-	h.SetGuideURL("")
+	h.SetAboutURL("")
 	_, components = h.buildMainSetupMessage(guildID, loc)
 	for _, id := range componentIDs(components) {
 		if strings.HasPrefix(id, "link:") {

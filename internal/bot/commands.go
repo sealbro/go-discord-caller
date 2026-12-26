@@ -110,8 +110,9 @@ type CommandHandlers struct {
 	wizards setupWizards
 	// addSpeakerPages are the Add Speaker pages waiting for their bot to join.
 	addSpeakerPages setupWizards
-	// guideURL is where Guide buttons link to; empty leaves them out.
-	guideURL string
+	// aboutURL is where the Guide buttons and the About button on a member's
+	// /status link to; empty leaves them out.
+	aboutURL string
 }
 
 // NewCommandHandlers creates a new CommandHandlers.
@@ -119,14 +120,15 @@ func NewCommandHandlers(m ManagerService, metrics *telemetry.BotMetrics, bundle 
 	return &CommandHandlers{manager: m, metrics: metrics, bundle: bundle}
 }
 
-// SetGuideURL changes where Guide buttons link to; empty leaves them out.
-func (h *CommandHandlers) SetGuideURL(url string) { h.guideURL = url }
+// SetAboutURL changes where the Guide buttons and the About button on a
+// member's /status link to; empty leaves them out.
+func (h *CommandHandlers) SetAboutURL(url string) { h.aboutURL = url }
 
 // buttonRow lays out buttons as one row and adds the Guide button when one is
 // configured. It returns no row when there is nothing to show.
 func (h *CommandHandlers) buttonRow(loc *i18n.Localizer, buttons ...discord.ActionRowSubComponent) []discord.LayoutComponent {
-	if h.guideURL != "" {
-		buttons = append(buttons, discord.NewLinkButton(loc.T("btn.guide"), h.guideURL))
+	if h.aboutURL != "" {
+		buttons = append(buttons, discord.NewLinkButton(loc.T("btn.guide"), h.aboutURL))
 	}
 	if len(buttons) == 0 {
 		return nil
@@ -149,12 +151,14 @@ func (h *CommandHandlers) Register(r handler.Router) {
 	r.SlashCommand("/setup", h.withAdmin(h.handleSetup))
 	r.SlashCommand("/start", h.withManager(h.handleStartVoiceRaid))
 	r.SlashCommand("/stop", h.withManager(h.handleStopVoiceRaid))
-	r.SlashCommand("/status", h.withManagerOrCaller(h.handleStatus))
+	r.SlashCommand("/status", h.withGuild(h.handleStatus))
 
 	// Start message components
-	r.ButtonComponent("/status/show", h.withStatusAccessButton(h.handleStatusButton))
-	r.ButtonComponent("/status/priority/{state}", h.withStatusAccessButton(h.handlePriorityToggle))
-	r.ButtonComponent("/status/stop", h.withStatusAccessButton(h.handleStopButton))
+	r.ButtonComponent("/status/show", h.withMemberButton(h.handleStatusButton))
+	r.ButtonComponent("/status/priority/{state}", h.withMemberButton(h.handlePriorityToggle))
+	r.ButtonComponent("/status/stop", h.withMemberButton(h.handleStopButton))
+	r.ButtonComponent("/status/mute/{state}", h.withMemberButton(h.handleMuteToggle))
+	r.ButtonComponent("/status/callers", h.withMemberButton(h.handleCallersButton))
 	r.SelectMenuComponent(refusalRoleMenuID, h.withGuildSelectMenu(h.handleRefusalRoleMenu))
 
 	// First-run setup wizard

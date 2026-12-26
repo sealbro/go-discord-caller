@@ -1,6 +1,7 @@
 package manager
 
 import (
+	"maps"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -30,22 +31,81 @@ type viewProbe struct {
 	view      atomic.Pointer[guildView]
 	// watcher, when set, is told of every published view, in publish order.
 	watcher atomic.Pointer[func(*viewProbe)]
+	// muted holds the callers who muted themselves for this raid. It lives
+	// with the view so the capture filter, the router and the deaf controller
+	// all see a muted caller as absent.
+	muted sync.Map // user ID → struct{}
+	// captureChannels are the channels whose callers the raid relays, as the
+	// pipeline handed them to the deaf controller.
+	captureChannels atomic.Pointer[map[snowflake.ID]struct{}]
 }
 
 func (p *viewProbe) HasListeners(channelID snowflake.ID) bool {
 	return len(p.view.Load().channels[channelID]) > 0
 }
 
-// EnumerateCallers returns the members in channelID who hold roleID. Nobody
-// holds role 0, which stands for "no caller role bound".
+// EnumerateCallers returns the members in channelID who hold roleID and have
+// not muted themselves for the raid. Nobody holds role 0, which stands for "no
+// caller role bound".
 func (p *viewProbe) EnumerateCallers(channelID, roleID snowflake.ID) []snowflake.ID {
-	var users []snowflake.ID
+	active, _ := p.callersIn(channelID, roleID)
+	return active
+}
+
+// callersIn splits the members in channelID who hold roleID into those relayed
+// and those who muted themselves.
+func (p *viewProbe) callersIn(channelID, roleID snowflake.ID) (active, muted []snowflake.ID) {
 	for _, member := range p.view.Load().channels[channelID] {
-		if slices.Contains(member.roles, roleID) {
-			users = append(users, member.id)
+		if !slices.Contains(member.roles, roleID) {
+			continue
+		}
+		if p.isMuted(member.id) {
+			muted = append(muted, member.id)
+		} else {
+			active = append(active, member.id)
 		}
 	}
-	return users
+	return active, muted
+}
+
+func (p *viewProbe) isMuted(userID snowflake.ID) bool {
+	_, muted := p.muted.Load(userID)
+	return muted
+}
+
+func (p *viewProbe) setMuted(userID snowflake.ID, muted bool) {
+	if muted {
+		p.muted.Store(userID, struct{}{})
+		return
+	}
+	p.muted.Delete(userID)
+}
+
+func (p *viewProbe) recordCaptureChannels(sources map[snowflake.ID]snowflake.ID) {
+	channels := make(map[snowflake.ID]struct{}, len(sources))
+	for _, channelID := range sources {
+		channels[channelID] = struct{}{}
+	}
+	p.captureChannels.Store(&channels)
+}
+
+// captures reports whether the raid relays callers in channelID.
+func (p *viewProbe) captures(channelID snowflake.ID) bool {
+	channels := p.captureChannels.Load()
+	if channels == nil {
+		return false
+	}
+	_, ok := (*channels)[channelID]
+	return ok
+}
+
+// sortedCaptureChannels returns the channels whose callers the raid relays.
+func (p *viewProbe) sortedCaptureChannels() []snowflake.ID {
+	channels := p.captureChannels.Load()
+	if channels == nil {
+		return nil
+	}
+	return slices.Sorted(maps.Keys(*channels))
 }
 
 // holdsRole reports whether userID is in voice holding roleID.

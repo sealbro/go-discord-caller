@@ -13,11 +13,11 @@ cmd.start.opt.mode.choice.many: "Callers d'escouade : chaque salon entend tous l
 cmd.start.opt.mode.choice.one_many: "Leader et escouades : les escouades n'entendent que le salon du bot principal"
 
 cmd.stop.description: "Faire quitter leurs salons vocaux à tous les speakers actifs"
-cmd.status.description: "Afficher les associations actuelles des speakers et l'état du voice raid"
+cmd.status.description: "Affiche le raid vocal et si l'on vous entend"
 
 # ── Generic errors ────────────────────────────────────────────────────────────
 err.need_manager: "❌ Vous avez besoin de la permission « Gérer le serveur » ou du rôle de gestionnaire du serveur pour utiliser cette commande."
-err.need_status_access: "❌ Vous avez besoin de la permission « Gérer le serveur », du rôle de gestionnaire ou du rôle de capture du serveur pour utiliser cette commande."
+err.need_caller: "❌ Seuls les membres ayant le rôle de capture peuvent couper ou rétablir leur micro."
 err.need_admin: "❌ Vous avez besoin de la permission « Administrateur » pour utiliser cette commande."
 err.role_not_bindable: "❌ Ce rôle ne peut pas être utilisé : choisissez un rôle ordinaire, pas @everyone ni un rôle géré par un bot."
 err.guild_only: "cette commande ne peut être utilisée que dans un serveur"
@@ -106,6 +106,10 @@ btn.priority_turn_on: "🎙 Priorité : NON · activer"
 btn.priority_turn_off: "🎙 Priorité : OUI · désactiver"
 btn.status: "📊 Statut"
 btn.stop: "⏹ Arrêter"
+btn.mute_me: "🔇 Couper mon micro"
+btn.unmute_me: "🎙 Rétablir mon micro"
+btn.callers: "👥 Callers"
+btn.about: "ℹ️ À propos du bot"
 btn.invite: "🔗 Inviter sur le serveur"
 btn.guide: "📖 Guide d'installation"
 btn.full_setup: "⚙️ Configuration complète"
@@ -151,6 +155,27 @@ status.raid_active_with_guests:
 status.raid_guest:
   one: "🔴 relay invité → {{.Host}} ({{.Count}} speaker connecté)"
   other: "🔴 relay invité → {{.Host}} ({{.Count}} speakers connectés)"
+
+status.summary_active: "🔴 Un raid vocal est en cours."
+status.summary_inactive: "⚫ Aucun raid vocal en cours."
+status.you_channel_outside: "Votre salon vocal ne fait pas partie du raid."
+status.you_channel_relayed: "Votre salon vocal est dans le raid : les callers ici sont relayés."
+status.you_channel_listen: "Votre salon vocal est dans le raid et écoute seulement."
+status.heard_yes: "🟢 **On vous entend :** oui"
+status.heard_priority: "🟡 **On vous entend :** seulement quand vous parlez avec priorité (Appuyer pour parler (Prioritaire))"
+status.heard_no_muted: "🔴 **On vous entend :** non, vous avez coupé votre micro pour ce raid. Appuyez sur « Rétablir mon micro »."
+status.heard_no_voice: "🔴 **On vous entend :** non, vous n'êtes dans aucun salon vocal"
+status.heard_no_outside: "🔴 **On vous entend :** non, votre salon ne fait pas partie du raid"
+status.heard_no_listen: "🔴 **On vous entend :** non, les callers de votre salon ne sont pas relayés dans ce mode"
+status.member_intro: "ℹ️ Ce bot relaie la voix des callers entre les salons vocaux du raid. Votre voix n'est pas relayée. Pour qu'elle le soit, demandez le rôle de capture aux administrateurs du serveur."
+
+# ── Callers list (/status Callers button) ─────────────────────────────────────
+callers.title: "Callers de ce serveur"
+callers.active: "🟢 Actifs ({{.N}}) : {{.Users}}"
+callers.muted: "🔇 Micro coupé ({{.N}}) : {{.Users}}"
+callers.nobody: "personne"
+callers.allies_title: "Serveurs alliés"
+callers.ally_line: "{{.Server}} : {{.Active}} actifs · {{.Muted}} micro coupé"
 
 # ── Raid mode labels (RaidMode.Pretty) ────────────────────────────────────────
 raid_mode.one_caller_host: "Un shot caller (hôte)"

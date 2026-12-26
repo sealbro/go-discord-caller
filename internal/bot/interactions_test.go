@@ -111,7 +111,7 @@ func newInteractionHarness(t *testing.T, m *fakeManager) *interactionHarness {
 	})
 
 	h := NewCommandHandlers(m, newTestBotMetrics(t), i18n.MustBundle())
-	h.SetGuideURL(testGuideURL)
+	h.SetAboutURL(testAboutURL)
 	r := handler.New()
 	h.Register(r)
 	return &interactionHarness{
@@ -148,10 +148,10 @@ func (h *interactionHarness) noFollowUpNow(why string) {
 // buttons do not have.
 func linkID(url string) string { return "link:" + url }
 
-// testGuideURL is the setup guide the harness configures, as SETUP_GUIDE_URL would.
-const testGuideURL = "https://example.org/setup-guide"
+// testAboutURL is the page the harness configures, as ABOUT_URL would.
+const testAboutURL = "https://example.org/setup-guide"
 
-var guideID = linkID(testGuideURL)
+var guideID = linkID(testAboutURL)
 
 // roundTripFunc answers REST calls in memory, so a harness can run inside a
 // synctest bubble, where a real socket is never durably blocked.
@@ -356,7 +356,7 @@ func TestCommandPermissions(t *testing.T) {
 		{"start", permNone, "err.need_manager"},
 		{"start", permManage, ""},
 		{"stop", permNone, "err.need_manager"},
-		{"status", permNone, "err.need_status_access"},
+		{"status", permNone, ""},
 		{"status", permManage, ""},
 	}
 	for _, tt := range tests {
@@ -369,7 +369,7 @@ func TestCommandPermissions(t *testing.T) {
 				wantEphemeral(t, resp, en.T(tt.denied))
 				return
 			}
-			if got == en.T("err.need_admin") || got == en.T("err.need_manager") || got == en.T("err.need_status_access") {
+			if got == en.T("err.need_admin") || got == en.T("err.need_manager") {
 				t.Errorf("authorized member was denied: %q", got)
 			}
 			if resp.typ == discord.InteractionResponseTypeDeferredCreateMessage {
@@ -377,35 +377,6 @@ func TestCommandPermissions(t *testing.T) {
 			}
 		})
 	}
-}
-
-func TestStatusForCaptureRole(t *testing.T) {
-	t.Parallel()
-	const allyCode = "WWS7KFDB"
-	statusFn := func(g snowflake.ID) guild.Status {
-		st := guild.NewStatus(g, 0)
-		st.AllyCode = allyCode
-		return *st
-	}
-	callerOnly := func(snowflake.ID, []snowflake.ID) bool { return true }
-
-	t.Run("capture role may run status but does not see the relay code", func(t *testing.T) {
-		h := newInteractionHarness(t, &fakeManager{statusFn: statusFn, hasCallerRoleFn: callerOnly})
-		got := messageContent(t, h.dispatch(slashPayload(memberJSON(permNone), "status")))
-		if got == en.T("err.need_status_access") {
-			t.Fatalf("capture role member was denied: %q", got)
-		}
-		if strings.Contains(got, allyCode) {
-			t.Errorf("relay code must stay hidden from non-managers:\n%s", got)
-		}
-	})
-	t.Run("manager still sees the relay code", func(t *testing.T) {
-		h := newInteractionHarness(t, &fakeManager{statusFn: statusFn})
-		got := messageContent(t, h.dispatch(slashPayload(memberJSON(permManage), "status")))
-		if !strings.Contains(got, allyCode) {
-			t.Errorf("manager should see the relay code:\n%s", got)
-		}
-	})
 }
 
 func TestStatusButton(t *testing.T) {
@@ -432,16 +403,14 @@ func TestStatusButton(t *testing.T) {
 			t.Error("redrawn status lost its status button, so it can no longer be refreshed")
 		}
 	})
-	t.Run("capture role may use it", func(t *testing.T) {
-		h := newInteractionHarness(t, m(true))
-		resp := h.dispatch(componentPayload(memberJSON(permNone), statusButtonID, componentBtn, ""))
-		if got := messageContent(t, resp); got == en.T("err.need_status_access") {
-			t.Errorf("capture role member was denied: %q", got)
+	t.Run("anyone may refresh it", func(t *testing.T) {
+		for _, callerRole := range []bool{true, false} {
+			h := newInteractionHarness(t, m(callerRole))
+			upd := wantUpdate(t, h.dispatch(componentPayload(memberJSON(permNone), statusButtonID, componentBtn, "")), "")
+			if !componentsHaveLabel(*upd.Components, en.T("btn.status")) {
+				t.Errorf("caller role %v: refreshed status lost its status button", callerRole)
+			}
 		}
-	})
-	t.Run("anyone else is turned away", func(t *testing.T) {
-		h := newInteractionHarness(t, m(false))
-		wantEphemeral(t, h.dispatch(componentPayload(memberJSON(permNone), statusButtonID, componentBtn, "")), en.T("err.need_status_access"))
 	})
 	t.Run("start reply carries the button", func(t *testing.T) {
 		h := newInteractionHarness(t, m(false))
@@ -944,7 +913,7 @@ func TestGuideLinkFollowsConfiguration(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 			h := newInteractionHarness(t, &fakeManager{startFn: failStart(manager.ErrNoDeafenPermission)})
-			h.handlers.SetGuideURL(tt.url)
+			h.handlers.SetAboutURL(tt.url)
 			h.dispatch(slashPayload(memberJSON(permManage), "start"))
 			if got, want := h.followUp(), en.T("raid.no_deafen_permission"); got != want {
 				t.Errorf("follow-up = %q, want %q", got, want)

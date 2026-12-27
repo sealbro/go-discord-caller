@@ -84,9 +84,12 @@ func TestMixerCountsTheBytesItEncodes(t *testing.T) {
 		}
 		want := totalBytes(mixNoise(t, metrics.Opus.For("guild-1"), 10, WithBitrate(128000)))
 
+		// The counter's first two exports after a change carry the previous value.
 		var rm metricdata.ResourceMetrics
-		if err := reader.Collect(context.Background(), &rm); err != nil {
-			t.Fatalf("Collect: %v", err)
+		for range 3 {
+			if err := reader.Collect(context.Background(), &rm); err != nil {
+				t.Fatalf("Collect: %v", err)
+			}
 		}
 		for _, sm := range rm.ScopeMetrics {
 			for _, md := range sm.Metrics {

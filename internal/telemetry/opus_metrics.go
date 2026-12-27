@@ -17,11 +17,11 @@ type OpusMetrics struct {
 	copyQueueDepth   metric.Int64Histogram
 	receiveInterval  metric.Float64Histogram
 	sourceDepth      metric.Int64Histogram
-	sourceFramesLost metric.Int64Counter
-	encodedBytes     metric.Int64Counter
+	sourceFramesLost *quietInstrument
+	encodedBytes     *quietInstrument
 }
 
-func (o *OpusMetrics) init(meter metric.Meter) (err error) {
+func (o *OpusMetrics) init(meter metric.Meter, tail *quietTail) (err error) {
 	if o.receiveDuration, err = meter.Float64Histogram("gdc.opus.receive.duration",
 		metric.WithDescription("ReceiveOpusFrame execution duration (excluding time blocked waiting for channel)"),
 		metric.WithUnit("ms"),
@@ -79,13 +79,13 @@ func (o *OpusMetrics) init(meter metric.Meter) (err error) {
 	); err != nil {
 		return
 	}
-	if o.sourceFramesLost, err = meter.Int64Counter("gdc.opus.source.frames.lost.total",
-		metric.WithDescription("Received frames that evicted an older frame from at least one mixer input; counted once per frame however many destinations it fans out to"),
+	if o.sourceFramesLost, err = newQuietCounter(meter, tail, "gdc.opus.source.frames.lost.total",
+		"Received frames that evicted an older frame from at least one mixer input; counted once per frame however many destinations it fans out to. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
-	if o.encodedBytes, err = meter.Int64Counter("gdc.mixer.encoded.bytes.total",
-		metric.WithDescription("Bytes of Opus a mixer encoded; rate × 8 is the bitrate mixes actually go out at"),
+	if o.encodedBytes, err = newQuietCounter(meter, tail, "gdc.mixer.encoded.bytes.total",
+		"Bytes of Opus a mixer encoded; rate × 8 is the bitrate mixes actually go out at. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
@@ -115,24 +115,26 @@ type OpusRecorder struct {
 	// Passing one option to a variadic Record or Add builds a slice for it on
 	// every call, so both are built once here.
 	record []metric.RecordOption
-	add    []metric.AddOption
 	// Receive jitter and frame loss depend on the network path to the voice
 	// server, so a receiver's recorder labels them with its region as well.
 	// Empty until WithRegion; they then fall back to record and add.
 	networkRecord []metric.RecordOption
-	networkAdd    []metric.AddOption
 	guildID       string
+	encoded       *quietSeries
+	lost          *quietSeries
 	drop          func() // optional drop counter; set via WithDrop
 }
 
 // For returns an OpusRecorder with guild_id pre-baked into every measurement.
 func (o *OpusMetrics) For(guildID string) OpusRecorder {
 	attr := metric.WithAttributes(attribute.String("guild_id", guildID))
+	guild := attribute.String("guild_id", guildID)
 	return OpusRecorder{
 		m:       o,
 		record:  []metric.RecordOption{attr},
-		add:     []metric.AddOption{attr},
 		guildID: guildID,
+		encoded: o.encodedBytes.of(guild),
+		lost:    o.sourceFramesLost.of(guild),
 	}
 }
 
@@ -144,7 +146,10 @@ func (r OpusRecorder) WithRegion(region string) OpusRecorder {
 		attribute.String("region", region),
 	)
 	r.networkRecord = []metric.RecordOption{attr}
-	r.networkAdd = []metric.AddOption{attr}
+	r.lost = r.m.sourceFramesLost.of(
+		attribute.String("guild_id", r.guildID),
+		attribute.String("region", region),
+	)
 	return r
 }
 
@@ -238,7 +243,7 @@ func (r OpusRecorder) RecordEncodedBytes(n int) {
 	if r.m == nil {
 		return
 	}
-	r.m.encodedBytes.Add(context.Background(), int64(n), r.add...)
+	r.encoded.add(int64(n))
 }
 
 // RecordSourceFramesLost counts one received frame that evicted an older frame
@@ -247,9 +252,5 @@ func (r OpusRecorder) RecordSourceFramesLost() {
 	if r.m == nil {
 		return
 	}
-	opts := r.add
-	if r.networkAdd != nil {
-		opts = r.networkAdd
-	}
-	r.m.sourceFramesLost.Add(context.Background(), 1, opts...)
+	r.lost.add(1)
 }

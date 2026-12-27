@@ -4908,7 +4908,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum by (command) (gdc_command_started_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}) - sum by (command) (gdc_command_duration_seconds_count{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})",
+                        "expr": "round(sum by (command) (increase(gdc_command_started_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[1h])) - sum by (command) (increase(gdc_command_duration_seconds_count{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[1h])))",
                         "instant": false,
                         "legendFormat": "{{command}}",
                         "range": true
@@ -4923,7 +4923,7 @@
               "transformations": []
             }
           },
-          "description": "Slash commands that entered their handler and never returned since the process started. Anything above 0 that stays there is a wedged handler.",
+          "description": "Slash commands that entered their handler in the last hour and have not returned. Anything above 0 for longer than a command takes is a wedged handler. It drops back to 0 an hour after the wedged start.",
           "id": 46,
           "links": [],
           "title": "Commands Started but Not Completed",
@@ -6464,7 +6464,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[14d:5m]) / (14*24*12)",
+                        "expr": "count_over_time((max((gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) > on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[14d:5m]) / (14*24*12)",
                         "instant": true,
                         "legendFormat": "availability",
                         "range": false
@@ -6479,7 +6479,7 @@
               "transformations": []
             }
           },
-          "description": "Share of 5m samples in 14d where the owner bot and at least one speaker bot were connected. Missing samples count as down. Target 99%.",
+          "description": "Share of 5m samples in 14d where every speaker bot was connected and the owner bot was up. Missing samples count as down. Target 99%.",
           "id": 57,
           "links": [],
           "title": "SLO Availability (14d)",
@@ -6551,7 +6551,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "1 - (1 - count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[14d:5m]) / (14*24*12)) / 0.01",
+                        "expr": "1 - (1 - count_over_time((max((gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) > on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[14d:5m]) / (14*24*12)) / 0.01",
                         "instant": true,
                         "legendFormat": "budget left",
                         "range": false
@@ -6638,7 +6638,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[1h:5m]) / 12",
+                        "expr": "count_over_time((max((gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) > on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[1h:5m]) / 12",
                         "instant": false,
                         "legendFormat": "1h",
                         "range": true
@@ -6656,7 +6656,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[6h:5m]) / 72",
+                        "expr": "count_over_time((max((gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) > on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[6h:5m]) / 72",
                         "instant": false,
                         "legendFormat": "6h",
                         "range": true
@@ -6674,7 +6674,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[24h:5m]) / 288",
+                        "expr": "count_over_time((max((gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) > on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[24h:5m]) / 288",
                         "instant": false,
                         "legendFormat": "24h",
                         "range": true
@@ -6796,7 +6796,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(1 - count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[1h:5m]) / 12) / 0.01",
+                        "expr": "(1 - count_over_time((max((gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) > on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[1h:5m]) / 12) / 0.01",
                         "instant": false,
                         "legendFormat": "1h burn",
                         "range": true
@@ -6814,7 +6814,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "(1 - count_over_time((max((count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) - on(origin_prometheus) gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1) and on(origin_prometheus) (gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[6h:5m]) / 72) / 0.01",
+                        "expr": "(1 - count_over_time((max((gdc_pool_bots_connected{origin_prometheus=~\"$origin_prometheus\"} >= on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (count by (origin_prometheus) (gdc_bot_gateway_latency_milliseconds{origin_prometheus=~\"$origin_prometheus\"}) > on(origin_prometheus) gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"}) and on(origin_prometheus) (gdc_pool_bots_total{origin_prometheus=~\"$origin_prometheus\"} >= 1)))[6h:5m]) / 72) / 0.01",
                         "instant": false,
                         "legendFormat": "6h burn",
                         "range": true

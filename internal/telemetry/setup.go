@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"context"
+	"errors"
 	"log/slog"
 	"math"
 	"os"
@@ -153,7 +154,7 @@ func Setup(ctx context.Context, endpoint string, level slog.Level) (shutdown fun
 		metric.WithReader(metric.NewPeriodicReader(metricExporter)),
 		metric.WithResource(res),
 	)
-	steps = append(steps, mp.Shutdown)
+	steps = append(steps, flushQuietSeries(mp), mp.Shutdown)
 	otel.SetMeterProvider(mp)
 	if err := startProcessMetrics(mp); err != nil {
 		return nil, err
@@ -183,6 +184,18 @@ func Setup(ctx context.Context, endpoint string, level slog.Level) (shutdown fun
 }
 
 type shutdownFunc func(context.Context) error
+
+// flushQuietSeries exports a quiet counter's pending previous value before the
+// final export, so a change just before shutdown still ends on its new value.
+func flushQuietSeries(mp *metric.MeterProvider) shutdownFunc {
+	return func(ctx context.Context) error {
+		var errs []error
+		for range previousSends {
+			errs = append(errs, mp.ForceFlush(ctx))
+		}
+		return errors.Join(errs...)
+	}
+}
 
 // shutdownAll runs each step with its own timeout so one stalled collector
 // connection cannot leave the later providers unflushed.

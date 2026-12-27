@@ -14,8 +14,12 @@ func collectSum(t *testing.T, reader *sdkmetric.ManualReader, name string) (int6
 	t.Helper()
 
 	var rm metricdata.ResourceMetrics
-	if err := reader.Collect(context.Background(), &rm); err != nil {
-		t.Fatalf("collect: %v", err)
+	// Quiet counters send the previous value in the first two exports after a
+	// change, so the third carries the count.
+	for range 3 {
+		if err := reader.Collect(context.Background(), &rm); err != nil {
+			t.Fatalf("collect: %v", err)
+		}
 	}
 	for _, scope := range rm.ScopeMetrics {
 		for _, m := range scope.Metrics {
@@ -44,7 +48,7 @@ func TestRecordCommandStart_MakesWedgedHandlerVisible(t *testing.T) {
 	meter := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)).Meter("test")
 
 	var b BotMetrics
-	if err := b.init(meter); err != nil {
+	if err := b.init(meter, newQuietTail(defaultCounterTail)); err != nil {
 		t.Fatalf("init: %v", err)
 	}
 
@@ -132,7 +136,7 @@ func TestCommandDurationBucketsSeparateWithinFromPastTheDeadline(t *testing.T) {
 	meter := sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)).Meter("test")
 
 	var b BotMetrics
-	if err := b.init(meter); err != nil {
+	if err := b.init(meter, newQuietTail(defaultCounterTail)); err != nil {
 		t.Fatalf("init: %v", err)
 	}
 

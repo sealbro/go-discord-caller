@@ -43,7 +43,7 @@ All instruments carry the resource attribute `service.name="go-discord-caller"`.
 |-----------------|------|-------------------|------------|-------------|
 | `gdc.discord.guild`  | ObservableGauge | `gdc_discord_guild`  | `guild_id`, `guild_name` | One series per guild the owner bot is in; the value is the number of bots (the owner and its registered speakers) in it, so at least `1`. Dashboards join on it for `guild_name`. From `internal/manager/service.go`. |
 | `gdc.voice.callers`  | ObservableUpDownCounter | `gdc_voice_callers`  | `guild_id`, `channel_id` | Non-bot users with the caller role currently in a voice channel the guild's active raid captures — the owner's channel on a host raid or a guest raid in a caller mode, plus the speakers' channels in modes where speakers capture — recounted from the owner bot's cache on each collection; channels with none are absent. From `internal/manager/service.go`. |
-| `gdc.command.started.total` | Counter | `gdc_command_started_total` | `command`, `guild_id` ⚠️ | Slash command invocations **entering** the handler. Recorded before the handler runs, so a handler that never returns is still counted. From `internal/bot/middleware.go`. |
+| `gdc.command.started.total` | Quiet counter | `gdc_command_started_total` | `command`, `guild_id` ⚠️ | Slash command invocations **entering** the handler. Recorded before the handler runs, so a handler that never returns is still counted. From `internal/bot/middleware.go`. Sent only around a change, see [Quiet series](#quiet-series). |
 | `gdc.command.duration` | Histogram (`s`) | `gdc_command_duration_seconds` (`_bucket`/`_sum`/`_count`) | `command`, `guild_id` ⚠️ | Slash command execution duration. Buckets (s): 1, 3, 5, with 3 s being Discord's acknowledgement deadline. `_count` is the number of invocations that **completed**; a sustained `gdc_command_started_total - gdc_command_duration_seconds_count` means handlers went in and never came out. From `internal/bot/middleware.go`. |
 
 > ⚠️ The two `gdc.command.*` instruments label the guild as `guild.id` (dotted)
@@ -70,8 +70,8 @@ at startup and then hourly; a failed fetch keeps the last known value.
 | `gdc.voice.server.region`        | ObservableGauge | `gdc_voice_server_region`        | `guild_id`, `bot_id`, `region` | Info gauge (always `1`) for the Discord voice region a bot's connection landed on. Present only while the bot is in voice. |
 | `gdc.voice.server.latency`       | ObservableGauge (`ms`) | `gdc_voice_server_latency_milliseconds` | `guild_id`, `bot_id`, `region` | Voice websocket heartbeat RTT to that voice server — the network leg audio takes, unlike `gdc.bot.gateway.latency`. Absent until the first heartbeat ACK. |
 | `gdc.voice.gateway.close.total` | Counter | `gdc_voice_gateway_close_total` | `guild_id`, `bot_id`, `region`, `code`, `reconnect` | Voice websocket closes a bot did not ask for, by Discord close code: `4014` disconnected (a member clicked Disconnect, or the channel went away), `4006` session no longer valid, `4009` session timeout, `4015` voice server crashed; `read_error` when the socket failed without one. `reconnect` is whether disgo reconnects by itself; when `false` the bot leaves voice and a raid rejoins it. `region` is `unknown` if the close came before the voice server was known. A leave that Discord reports as a voice-state update before the socket closes is not counted, because disgo then closes the connection itself; that is the usual order for a member disconnect or a deleted channel, which then shows only as a `left_voice` rejoin. |
-| `gdc.pool.reconnect.attempts.total` | Counter | `gdc_pool_reconnect_attempts_total` | `bot_id` | Watchdog gateway reconnect attempts. |
-| `gdc.pool.reconnect.failures.total` | Counter | `gdc_pool_reconnect_failures_total` | `bot_id` | Watchdog gateway reconnect failures. |
+| `gdc.pool.reconnect.attempts.total` | Quiet counter | `gdc_pool_reconnect_attempts_total` | `bot_id` | Watchdog gateway reconnect attempts. Sent only around a change, see [Quiet series](#quiet-series). |
+| `gdc.pool.reconnect.failures.total` | Quiet counter | `gdc_pool_reconnect_failures_total` | `bot_id` | Watchdog gateway reconnect failures. Sent only around a change, see [Quiet series](#quiet-series). |
 | `gdc.gateway.ready.total` | Counter | `gdc_gateway_ready_total` | `bot_id` | Gateway READY events of the owner bot. Each follows an IDENTIFY, and Discord resets a bot's token after 1000 in a day: alert on `increase(gdc_gateway_ready_total[10m]) > 10`. |
 
 ---
@@ -84,17 +84,17 @@ the opus pipeline via `FrameDropper`.
 
 | OTel instrument | Type | Prometheus series | Attributes | Description |
 |-----------------|------|-------------------|------------|-------------|
-| `gdc.voice.session.start.total`     | Counter       | `gdc_voice_session_start_total`     | `guild_id` | Voice raid starts. |
+| `gdc.voice.session.start.total`     | Quiet counter | `gdc_voice_session_start_total`     | `guild_id` | Voice raid starts. Sent only around a change, see [Quiet series](#quiet-series). |
 | `gdc.voice.bot.join.duration` | Histogram (`s`) | `gdc_voice_bot_join_duration_seconds` (`_bucket`/`_sum`/`_count`) | `guild_id`, `bot_kind`, `outcome` | Time from the start of a raid (`/start`, or joining one by code) until each bot is in its voice channel — `outcome="joined"` — or until its join gave up (`"failed"`). `bot_kind` is `owner` or `speaker`. The owner joins after the speakers, so its time includes theirs. Buckets (s): 1, 3, 5, 10, 15. |
 | `gdc.voice.rejoin.duration` | Histogram (`s`) | `gdc_voice_rejoin_duration_seconds` (`_bucket`/`_sum`/`_count`) | `guild_id`, `bot_id`, `reason`, `outcome` | One sample per rejoin of a bot to its bound channel during a raid; `_count` is the number of rejoins. `reason`: `left_voice` (Discord reported the bot left; see `gdc.voice.gateway.close.total` for why), `moved`, `encrypt_stall`, `fresh_gateway`, `voice_lost` (the voice socket dropped and disgo's reconnect got no answer within 5 s). `outcome`: `rejoined`, `failed`, or `abandoned` when the raid ended or the bot or channel went away first. Measured from the start of the rejoin, so the bot was already silent for a while before it. Buckets (s): 1, 3, 5, 10, 15, 30. |
-| `gdc.voice.session.stop.total`      | Counter       | `gdc_voice_session_stop_total`      | `guild_id` | Voice raid stops. |
-| `gdc.session.speakers`              | Gauge         | `gdc_session_speakers`              | `guild_id` | Speakers (pool speaker bots plus the owner bot, if it joined) in the active raid; reset to `0` on stop. |
-| `gdc.session.mode`                  | Gauge         | `gdc_session_mode`                  | `guild_id`, `mode` | `1` while the guild's active raid runs in the labelled mode, `0` once it ends. `mode`: `one_caller` / `guild_caller` / `ally_listener` / `ally_caller` / `one_many_guild_caller` / `one_many_ally_caller`. Summed over `mode` it is the guild's number of active raids. |
-| `gdc.fanout.frames.dropped.total`   | Counter       | `gdc_fanout_frames_dropped_total`   | `guild_id`, `path`, `bot_id` | Opus frames dropped on full channels, per destination buffer. `path`: `mixer` / `direct` / `channel_mixer` / `relay_bridge` / `provider` / `receiver`. `bot_id` is the bot whose output queue was full; set on `direct` and `channel_mixer` only. |
-| `gdc.opus.source.frames.lost.total` | Counter       | `gdc_opus_source_frames_lost_total` | `guild_id`, `region` | Frames fed through the voice receiver that evicted an older frame from at least one mixer input, counted once per frame; relay-fed inputs are not included. `region` is the voice region of the receiving bot's connection (`unknown` if not seen yet), so loss can be traced to a far-away voice server. `path="mixer"` above counts each destination's eviction separately, so with several destination channels it overstates how much speech was lost; use this one for that. |
-| `gdc.mixer.encoded.bytes.total` | Counter     | `gdc_mixer_encoded_bytes_total` | `guild_id` | Bytes of Opus the guild's mixers encoded. `rate(...[5m]) * 8` is the bitrate mixes actually go out at, summed over every running mixer. Each one targets its channel's Discord bitrate under `MIXER_MAX_BITRATE`. Single-caller passthrough is not counted. |
-| `gdc.session.route_transitions.total` | Counter     | `gdc_session_route_transitions_total` | `guild_id`, `from`, `to` | Auto-router source-mode transitions. `from`/`to`: `off` / `copy` / `mix`. |
-| `gdc.session.priority_check.total` | Counter     | `gdc_session_priority_check_total` | `guild_id`, `role_priority_speaker`, `priority_mode` | One per raid setup with a capture role: whether that role has the Priority Speaker permission (`yes` / `no` / `unknown` when not cached) and whether priority mode is on. |
+| `gdc.voice.session.stop.total`      | Quiet counter | `gdc_voice_session_stop_total`      | `guild_id` | Voice raid stops. Sent only around a change, see [Quiet series](#quiet-series). |
+| `gdc.session.speakers`              | Quiet gauge | `gdc_session_speakers`              | `guild_id` | Speakers (pool speaker bots plus the owner bot, if it joined) in the active raid; reset to `0` on stop. Sent only around a change, see [Quiet series](#quiet-series). |
+| `gdc.session.mode`                  | Quiet gauge | `gdc_session_mode`                  | `guild_id`, `mode` | `1` while the guild's active raid runs in the labelled mode, `0` once it ends. `mode`: `one_caller` / `guild_caller` / `ally_listener` / `ally_caller` / `one_many_guild_caller` / `one_many_ally_caller`. Summed over `mode` it is the guild's number of active raids. Sent only around a change, see [Quiet series](#quiet-series). |
+| `gdc.fanout.frames.dropped.total`   | Quiet counter | `gdc_fanout_frames_dropped_total`   | `guild_id`, `path`, `bot_id` | Opus frames dropped on full channels, per destination buffer. `path`: `mixer` / `direct` / `channel_mixer` / `relay_bridge` / `provider` / `receiver`. `bot_id` is the bot whose output queue was full; set on `direct` and `channel_mixer` only. Sent only around a change, see [Quiet series](#quiet-series). |
+| `gdc.opus.source.frames.lost.total` | Quiet counter | `gdc_opus_source_frames_lost_total` | `guild_id`, `region` | Frames fed through the voice receiver that evicted an older frame from at least one mixer input, counted once per frame; relay-fed inputs are not included. `region` is the voice region of the receiving bot's connection (`unknown` if not seen yet), so loss can be traced to a far-away voice server. `path="mixer"` above counts each destination's eviction separately, so with several destination channels it overstates how much speech was lost; use this one for that. Sent only around a change, see [Quiet series](#quiet-series). |
+| `gdc.mixer.encoded.bytes.total` | Quiet counter | `gdc_mixer_encoded_bytes_total` | `guild_id` | Bytes of Opus the guild's mixers encoded. `rate(...[5m]) * 8` is the bitrate mixes actually go out at, summed over every running mixer. Each one targets its channel's Discord bitrate under `MIXER_MAX_BITRATE`. Single-caller passthrough is not counted. Sent only around a change, see [Quiet series](#quiet-series). |
+| `gdc.session.route_transitions.total` | Quiet counter | `gdc_session_route_transitions_total` | `guild_id`, `from`, `to` | Auto-router source-mode transitions. `from`/`to`: `off` / `copy` / `mix`. Sent only around a change, see [Quiet series](#quiet-series). |
+| `gdc.session.priority_check.total` | Quiet counter | `gdc_session_priority_check_total` | `guild_id`, `role_priority_speaker`, `priority_mode` | One per raid setup with a capture role: whether that role has the Priority Speaker permission (`yes` / `no` / `unknown` when not cached) and whether priority mode is on. Sent only around a change, see [Quiet series](#quiet-series). |
 | `gdc.session.priority_mode` | ObservableGauge | `gdc_session_priority_mode` | `guild_id` | `1` while the guild's running raid is in priority mode, `0` while it runs without; absent when no raid runs. Read from the raid at each collection, so a `/status` switch shows within one scrape. |
 
 ---
@@ -150,6 +150,26 @@ The process's own resource use, for capacity planning against the container limi
 | `go.memory.used`, `go.memory.limit`, `go.memory.gc.goal`, `go.goroutine.count`, … | ObservableGauge / Counter | `go_memory_used_bytes`, `go_memory_limit_bytes`, `go_goroutine_count`, … | `go.memory.type` on `go.memory.used` | Go runtime metrics from `go.opentelemetry.io/contrib/instrumentation/runtime`, sampled at most every 15 s. |
 
 ---
+
+## Quiet series
+
+Per-guild and per-bot counters, and the raid gauges, are sent only around a
+change, so a guild that is not raiding costs no active series. The metrics
+marked *Quiet counter* or *Quiet gauge* above work this way.
+
+- **Quiet counter:** nothing is sent until the value changes. The first two
+  exports after a change carry the previous value, because `increase()` counts
+  a step only between two samples and one lost export must not hide it. On
+  shutdown the bot exports twice more before its last export, so a change made
+  just before a restart still ends on its new value. The new value follows and is sent until
+  `METRICS_COUNTER_TAIL` (default `5m`) has passed since the last change.
+- **Quiet gauge:** sent while it is not `0`. Its `0` is sent for the tail and
+  then stops, so a finished raid does not read as running for the 5 minutes
+  Prometheus looks back.
+
+`rate()`, `increase()`, `max_over_time()` and sums of gauges work as before. A
+raw instant read of a quiet counter sees only series that changed recently, so
+do not subtract two raw counters: subtract their `increase()` over a window.
 
 ## Implementation
 

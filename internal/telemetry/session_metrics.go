@@ -2,7 +2,6 @@ package telemetry
 
 import (
 	"context"
-	"sync"
 	"time"
 
 	"github.com/disgoorg/snowflake/v2"
@@ -13,59 +12,57 @@ import (
 // SessionMetrics tracks voice raid session lifecycle and fanout health.
 type SessionMetrics struct {
 	meter            metric.Meter // retained for RegisterPriorityMode
-	starts           metric.Int64Counter
-	stops            metric.Int64Counter
-	speakers         metric.Int64Gauge
-	mode             metric.Int64Gauge
-	dropped          metric.Int64Counter
-	routeTransitions metric.Int64Counter
-	priorityCheck    metric.Int64Counter
+	starts           *quietInstrument
+	stops            *quietInstrument
+	speakers         *quietInstrument
+	mode             *quietInstrument
+	dropped          *quietInstrument
+	routeTransitions *quietInstrument
+	priorityCheck    *quietInstrument
 	priorityMode     metric.Int64ObservableGauge
 	botJoin          metric.Float64Histogram
 	botRejoin        metric.Float64Histogram
-
-	primed sync.Map // guild ID -> struct{}
 }
 
-func (s *SessionMetrics) init(meter metric.Meter) (err error) {
+func (s *SessionMetrics) init(meter metric.Meter, tail *quietTail) (err error) {
 	s.meter = meter
 	if s.priorityMode, err = meter.Int64ObservableGauge("gdc.session.priority_mode",
 		metric.WithDescription("1 while a guild's running raid is in priority mode, 0 while it runs without; absent when no raid runs. Labels: guild_id."),
 	); err != nil {
 		return
 	}
-	if s.starts, err = meter.Int64Counter("gdc.voice.session.start.total",
-		metric.WithDescription("Voice raid starts"),
+	if s.starts, err = newQuietCounter(meter, tail, "gdc.voice.session.start.total",
+		"Voice raid starts. Labels: guild_id. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
-	if s.stops, err = meter.Int64Counter("gdc.voice.session.stop.total",
-		metric.WithDescription("Voice raid stops"),
+	if s.stops, err = newQuietCounter(meter, tail, "gdc.voice.session.stop.total",
+		"Voice raid stops. Labels: guild_id. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
-	if s.speakers, err = meter.Int64Gauge("gdc.session.speakers",
-		metric.WithDescription("Number of speakers (pool speaker bots plus the owner bot, if it joined) in the active voice raid session."),
+	if s.speakers, err = newQuietGauge(meter, tail, "gdc.session.speakers",
+		"Number of speakers (pool speaker bots plus the owner bot, if it joined) in the active voice raid session. Labels: guild_id. 0 is sent only for the counter tail after a raid ends.",
 	); err != nil {
 		return
 	}
-	if s.mode, err = meter.Int64Gauge("gdc.session.mode",
-		metric.WithDescription("1 while a guild's active voice raid session is using the labelled mode, 0 once that session ends; summed over mode it is the guild's active session count. Labels: guild_id, mode."),
+	if s.mode, err = newQuietGauge(meter, tail, "gdc.session.mode",
+		"1 while a guild's active voice raid session is using the labelled mode, 0 once that session ends, sent only for the counter tail. Summed over mode it is the guild's active session count. Labels: guild_id, mode.",
 	); err != nil {
 		return
 	}
-	if s.dropped, err = meter.Int64Counter("gdc.fanout.frames.dropped.total",
-		metric.WithDescription("Opus frames dropped due to full channels in the fanout/relay pipeline."),
+	if s.dropped, err = newQuietCounter(meter, tail, "gdc.fanout.frames.dropped.total",
+		"Opus frames dropped due to full channels in the fanout/relay pipeline. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
-	if s.routeTransitions, err = meter.Int64Counter("gdc.session.route_transitions.total",
-		metric.WithDescription("Auto-router source-mode transitions (off/copy/mix). Labels include the from/to mode names."),
+	if s.routeTransitions, err = newQuietCounter(meter, tail, "gdc.session.route_transitions.total",
+		"Auto-router source-mode transitions (off/copy/mix). Labels include the from/to mode names. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
-	if s.priorityCheck, err = meter.Int64Counter("gdc.session.priority_check.total",
-		metric.WithDescription("Raid setups, labelled by whether the capture role has the Priority Speaker permission and whether priority mode is on."),
+	if s.priorityCheck, err = newQuietCounter(meter, tail, "gdc.session.priority_check.total",
+		"Raid setups, labelled by whether the capture role has the Priority Speaker permission and whether priority mode is on. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
@@ -96,43 +93,24 @@ func (s *SessionMetrics) BotRejoined(guildID, botID snowflake.ID, reason, outcom
 	))
 }
 
-// PrimeGuild exports guildID's start and stop counters at zero. A counter
-// series born holding 1 has no earlier sample, so Prometheus' increase() misses
-// the guild's first raid since the process started. Call it from a collection
-// that runs before any raid; repeat calls are no-ops.
-func (s *SessionMetrics) PrimeGuild(ctx context.Context, guildID snowflake.ID) {
-	if _, seen := s.primed.LoadOrStore(guildID, struct{}{}); seen {
-		return
-	}
-	attrs := metric.WithAttributes(attribute.String("guild_id", guildID.String()))
-	s.starts.Add(ctx, 0, attrs)
-	s.stops.Add(ctx, 0, attrs)
-}
-
 // SessionStarted records the start of a voice raid: increments the start total,
 // sets the speaker gauge for guildID, and flags mode as the session's active
 // mode.
-func (s *SessionMetrics) SessionStarted(ctx context.Context, guildID snowflake.ID, speakerCount int, mode string) {
-	attrs := metric.WithAttributes(attribute.String("guild_id", guildID.String()))
-	s.starts.Add(ctx, 1, attrs)
-	s.speakers.Record(ctx, int64(speakerCount), attrs)
-	s.mode.Record(ctx, 1, metric.WithAttributes(
-		attribute.String("guild_id", guildID.String()),
-		attribute.String("mode", mode),
-	))
+func (s *SessionMetrics) SessionStarted(_ context.Context, guildID snowflake.ID, speakerCount int, mode string) {
+	guild := attribute.String("guild_id", guildID.String())
+	s.starts.of(guild).add(1)
+	s.speakers.of(guild).set(int64(speakerCount))
+	s.mode.of(guild, attribute.String("mode", mode)).set(1)
 }
 
 // SessionStopped records the end of a voice raid: resets speaker gauge to 0,
 // clears the mode gauge for mode (the mode the ending session was started
 // with), and increments the stop total.
-func (s *SessionMetrics) SessionStopped(ctx context.Context, guildID snowflake.ID, mode string) {
-	attrs := metric.WithAttributes(attribute.String("guild_id", guildID.String()))
-	s.speakers.Record(ctx, 0, attrs)
-	s.stops.Add(ctx, 1, attrs)
-	s.mode.Record(ctx, 0, metric.WithAttributes(
-		attribute.String("guild_id", guildID.String()),
-		attribute.String("mode", mode),
-	))
+func (s *SessionMetrics) SessionStopped(_ context.Context, guildID snowflake.ID, mode string) {
+	guild := attribute.String("guild_id", guildID.String())
+	s.speakers.of(guild).set(0)
+	s.stops.of(guild).add(1)
+	s.mode.of(guild, attribute.String("mode", mode)).set(0)
 }
 
 // BotJoined records how long a bot took, from the start of the raid, to get
@@ -155,11 +133,11 @@ func (s *SessionMetrics) BotJoined(guildID snowflake.ID, kind string, took time.
 // the session ctx) so a fast-following session-cancel does not drop the
 // last transition record.
 func (s *SessionMetrics) RouteTransition(_ context.Context, guildID snowflake.ID, from, to string) {
-	s.routeTransitions.Add(context.Background(), 1, metric.WithAttributes(
+	s.routeTransitions.of(
 		attribute.String("guild_id", guildID.String()),
 		attribute.String("from", from),
 		attribute.String("to", to),
-	))
+	).add(1)
 }
 
 // Whether the capture role holds the Priority Speaker permission, as seen when
@@ -173,12 +151,12 @@ const (
 // CapturePriorityChecked records, once per raid setup, whether guildID's
 // capture role has the Priority Speaker permission (one of the RolePriority*
 // values) and whether priority mode is on.
-func (s *SessionMetrics) CapturePriorityChecked(ctx context.Context, guildID snowflake.ID, rolePriority string, priorityMode bool) {
-	s.priorityCheck.Add(ctx, 1, metric.WithAttributes(
+func (s *SessionMetrics) CapturePriorityChecked(_ context.Context, guildID snowflake.ID, rolePriority string, priorityMode bool) {
+	s.priorityCheck.of(
 		attribute.String("guild_id", guildID.String()),
 		attribute.String("role_priority_speaker", rolePriority),
 		attribute.Bool("priority_mode", priorityMode),
-	))
+	).add(1)
 }
 
 // DropPath identifies the pipeline stage where an Opus frame was dropped.
@@ -201,23 +179,23 @@ const (
 // and must not be tied to the session span (which may be cancelled before the
 // goroutine exits, causing exporters to silently drop the metric).
 func (s *SessionMetrics) FrameDropper(_ context.Context, guildID snowflake.ID, path DropPath) func() {
-	opts := []metric.AddOption{metric.WithAttributes(
+	series := s.dropped.of(
 		attribute.String("guild_id", guildID.String()),
 		attribute.String("path", string(path)),
-	)}
-	return func() { s.dropped.Add(context.Background(), 1, opts...) }
+	)
+	return func() { series.add(1) }
 }
 
 // SpeakerFrameDropper is FrameDropper for a drop on one speaker bot's output
 // queue. The bot_id label tells one stuck speaker apart from every speaker
 // falling behind, which a guild-wide count cannot.
 func (s *SessionMetrics) SpeakerFrameDropper(guildID snowflake.ID, path DropPath, botID snowflake.ID) func() {
-	opts := []metric.AddOption{metric.WithAttributes(
+	series := s.dropped.of(
 		attribute.String("guild_id", guildID.String()),
 		attribute.String("path", string(path)),
 		attribute.String("bot_id", botID.String()),
-	)}
-	return func() { s.dropped.Add(context.Background(), 1, opts...) }
+	)
+	return func() { series.add(1) }
 }
 
 // RegisterPriorityMode registers cb as the observable callback for the

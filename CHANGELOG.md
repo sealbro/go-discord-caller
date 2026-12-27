@@ -8,11 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- **Priority mode is suggested for crowded raids**: when a raid has two callers or more for each of its bots, the owner bot included, the `/start` reply and a manager's `/status` suggest priority mode, with the keybind each caller needs, the note that phones cannot use it, a warning when the capture role lacks Priority Speaker, and a button to turn it on. It stays quiet once a manager switches priority mode during the raid. The note that phones cannot use priority keybinds now shows in `/status` and `/setup` only while priority mode is on, or with the suggestion.
-- **`/status` for everyone, shaped by who asks**: any member can run it. A member without the capture role sees only whether a raid is running, and is told what the bot does, that their voice is not relayed and that the server administrators can give them the capture role, with an About button when `ABOUT_URL` is set. A caller also sees whether they are heard right now, or why not, and gets **Mute me**: the bot stops relaying them, and the speaker bot in their channel deafens when nobody else there is relayed, until they press **Unmute me** or the raid ends. Managers keep the full status and get a **Callers** button listing this server's active and muted callers, with allied servers shown as counts only. The new `/status` description may take up to an hour to appear.
+- **Priority mode is suggested for crowded raids**: with two or more callers per bot, the `/start` reply and a manager's `/status` suggest priority mode, with the keybind callers need and a button to turn it on. ([#246](https://github.com/sealbro/go-discord-caller/pull/246))
+- **`/status` for everyone**: members see whether a raid is running and that administrators can give them the capture role. Callers see whether they are heard and get **Mute me**. Managers get a **Callers** list. The new command description may take up to an hour to appear. ([#245](https://github.com/sealbro/go-discord-caller/pull/245))
 
 ### Changed
-- **`SETUP_GUIDE_URL` is replaced by `ABOUT_URL`**: one link, the bot's own page, now serves the Guide buttons in `/setup`, the setup wizard and refusals, and the new About button on a member's `/status`. Rename the variable when upgrading: `SETUP_GUIDE_URL` is no longer read, and without `ABOUT_URL` the Guide buttons are hidden.
+- **Fewer idle metric series**: per-server and per-bot counters and the raid gauges are sent only for `METRICS_COUNTER_TAIL` (default `5m`) after they change, about 600 fewer series. `rate()` and `increase()` work as before. Read live raids from `gdc_session_mode`, not from raw counter values. ([#247](https://github.com/sealbro/go-discord-caller/pull/247))
+- **`SETUP_GUIDE_URL` is replaced by `ABOUT_URL`**: rename the variable when upgrading. Without `ABOUT_URL` the Guide and About buttons are hidden. ([#245](https://github.com/sealbro/go-discord-caller/pull/245))
 
 ## [0.21.1] - 2026-12-25
 

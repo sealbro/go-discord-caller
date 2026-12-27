@@ -13,11 +13,11 @@ type BotMetrics struct {
 	meter        metric.Meter // retained for the Register* callbacks
 	guild        metric.Int64ObservableGauge
 	voiceCallers metric.Int64ObservableUpDownCounter
-	cmdStarted   metric.Int64Counter
+	cmdStarted   *quietInstrument
 	cmdDuration  metric.Float64Histogram
 }
 
-func (b *BotMetrics) init(meter metric.Meter) (err error) {
+func (b *BotMetrics) init(meter metric.Meter, tail *quietTail) (err error) {
 	b.meter = meter
 	if b.guild, err = meter.Int64ObservableGauge("gdc.discord.guild",
 		metric.WithDescription("One series per guild the owner bot is in; value is the number of bots, the owner and its speakers, registered in it. Labels: guild_id, guild_name."),
@@ -29,8 +29,8 @@ func (b *BotMetrics) init(meter metric.Meter) (err error) {
 	); err != nil {
 		return
 	}
-	if b.cmdStarted, err = meter.Int64Counter("gdc.command.started.total",
-		metric.WithDescription("Slash command invocations entering the handler; exceeds the gdc.command.duration count by the number still running."),
+	if b.cmdStarted, err = newQuietCounter(meter, tail, "gdc.command.started.total",
+		"Slash command invocations entering the handler. Its increase exceeds that of the gdc.command.duration count by the commands still running. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
@@ -84,8 +84,8 @@ func (b *BotMetrics) ObserveVoiceCallers(o metric.Observer, count int64, guildID
 // RecordCommandStart records a slash command entering its handler. RecordCommand
 // fires only once the handler returns, so without this a handler that blocks
 // forever looks identical to a command nobody ran.
-func (b *BotMetrics) RecordCommandStart(ctx context.Context, command, guildID string) {
-	b.cmdStarted.Add(ctx, 1, commandAttrs(command, guildID))
+func (b *BotMetrics) RecordCommandStart(_ context.Context, command, guildID string) {
+	b.cmdStarted.of(attribute.String("command", command), attribute.String("guild.id", guildID)).add(1)
 }
 
 // RecordCommand records slash command completion and duration for a command/guild pair.

@@ -57,15 +57,18 @@ func startCollector(t *testing.T) *collector {
 	return c
 }
 
-func (c *collector) called(service string) bool {
+func (c *collector) called(service string) bool { return c.calls(service) > 0 }
+
+func (c *collector) calls(service string) int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	for method, n := range c.hits {
-		if strings.Contains(method, service) && n > 0 {
-			return true
+	n := 0
+	for method, hits := range c.hits {
+		if strings.Contains(method, service) {
+			n += hits
 		}
 	}
-	return false
+	return n
 }
 
 func TestSetupWithoutEndpointLogsLocallyAtTheLevel(t *testing.T) {
@@ -117,6 +120,11 @@ func TestSetupExportsToTheEndpointOnShutdown(t *testing.T) {
 		if !c.called(service) {
 			t.Errorf("shutdown never called the collector's %s", service)
 		}
+	}
+	// A quiet counter changed just before shutdown needs its previous value
+	// flushed first, even when the collector refuses the exports.
+	if got, want := c.calls("MetricsService"), previousSends+1; got != want {
+		t.Errorf("shutdown exported metrics %d times, want %d", got, want)
 	}
 }
 

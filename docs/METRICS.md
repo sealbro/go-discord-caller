@@ -159,7 +159,9 @@ marked *Quiet counter* or *Quiet gauge* above work this way.
 
 - **Quiet counter:** nothing is sent until the value changes. The first two
   exports after a change carry the previous value, because `increase()` counts
-  a step only between two samples and one lost export must not hide it. The new value follows and is sent until
+  a step only between two samples and one lost export must not hide it. On
+  shutdown the bot exports twice more before its last export, so a change made
+  just before a restart still ends on its new value. The new value follows and is sent until
   `METRICS_COUNTER_TAIL` (default `5m`) has passed since the last change.
 - **Quiet gauge:** sent while it is not `0`. Its `0` is sent for the tail and
   then stops, so a finished raid does not read as running for the 5 minutes

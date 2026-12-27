@@ -42,6 +42,11 @@ func exported(t *testing.T, reader *sdkmetric.ManualReader, name string) map[sno
 	if err := reader.Collect(context.Background(), &rm); err != nil {
 		t.Fatalf("Collect: %v", err)
 	}
+	return guildValues(t, &rm, name)
+}
+
+func guildValues(t *testing.T, rm *metricdata.ResourceMetrics, name string) map[snowflake.ID]int64 {
+	t.Helper()
 	out := map[snowflake.ID]int64{}
 	for _, sm := range rm.ScopeMetrics {
 		for _, md := range sm.Metrics {
@@ -315,5 +320,45 @@ func TestQuietCounters_PreviousValueSurvivesOneLostExport(t *testing.T) {
 		exported(t, reader, startTotal) // lost on the way to Prometheus
 		wantSample(t, reader, startTotal, 710, 0)
 		wantSample(t, reader, startTotal, 710, 1)
+	})
+}
+
+// lastExport keeps the values of the most recent export a periodic reader sent.
+type lastExport struct {
+	t      *testing.T
+	name   string
+	values map[snowflake.ID]int64
+}
+
+func (e *lastExport) Export(_ context.Context, rm *metricdata.ResourceMetrics) error {
+	e.values = guildValues(e.t, rm, e.name)
+	return nil
+}
+func (*lastExport) Temporality(sdkmetric.InstrumentKind) metricdata.Temporality {
+	return metricdata.CumulativeTemporality
+}
+func (*lastExport) Aggregation(k sdkmetric.InstrumentKind) sdkmetric.Aggregation {
+	return sdkmetric.DefaultAggregationSelector(k)
+}
+func (*lastExport) ForceFlush(context.Context) error { return nil }
+func (*lastExport) Shutdown(context.Context) error   { return nil }
+
+// A deploy right after a change must not leave the previous value as the last
+// sample Prometheus ever gets, or that change is never counted.
+func TestQuietCounters_ShutdownSendsTheNewValueLast(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		last := &lastExport{t: t, name: startTotal}
+		mp := sdkmetric.NewMeterProvider(sdkmetric.WithReader(sdkmetric.NewPeriodicReader(last, sdkmetric.WithInterval(time.Hour))))
+		m, err := NewMetrics(mp.Meter("shutdown_test"))
+		if err != nil {
+			t.Fatalf("NewMetrics: %v", err)
+		}
+		m.Session.SessionStarted(context.Background(), 711, 2, "one_caller")
+
+		shutdownAll(shutdownTimeout, flushQuietSeries(mp), mp.Shutdown)
+
+		if got, ok := last.values[711]; !ok || got != 1 {
+			t.Fatalf("last export before shutdown: guild 711 = %d (sent %v), want 1", got, ok)
+		}
 	})
 }

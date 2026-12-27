@@ -7,13 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-27
+
 ### Added
-- **Priority mode is suggested for crowded raids**: with two or more callers per bot, the `/start` reply and a manager's `/status` suggest priority mode, with the keybind callers need and a button to turn it on. ([#246](https://github.com/sealbro/go-discord-caller/pull/246))
 - **`/status` for everyone**: members see whether a raid is running and that administrators can give them the capture role. Callers see whether they are heard and get **Mute me**. Managers get a **Callers** list. The new command description may take up to an hour to appear. ([#245](https://github.com/sealbro/go-discord-caller/pull/245))
+- **Priority mode is suggested for crowded raids**: with two or more callers per bot, the `/start` reply and a manager's `/status` suggest priority mode, with the keybind callers need and a button to turn it on. ([#246](https://github.com/sealbro/go-discord-caller/pull/246))
 
 ### Changed
-- **Fewer idle metric series**: per-server and per-bot counters and the raid gauges are sent only for `METRICS_COUNTER_TAIL` (default `5m`) after they change, about 600 fewer series. `rate()` and `increase()` work as before. Read live raids from `gdc_session_mode`, not from raw counter values. ([#247](https://github.com/sealbro/go-discord-caller/pull/247))
 - **`SETUP_GUIDE_URL` is replaced by `ABOUT_URL`**: rename the variable when upgrading. Without `ABOUT_URL` the Guide and About buttons are hidden. ([#245](https://github.com/sealbro/go-discord-caller/pull/245))
+- **Fewer idle metric series**: per-server and per-bot counters and the raid gauges are sent only for `METRICS_COUNTER_TAIL` (default `5m`) after they change, about 600 fewer series. `rate()` and `increase()` work as before. Read live raids from `gdc_session_mode`, not from raw counter values. ([#247](https://github.com/sealbro/go-discord-caller/pull/247))
 
 ## [0.21.1] - 2026-12-25
 

@@ -1263,7 +1263,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(increase(gdc_pool_reconnect_failures_total{origin_prometheus=~\"$origin_prometheus\"}[$__rate_interval]))",
+                        "expr": "sum(increase(gdc_pool_reconnect_failures_total{origin_prometheus=~\"$origin_prometheus\"}[$__rate_interval])) or vector(0)",
                         "instant": false,
                         "legendFormat": "Failures",
                         "range": true
@@ -1789,7 +1789,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(increase(gdc_pool_reconnect_attempts_total{origin_prometheus=~\"$origin_prometheus\"}[$__rate_interval]))",
+                        "expr": "sum(increase(gdc_pool_reconnect_attempts_total{origin_prometheus=~\"$origin_prometheus\"}[$__rate_interval])) or vector(0)",
                         "instant": false,
                         "legendFormat": "Watchdog attempts",
                         "range": true
@@ -1807,7 +1807,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(increase(gdc_pool_reconnect_failures_total{origin_prometheus=~\"$origin_prometheus\"}[$__rate_interval]))",
+                        "expr": "sum(increase(gdc_pool_reconnect_failures_total{origin_prometheus=~\"$origin_prometheus\"}[$__rate_interval])) or vector(0)",
                         "instant": false,
                         "legendFormat": "Watchdog failures",
                         "range": true

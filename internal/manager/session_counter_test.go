@@ -39,11 +39,12 @@ func counterByGuild(t *testing.T, reader *sdkmetric.ManualReader, name string) m
 	return out
 }
 
-// A counter series that is born holding 1 has no earlier sample for
-// Prometheus to subtract, so increase() reports 0 for the guild's first raid
-// since the process started: on 2026-11-08 a guild with a 9-hour raid showed
-// no sessions. The series has to be exported at 0 before any raid starts.
-func TestSessionCounters_ExistAtZeroBeforeFirstRaid(t *testing.T) {
+// A guild that has not raided costs no session series: on 2026-12-27 the zero
+// every guild was primed with kept 162 series per counter alive for 27 guilds
+// that raided. Its first raid must still reach increase(), which counts a step
+// only between two samples (a series born holding 1 hid one on 2026-11-08), so
+// the zero goes out once, ahead of the 1.
+func TestSessionCounters_SilentUntilFirstRaidThenZeroBeforeOne(t *testing.T) {
 	t.Parallel()
 	h := newGuildMetricHarness(t)
 
@@ -51,19 +52,17 @@ func TestSessionCounters_ExistAtZeroBeforeFirstRaid(t *testing.T) {
 	if _, cached := h.client.Caches.Guild(testGuildID); !cached {
 		t.Fatalf("guild %s is not in the owner cache after joining", testGuildID)
 	}
-
 	for _, name := range []string{"gdc.voice.session.start.total", "gdc.voice.session.stop.total"} {
-		got, exported := counterByGuild(t, h.reader, name)[testGuildID]
-		if !exported {
-			t.Fatalf("%s has no series for guild %s before its first raid", name, testGuildID)
-		}
-		if got != 0 {
-			t.Errorf("%s = %d before any raid, want 0", name, got)
+		if got, exported := counterByGuild(t, h.reader, name)[testGuildID]; exported {
+			t.Fatalf("%s = %d for guild %s before any raid, want no series", name, got, testGuildID)
 		}
 	}
 
 	h.svc.metrics.ForGuild(context.Background(), testGuildID).SessionStarted(2, "one_caller")
-	if got := counterByGuild(t, h.reader, "gdc.voice.session.start.total")[testGuildID]; got != 1 {
-		t.Errorf("start total after the first raid = %d, want 1", got)
+	for i, want := range []int64{0, 1} {
+		got, exported := counterByGuild(t, h.reader, "gdc.voice.session.start.total")[testGuildID]
+		if !exported || got != want {
+			t.Fatalf("start total, export %d after the first raid = %d (exported %v), want %d", i+1, got, exported, want)
+		}
 	}
 }

@@ -48,6 +48,10 @@ type Config struct {
 	// someone in a speaker's channel before the session auto-stops.
 	// Default: 10m. Set SESSION_IDLE_TIMEOUT=0 to disable.
 	SessionIdleTimeout time.Duration
+	// MetricsCounterTail is how long a guild's raid start and stop counters keep
+	// being sent after they change; a guild sends none in between. Set by
+	// METRICS_COUNTER_TAIL. Default: 5m.
+	MetricsCounterTail time.Duration
 	// MixerMaxBitrate caps the bitrate, in bits per second, a mixer re-encodes
 	// at; each mixer otherwise follows its voice channel's bitrate. Set by
 	// MIXER_MAX_BITRATE; 0 means the built-in default.
@@ -60,7 +64,10 @@ type Config struct {
 	Test TestConfig
 }
 
-const defaultSessionIdleTimeout = 10 * time.Minute
+const (
+	defaultSessionIdleTimeout = 10 * time.Minute
+	defaultMetricsCounterTail = 5 * time.Minute
+)
 
 var speakerTokenPattern = regexp.MustCompile(`^DISCORD_SPEAKER_BOT_TOKEN_(\d+)$`)
 
@@ -107,6 +114,7 @@ func Load() (*Config, error) {
 		LogLevel:           parseLogLevel(os.Getenv("LOG_LEVEL")),
 		VoiceLogLevel:      parseVoiceLogLevel(os.Getenv("VOICE_LOG_LEVEL")),
 		SessionIdleTimeout: parseSessionIdleTimeout(os.Getenv("SESSION_IDLE_TIMEOUT")),
+		MetricsCounterTail: parseMetricsCounterTail(os.Getenv("METRICS_COUNTER_TAIL")),
 		MixerMaxBitrate:    parseMixerMaxBitrate(os.Getenv("MIXER_MAX_BITRATE")),
 		AboutURL:           aboutURL(),
 		Test: TestConfig{
@@ -130,6 +138,23 @@ func parseSessionIdleTimeout(s string) time.Duration {
 			slog.Any("err", err),
 		)
 		return defaultSessionIdleTimeout
+	}
+	return d
+}
+
+// parseMetricsCounterTail parses METRICS_COUNTER_TAIL. Empty, invalid or negative
+// input gives the default.
+func parseMetricsCounterTail(s string) time.Duration {
+	if s == "" {
+		return defaultMetricsCounterTail
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil || d < 0 {
+		slog.Warn("invalid METRICS_COUNTER_TAIL; using default",
+			slog.String("value", s),
+			slog.Duration("default", defaultMetricsCounterTail),
+		)
+		return defaultMetricsCounterTail
 	}
 	return d
 }

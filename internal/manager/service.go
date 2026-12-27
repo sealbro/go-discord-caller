@@ -242,7 +242,6 @@ func (m *Service) observeGuilds(ctx context.Context, o metric.Observer) error {
 	speakers := m.registeredSpeakerCounts()
 	for g := range m.ownerClient.Caches.Guilds() {
 		m.metrics.Bot.ObserveGuild(o, g.ID.String(), g.Name, 1+speakers[g.ID])
-		m.metrics.Session.PrimeGuild(ctx, g.ID)
 	}
 	return nil
 }

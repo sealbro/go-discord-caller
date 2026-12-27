@@ -2,7 +2,6 @@ package telemetry
 
 import (
 	"context"
-	"sync"
 	"time"
 
 	"github.com/disgoorg/snowflake/v2"
@@ -13,8 +12,8 @@ import (
 // SessionMetrics tracks voice raid session lifecycle and fanout health.
 type SessionMetrics struct {
 	meter            metric.Meter // retained for RegisterPriorityMode
-	starts           metric.Int64Counter
-	stops            metric.Int64Counter
+	starts           *quietCounter
+	stops            *quietCounter
 	speakers         metric.Int64Gauge
 	mode             metric.Int64Gauge
 	dropped          metric.Int64Counter
@@ -23,8 +22,6 @@ type SessionMetrics struct {
 	priorityMode     metric.Int64ObservableGauge
 	botJoin          metric.Float64Histogram
 	botRejoin        metric.Float64Histogram
-
-	primed sync.Map // guild ID -> struct{}
 }
 
 func (s *SessionMetrics) init(meter metric.Meter) (err error) {
@@ -34,14 +31,24 @@ func (s *SessionMetrics) init(meter metric.Meter) (err error) {
 	); err != nil {
 		return
 	}
-	if s.starts, err = meter.Int64Counter("gdc.voice.session.start.total",
-		metric.WithDescription("Voice raid starts"),
-	); err != nil {
+	starts, err := meter.Int64ObservableCounter("gdc.voice.session.start.total",
+		metric.WithDescription("Voice raid starts. A guild's series is sent only for the counter tail after a change (METRICS_COUNTER_TAIL), so most guilds send none."),
+	)
+	if err != nil {
 		return
 	}
-	if s.stops, err = meter.Int64Counter("gdc.voice.session.stop.total",
-		metric.WithDescription("Voice raid stops"),
-	); err != nil {
+	stops, err := meter.Int64ObservableCounter("gdc.voice.session.stop.total",
+		metric.WithDescription("Voice raid stops. A guild's series is sent only for the counter tail after a change (METRICS_COUNTER_TAIL), so most guilds send none."),
+	)
+	if err != nil {
+		return
+	}
+	s.starts = newQuietCounter(starts, defaultCounterTail)
+	s.stops = newQuietCounter(stops, defaultCounterTail)
+	if _, err = meter.RegisterCallback(s.starts.observe, starts); err != nil {
+		return
+	}
+	if _, err = meter.RegisterCallback(s.stops.observe, stops); err != nil {
 		return
 	}
 	if s.speakers, err = meter.Int64Gauge("gdc.session.speakers",
@@ -96,17 +103,11 @@ func (s *SessionMetrics) BotRejoined(guildID, botID snowflake.ID, reason, outcom
 	))
 }
 
-// PrimeGuild exports guildID's start and stop counters at zero. A counter
-// series born holding 1 has no earlier sample, so Prometheus' increase() misses
-// the guild's first raid since the process started. Call it from a collection
-// that runs before any raid; repeat calls are no-ops.
-func (s *SessionMetrics) PrimeGuild(ctx context.Context, guildID snowflake.ID) {
-	if _, seen := s.primed.LoadOrStore(guildID, struct{}{}); seen {
-		return
-	}
-	attrs := metric.WithAttributes(attribute.String("guild_id", guildID.String()))
-	s.starts.Add(ctx, 0, attrs)
-	s.stops.Add(ctx, 0, attrs)
+// SetCounterTail sets how long a guild's start and stop counters keep being
+// sent after they change.
+func (s *SessionMetrics) SetCounterTail(tail time.Duration) {
+	s.starts.setTail(tail)
+	s.stops.setTail(tail)
 }
 
 // SessionStarted records the start of a voice raid: increments the start total,
@@ -114,7 +115,7 @@ func (s *SessionMetrics) PrimeGuild(ctx context.Context, guildID snowflake.ID) {
 // mode.
 func (s *SessionMetrics) SessionStarted(ctx context.Context, guildID snowflake.ID, speakerCount int, mode string) {
 	attrs := metric.WithAttributes(attribute.String("guild_id", guildID.String()))
-	s.starts.Add(ctx, 1, attrs)
+	s.starts.add(guildID, 1)
 	s.speakers.Record(ctx, int64(speakerCount), attrs)
 	s.mode.Record(ctx, 1, metric.WithAttributes(
 		attribute.String("guild_id", guildID.String()),
@@ -128,7 +129,7 @@ func (s *SessionMetrics) SessionStarted(ctx context.Context, guildID snowflake.I
 func (s *SessionMetrics) SessionStopped(ctx context.Context, guildID snowflake.ID, mode string) {
 	attrs := metric.WithAttributes(attribute.String("guild_id", guildID.String()))
 	s.speakers.Record(ctx, 0, attrs)
-	s.stops.Add(ctx, 1, attrs)
+	s.stops.add(guildID, 1)
 	s.mode.Record(ctx, 0, metric.WithAttributes(
 		attribute.String("guild_id", guildID.String()),
 		attribute.String("mode", mode),

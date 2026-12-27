@@ -50,6 +50,25 @@ func TestParseSessionIdleTimeout(t *testing.T) {
 	}
 }
 
+func TestParseMetricsCounterTail(t *testing.T) {
+	tests := []struct {
+		in   string
+		want time.Duration
+	}{
+		{"", defaultMetricsCounterTail},
+		{"2m", 2 * time.Minute},
+		{"0", 0},
+		{"-1m", defaultMetricsCounterTail},
+		{"soon", defaultMetricsCounterTail},
+	}
+
+	for _, tt := range tests {
+		if got := parseMetricsCounterTail(tt.in); got != tt.want {
+			t.Errorf("parseMetricsCounterTail(%q) = %v, want %v", tt.in, got, tt.want)
+		}
+	}
+}
+
 func TestParseLogLevel(t *testing.T) {
 	tests := []struct {
 		in   string

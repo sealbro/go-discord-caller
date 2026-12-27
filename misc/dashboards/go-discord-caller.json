@@ -4908,7 +4908,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum by (command) (gdc_command_started_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}) - sum by (command) (gdc_command_duration_seconds_count{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"})",
+                        "expr": "round(sum by (command) (increase(gdc_command_started_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[1h])) - sum by (command) (increase(gdc_command_duration_seconds_count{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[1h])))",
                         "instant": false,
                         "legendFormat": "{{command}}",
                         "range": true
@@ -4923,7 +4923,7 @@
               "transformations": []
             }
           },
-          "description": "Slash commands that entered their handler and never returned since the process started. Anything above 0 that stays there is a wedged handler.",
+          "description": "Slash commands that entered their handler in the last hour and have not returned. Anything above 0 for longer than a command takes is a wedged handler. It drops back to 0 an hour after the wedged start.",
           "id": 46,
           "links": [],
           "title": "Commands Started but Not Completed",

@@ -169,9 +169,14 @@ func TestSourceDepthRecordsFramesAlreadyBuffered(t *testing.T) {
 	}
 }
 
+// counterTotal reads the second of two collections: a quiet counter's first
+// export after a change still carries the previous value.
 func counterTotal(t *testing.T, reader *sdkmetric.ManualReader, name string) (n int64) {
 	t.Helper()
 	var rm metricdata.ResourceMetrics
+	if err := reader.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("Collect: %v", err)
+	}
 	if err := reader.Collect(context.Background(), &rm); err != nil {
 		t.Fatalf("Collect: %v", err)
 	}

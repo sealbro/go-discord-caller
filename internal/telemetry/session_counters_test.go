@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"context"
+	"slices"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -17,13 +18,19 @@ const (
 	stopTotal  = "gdc.voice.session.stop.total"
 )
 
-func newSessionCounterHarness(t *testing.T) (*SessionMetrics, *sdkmetric.ManualReader) {
+func newQuietHarness(t *testing.T) (*Metrics, *sdkmetric.ManualReader) {
 	t.Helper()
 	reader := sdkmetric.NewManualReader()
-	m, err := NewMetrics(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)).Meter("session_counters_test"))
+	m, err := NewMetrics(sdkmetric.NewMeterProvider(sdkmetric.WithReader(reader)).Meter("quiet_test"))
 	if err != nil {
 		t.Fatalf("NewMetrics: %v", err)
 	}
+	return m, reader
+}
+
+func newSessionCounterHarness(t *testing.T) (*SessionMetrics, *sdkmetric.ManualReader) {
+	t.Helper()
+	m, reader := newQuietHarness(t)
 	return &m.Session, reader
 }
 
@@ -149,8 +156,9 @@ func TestSessionCounters_NewValueSentOnceAfterALateExport(t *testing.T) {
 
 func TestSessionCounters_TailIsConfigurable(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		s, reader := newSessionCounterHarness(t)
-		s.SetCounterTail(time.Minute)
+		m, reader := newQuietHarness(t)
+		s := &m.Session
+		m.SetCounterTail(time.Minute)
 		s.SessionStarted(context.Background(), 705, 2, "one_caller")
 		wantSample(t, reader, startTotal, 705, 0)
 		time.Sleep(time.Minute - time.Nanosecond)
@@ -158,4 +166,134 @@ func TestSessionCounters_TailIsConfigurable(t *testing.T) {
 		time.Sleep(time.Nanosecond)
 		wantQuiet(t, reader, startTotal, 705)
 	})
+}
+
+// gaugeValue collects once and returns name's value for the series whose
+// guild_id is guild, and false when that series sent nothing.
+func gaugeValue(t *testing.T, reader *sdkmetric.ManualReader, name, guild string) (int64, bool) {
+	t.Helper()
+	var rm metricdata.ResourceMetrics
+	if err := reader.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("Collect: %v", err)
+	}
+	for _, sm := range rm.ScopeMetrics {
+		for _, md := range sm.Metrics {
+			if md.Name != name {
+				continue
+			}
+			g, ok := md.Data.(metricdata.Gauge[int64])
+			if !ok {
+				t.Fatalf("%s: data type %T, want Gauge[int64]", name, md.Data)
+			}
+			for _, dp := range g.DataPoints {
+				if v, _ := dp.Attributes.Value("guild_id"); v.AsString() == guild {
+					return dp.Value, true
+				}
+			}
+		}
+	}
+	return 0, false
+}
+
+// A raid gauge is sent for as long as the raid runs, and its zero only for the
+// tail: a series that stopped at 1 would read as a running raid for the 5
+// minutes Prometheus looks back, so the zero has to go out before it stops.
+func TestRaidGauges_SentWhileRunningThenZeroForTheTail(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s, reader := newSessionCounterHarness(t)
+		ctx := context.Background()
+		for _, name := range []string{"gdc.session.mode", "gdc.session.speakers"} {
+			if v, ok := gaugeValue(t, reader, name, "707"); ok {
+				t.Fatalf("%s = %d before any raid, want no series", name, v)
+			}
+		}
+
+		s.SessionStarted(ctx, 707, 4, "one_caller")
+		time.Sleep(6 * time.Hour)
+		for name, want := range map[string]int64{"gdc.session.mode": 1, "gdc.session.speakers": 4} {
+			if v, ok := gaugeValue(t, reader, name, "707"); !ok || v != want {
+				t.Fatalf("%s six hours into the raid = %d (sent %v), want %d", name, v, ok, want)
+			}
+		}
+
+		s.SessionStopped(ctx, 707, "one_caller")
+		for _, name := range []string{"gdc.session.mode", "gdc.session.speakers"} {
+			if v, ok := gaugeValue(t, reader, name, "707"); !ok || v != 0 {
+				t.Fatalf("%s right after the raid = %d (sent %v), want 0", name, v, ok)
+			}
+		}
+		time.Sleep(defaultCounterTail - time.Nanosecond)
+		for _, name := range []string{"gdc.session.mode", "gdc.session.speakers"} {
+			if v, ok := gaugeValue(t, reader, name, "707"); !ok || v != 0 {
+				t.Fatalf("%s at the end of the tail = %d (sent %v), want 0", name, v, ok)
+			}
+		}
+		time.Sleep(time.Nanosecond)
+		for _, name := range []string{"gdc.session.mode", "gdc.session.speakers"} {
+			if v, ok := gaugeValue(t, reader, name, "707"); ok {
+				t.Fatalf("%s after the tail = %d, want no series", name, v)
+			}
+		}
+	})
+}
+
+// sumValues collects once and returns every point of the named counter.
+func sumValues(t *testing.T, reader *sdkmetric.ManualReader, name string) []int64 {
+	t.Helper()
+	var rm metricdata.ResourceMetrics
+	if err := reader.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("Collect: %v", err)
+	}
+	var out []int64
+	for _, sm := range rm.ScopeMetrics {
+		for _, md := range sm.Metrics {
+			if sum, ok := md.Data.(metricdata.Sum[int64]); ok && md.Name == name {
+				for _, dp := range sum.DataPoints {
+					out = append(out, dp.Value)
+				}
+			}
+		}
+	}
+	return out
+}
+
+// Every per-guild and per-bot counter follows the quiet rules, whichever path
+// records it, the hot-path recorders included.
+func TestQuietCounters_EveryConvertedCounter(t *testing.T) {
+	for _, tc := range []struct {
+		label, name string
+		record      func(m *Metrics)
+	}{
+		{"speaker drop", "gdc.fanout.frames.dropped.total", func(m *Metrics) { m.Session.SpeakerFrameDropper(708, DropPathDirect, 709)() }},
+		{"route transition", "gdc.session.route_transitions.total", func(m *Metrics) { m.Session.RouteTransition(context.Background(), 708, "copy", "mix") }},
+		{"priority check", "gdc.session.priority_check.total", func(m *Metrics) {
+			m.Session.CapturePriorityChecked(context.Background(), 708, RolePriorityYes, true)
+		}},
+		{"command start", "gdc.command.started.total", func(m *Metrics) { m.Bot.RecordCommandStart(context.Background(), "start", "708") }},
+		{"reconnect attempt", "gdc.pool.reconnect.attempts.total", func(m *Metrics) { m.Pool.ReconnectAttempt(context.Background(), 709) }},
+		{"reconnect failure", "gdc.pool.reconnect.failures.total", func(m *Metrics) { m.Pool.ReconnectFailed(context.Background(), 709) }},
+		{"encoded bytes", "gdc.mixer.encoded.bytes.total", func(m *Metrics) { m.Opus.For("708").RecordEncodedBytes(1) }},
+		{"frame lost", "gdc.opus.source.frames.lost.total", func(m *Metrics) { m.Opus.For("708").RecordSourceFramesLost() }},
+		{"frame lost with region", "gdc.opus.source.frames.lost.total", func(m *Metrics) { m.Opus.For("708").WithRegion("weu").RecordSourceFramesLost() }},
+	} {
+		name, record := tc.name, tc.record
+		t.Run(tc.label, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				m, reader := newQuietHarness(t)
+				if got := sumValues(t, reader, name); len(got) != 0 {
+					t.Fatalf("before any change: %v, want no series", got)
+				}
+				record(m)
+				for _, want := range []int64{0, 1} {
+					if got := sumValues(t, reader, name); !slices.Equal(got, []int64{want}) {
+						t.Fatalf("after one change: %v, want [%d]", got, want)
+					}
+				}
+				time.Sleep(defaultCounterTail)
+				if got := sumValues(t, reader, name); len(got) != 0 {
+					t.Fatalf("after the tail: %v, want no series", got)
+				}
+			})
+		})
+	}
 }

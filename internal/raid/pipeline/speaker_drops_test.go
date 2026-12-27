@@ -39,6 +39,10 @@ func dropMetrics(t *testing.T) (telemetry.GuildMetrics, *sdkmetric.ManualReader)
 func dropsByBot(t *testing.T, reader *sdkmetric.ManualReader, path telemetry.DropPath) map[string]int64 {
 	t.Helper()
 	var rm metricdata.ResourceMetrics
+	// Quiet counters send the previous value in the first export after a change.
+	if err := reader.Collect(context.Background(), &rm); err != nil {
+		t.Fatalf("Collect: %v", err)
+	}
 	if err := reader.Collect(context.Background(), &rm); err != nil {
 		t.Fatalf("Collect: %v", err)
 	}

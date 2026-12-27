@@ -15,12 +15,12 @@ type PoolMetrics struct {
 	botsTotal         metric.Int64ObservableGauge
 	botsConnected     metric.Int64ObservableGauge
 	gatewayLatency    metric.Float64ObservableGauge
-	reconnectAttempts metric.Int64Counter
-	reconnectFailures metric.Int64Counter
+	reconnectAttempts *quietInstrument
+	reconnectFailures *quietInstrument
 	gatewayReady      metric.Int64Counter
 }
 
-func (p *PoolMetrics) init(meter metric.Meter) (err error) {
+func (p *PoolMetrics) init(meter metric.Meter, tail *quietTail) (err error) {
 	p.meter = meter
 	if p.bot, err = meter.Int64ObservableGauge("gdc.discord.bot",
 		metric.WithDescription("One series per bot; value is the approximate number of servers it is in, as Discord counts it against the 100-server limit, or 0 until Discord reports it. Labels: bot_id, bot_name, and once Discord has reported them: verified, verification_blocked (true|false) and members_intent (approved|limited|off)."),
@@ -43,13 +43,13 @@ func (p *PoolMetrics) init(meter metric.Meter) (err error) {
 	); err != nil {
 		return
 	}
-	if p.reconnectAttempts, err = meter.Int64Counter("gdc.pool.reconnect.attempts.total",
-		metric.WithDescription("Watchdog gateway reconnect attempts."),
+	if p.reconnectAttempts, err = newQuietCounter(meter, tail, "gdc.pool.reconnect.attempts.total",
+		"Watchdog gateway reconnect attempts. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
-	if p.reconnectFailures, err = meter.Int64Counter("gdc.pool.reconnect.failures.total",
-		metric.WithDescription("Watchdog gateway reconnect failures."),
+	if p.reconnectFailures, err = newQuietCounter(meter, tail, "gdc.pool.reconnect.failures.total",
+		"Watchdog gateway reconnect failures. Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
@@ -119,27 +119,14 @@ type BotVerification struct {
 	Blocked       bool
 }
 
-// SeedReconnectSeries registers a zero data point for botID on both reconnect
-// counters. OTel counters emit no Prometheus series at all until their first
-// Add call, so a bot pool that has never needed a reconnect leaves the
-// "Pool Reconnect Attempts / Failures" dashboard panels blank ("No data")
-// rather than showing a flat 0 line. Call once per bot right after the pool
-// is populated (before any real reconnect can occur) so the series exists
-// from startup.
-func (p *PoolMetrics) SeedReconnectSeries(ctx context.Context, botID snowflake.ID) {
-	attrs := metric.WithAttributes(attribute.String("bot_id", botID.String()))
-	p.reconnectAttempts.Add(ctx, 0, attrs)
-	p.reconnectFailures.Add(ctx, 0, attrs)
-}
-
 // ReconnectAttempt records one watchdog reconnect attempt for botID.
-func (p *PoolMetrics) ReconnectAttempt(ctx context.Context, botID snowflake.ID) {
-	p.reconnectAttempts.Add(ctx, 1, metric.WithAttributes(attribute.String("bot_id", botID.String())))
+func (p *PoolMetrics) ReconnectAttempt(_ context.Context, botID snowflake.ID) {
+	p.reconnectAttempts.of(attribute.String("bot_id", botID.String())).add(1)
 }
 
 // ReconnectFailed records one failed watchdog reconnect attempt for botID.
-func (p *PoolMetrics) ReconnectFailed(ctx context.Context, botID snowflake.ID) {
-	p.reconnectFailures.Add(ctx, 1, metric.WithAttributes(attribute.String("bot_id", botID.String())))
+func (p *PoolMetrics) ReconnectFailed(_ context.Context, botID snowflake.ID) {
+	p.reconnectFailures.of(attribute.String("bot_id", botID.String())).add(1)
 }
 
 // GatewayReady records one READY event for botID, seeding the series at zero

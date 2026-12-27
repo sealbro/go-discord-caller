@@ -48,9 +48,8 @@ type Config struct {
 	// someone in a speaker's channel before the session auto-stops.
 	// Default: 10m. Set SESSION_IDLE_TIMEOUT=0 to disable.
 	SessionIdleTimeout time.Duration
-	// MetricsCounterTail is how long a guild's raid start and stop counters keep
-	// being sent after they change; a guild sends none in between. Set by
-	// METRICS_COUNTER_TAIL. Default: 5m.
+	// MetricsCounterTail is how long a per-guild or per-bot metric keeps being
+	// sent after its value changes. Set by METRICS_COUNTER_TAIL. Default: 5m.
 	MetricsCounterTail time.Duration
 	// MixerMaxBitrate caps the bitrate, in bits per second, a mixer re-encodes
 	// at; each mixer otherwise follows its voice channel's bitrate. Set by

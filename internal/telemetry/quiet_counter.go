@@ -3,86 +3,149 @@ package telemetry
 import (
 	"context"
 	"sync"
+	"sync/atomic"
 	"time"
 
-	"github.com/disgoorg/snowflake/v2"
 	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/metric"
 )
 
-// defaultCounterTail is how long a quiet counter keeps sending a guild's value
-// after it changes, unless METRICS_COUNTER_TAIL says otherwise.
+// defaultCounterTail is how long a quiet series keeps being sent after its
+// value changes, unless METRICS_COUNTER_TAIL says otherwise.
 const defaultCounterTail = 5 * time.Minute
 
-// quietCounter is a per-guild counter that sends a guild's series only around a
-// change, so a guild that is not raiding costs no active series. A change sends
-// the previous value once, when the series was quiet, because Prometheus'
-// increase() counts a step only between two samples. The new value is then sent
-// until tail has passed since the last change. It must back an observable
-// counter: the SDK sends only what the latest callback observed.
-type quietCounter struct {
-	instrument metric.Int64ObservableCounter
+// quietTail is the tail shared by every quiet instrument of one Metrics.
+type quietTail struct{ d atomic.Int64 }
 
-	mu     sync.Mutex
-	tail   time.Duration
-	guilds map[snowflake.ID]*quietCount
+func newQuietTail(d time.Duration) *quietTail {
+	t := &quietTail{}
+	t.d.Store(int64(d))
+	return t
 }
 
-type quietCount struct {
-	value     int64
-	previous  int64
+func (t *quietTail) get() time.Duration { return time.Duration(t.d.Load()) }
+
+// quietInstrument sends a series only around a change of its value, so a guild
+// or bot that is idle costs no active series. Values live in quietSeries and
+// are read once per collection, which is where a change is noticed.
+//
+// A counter that changes after being quiet first sends its previous value once,
+// because Prometheus' increase() counts a step only between two samples. The
+// new value follows and is sent until the tail has passed since the change.
+// A gauge is sent while it is not zero, and its zero only for the tail.
+//
+// It backs an observable instrument: the SDK sends only what the latest
+// callback observed, so a series left out of a collection is not sent at all.
+type quietInstrument struct {
+	instrument metric.Int64Observable
+	gauge      bool
+	tail       *quietTail
+
+	mu     sync.Mutex
+	series map[attribute.Distinct]*quietSeries
+}
+
+// quietSeries is one label set of a quiet instrument. add and set are safe on
+// the hot path: an atomic operation, no lock and no allocation.
+type quietSeries struct {
+	attrs attribute.Set
+	opt   metric.ObserveOption
+	value atomic.Int64
+
+	// guarded by quietInstrument.mu
+	last      int64
 	changedAt time.Time
-	sendPrev  bool
 	sendNew   bool
 }
 
-func newQuietCounter(instrument metric.Int64ObservableCounter, tail time.Duration) *quietCounter {
-	return &quietCounter{instrument: instrument, tail: tail, guilds: map[snowflake.ID]*quietCount{}}
+func (s *quietSeries) add(n int64) { s.value.Add(n) }
+func (s *quietSeries) set(v int64) { s.value.Store(v) }
+
+func newQuietCounter(meter metric.Meter, tail *quietTail, name, description string) (*quietInstrument, error) {
+	inst, err := meter.Int64ObservableCounter(name, metric.WithDescription(description))
+	if err != nil {
+		return nil, err
+	}
+	return registerQuiet(meter, inst, tail, false)
 }
 
-func (q *quietCounter) setTail(tail time.Duration) {
-	q.mu.Lock()
-	q.tail = tail
-	q.mu.Unlock()
+func newQuietGauge(meter metric.Meter, tail *quietTail, name, description string) (*quietInstrument, error) {
+	inst, err := meter.Int64ObservableGauge(name, metric.WithDescription(description))
+	if err != nil {
+		return nil, err
+	}
+	return registerQuiet(meter, inst, tail, true)
 }
 
-func (q *quietCounter) add(guildID snowflake.ID, n int64) {
-	now := time.Now()
+func registerQuiet(meter metric.Meter, inst metric.Int64Observable, tail *quietTail, gauge bool) (*quietInstrument, error) {
+	q := &quietInstrument{instrument: inst, gauge: gauge, tail: tail, series: map[attribute.Distinct]*quietSeries{}}
+	if _, err := meter.RegisterCallback(q.collect, inst); err != nil {
+		return nil, err
+	}
+	return q, nil
+}
+
+// of returns the series for attrs, creating it on first use. Resolve it once,
+// off the hot path, and keep the result.
+func (q *quietInstrument) of(attrs ...attribute.KeyValue) *quietSeries {
+	set := attribute.NewSet(attrs...)
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	c, ok := q.guilds[guildID]
+	s, ok := q.series[set.Equivalent()]
 	if !ok {
-		c = &quietCount{}
-		q.guilds[guildID] = c
+		s = &quietSeries{attrs: set, opt: metric.WithAttributeSet(set)}
+		q.series[set.Equivalent()] = s
 	}
-	if !q.sending(c, now) {
-		c.previous = c.value
-		c.sendPrev = true
-	}
-	c.value += n
-	c.changedAt = now
-	c.sendNew = true
+	return s
 }
 
-func (q *quietCounter) sending(c *quietCount, now time.Time) bool {
-	return c.sendPrev || c.sendNew || now.Sub(c.changedAt) < q.tail
-}
-
-func (q *quietCounter) observe(_ context.Context, o metric.Observer) error {
+func (q *quietInstrument) collect(_ context.Context, o metric.Observer) error {
 	now := time.Now()
+	tail := q.tail.get()
 	q.mu.Lock()
 	defer q.mu.Unlock()
-	for id, c := range q.guilds {
-		var v int64
-		switch {
-		case c.sendPrev:
-			v, c.sendPrev = c.previous, false
-		case c.sendNew || now.Sub(c.changedAt) < q.tail:
-			v, c.sendNew = c.value, false
-		default:
-			continue
+	for _, s := range q.series {
+		if v, send := q.next(s, s.value.Load(), now, tail); send {
+			o.ObserveInt64(q.instrument, v, s.opt)
 		}
-		o.ObserveInt64(q.instrument, v, metric.WithAttributes(attribute.String("guild_id", id.String())))
 	}
 	return nil
+}
+
+func (q *quietInstrument) next(s *quietSeries, v int64, now time.Time, tail time.Duration) (int64, bool) {
+	if q.gauge {
+		return nextGauge(s, v, now, tail)
+	}
+	return nextCounter(s, v, now, tail)
+}
+
+func withinTail(s *quietSeries, now time.Time, tail time.Duration) bool {
+	return !s.changedAt.IsZero() && now.Sub(s.changedAt) < tail
+}
+
+func nextCounter(s *quietSeries, v int64, now time.Time, tail time.Duration) (int64, bool) {
+	if v != s.last {
+		quiet := !s.sendNew && !withinTail(s, now, tail)
+		prev := s.last
+		s.last, s.changedAt = v, now
+		if quiet {
+			s.sendNew = true
+			return prev, true
+		}
+		s.sendNew = false
+		return v, true
+	}
+	if s.sendNew {
+		s.sendNew = false
+		return v, true
+	}
+	return v, withinTail(s, now, tail)
+}
+
+func nextGauge(s *quietSeries, v int64, now time.Time, tail time.Duration) (int64, bool) {
+	if v != s.last {
+		s.last, s.changedAt = v, now
+		return v, true
+	}
+	return v, v != 0 || withinTail(s, now, tail)
 }

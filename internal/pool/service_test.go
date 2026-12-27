@@ -57,12 +57,12 @@ func newMetricsService(t *testing.T) (*Service, *sdkmetric.ManualReader) {
 func collect(t *testing.T, reader *sdkmetric.ManualReader) metricdata.ResourceMetrics {
 	t.Helper()
 	var rm metricdata.ResourceMetrics
-	// Quiet counters send the previous value in the first export after a change.
-	if err := reader.Collect(context.Background(), &rm); err != nil {
-		t.Fatalf("collect: %v", err)
-	}
-	if err := reader.Collect(context.Background(), &rm); err != nil {
-		t.Fatalf("collect: %v", err)
+	// Quiet counters send the previous value in the first two exports after a
+	// change, so the third carries the count.
+	for range 3 {
+		if err := reader.Collect(context.Background(), &rm); err != nil {
+			t.Fatalf("collect: %v", err)
+		}
 	}
 	return rm
 }

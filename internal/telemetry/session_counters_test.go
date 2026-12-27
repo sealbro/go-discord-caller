@@ -87,7 +87,7 @@ func wantQuiet(t *testing.T, reader *sdkmetric.ManualReader, name string, guild 
 }
 
 // Prometheus' increase() counts a step only between two samples, so the value
-// before the change goes out once ahead of the new one: a series born holding 1
+// before the change goes out ahead of the new one: a series born holding 1
 // hid a guild's first raid (2026-11-08). The new value then stays for the tail
 // and stops at its end.
 func TestSessionCounters_PreviousValueThenNewForTheTail(t *testing.T) {
@@ -95,6 +95,7 @@ func TestSessionCounters_PreviousValueThenNewForTheTail(t *testing.T) {
 		s, reader := newSessionCounterHarness(t)
 		s.SessionStarted(context.Background(), 702, 2, "one_caller")
 
+		wantSample(t, reader, startTotal, 702, 0)
 		wantSample(t, reader, startTotal, 702, 0)
 		wantSample(t, reader, startTotal, 702, 1)
 		time.Sleep(defaultCounterTail - time.Nanosecond)
@@ -111,11 +112,13 @@ func TestSessionCounters_ChangeAfterQuietRepeatsPreviousValueOnce(t *testing.T) 
 		ctx := context.Background()
 		s.SessionStarted(ctx, 703, 2, "one_caller")
 		wantSample(t, reader, startTotal, 703, 0)
+		wantSample(t, reader, startTotal, 703, 0)
 		wantSample(t, reader, startTotal, 703, 1)
 		time.Sleep(3 * 24 * time.Hour)
 		wantQuiet(t, reader, startTotal, 703)
 
 		s.SessionStarted(ctx, 703, 2, "one_caller")
+		wantSample(t, reader, startTotal, 703, 1)
 		wantSample(t, reader, startTotal, 703, 1)
 		wantSample(t, reader, startTotal, 703, 2)
 	})
@@ -128,6 +131,7 @@ func TestSessionCounters_ChangeInsideTailRestartsIt(t *testing.T) {
 		s, reader := newSessionCounterHarness(t)
 		ctx := context.Background()
 		s.SessionStopped(ctx, 704, "one_caller")
+		wantSample(t, reader, stopTotal, 704, 0)
 		wantSample(t, reader, stopTotal, 704, 0)
 		wantSample(t, reader, stopTotal, 704, 1)
 
@@ -148,6 +152,7 @@ func TestSessionCounters_NewValueSentOnceAfterALateExport(t *testing.T) {
 		s, reader := newSessionCounterHarness(t)
 		s.SessionStarted(context.Background(), 706, 2, "one_caller")
 		wantSample(t, reader, startTotal, 706, 0)
+		wantSample(t, reader, startTotal, 706, 0)
 		time.Sleep(time.Hour)
 		wantSample(t, reader, startTotal, 706, 1)
 		wantQuiet(t, reader, startTotal, 706)
@@ -160,6 +165,7 @@ func TestSessionCounters_TailIsConfigurable(t *testing.T) {
 		s := &m.Session
 		m.SetCounterTail(time.Minute)
 		s.SessionStarted(context.Background(), 705, 2, "one_caller")
+		wantSample(t, reader, startTotal, 705, 0)
 		wantSample(t, reader, startTotal, 705, 0)
 		time.Sleep(time.Minute - time.Nanosecond)
 		wantSample(t, reader, startTotal, 705, 1)
@@ -284,7 +290,7 @@ func TestQuietCounters_EveryConvertedCounter(t *testing.T) {
 					t.Fatalf("before any change: %v, want no series", got)
 				}
 				record(m)
-				for _, want := range []int64{0, 1} {
+				for _, want := range []int64{0, 0, 1} {
 					if got := sumValues(t, reader, name); !slices.Equal(got, []int64{want}) {
 						t.Fatalf("after one change: %v, want [%d]", got, want)
 					}
@@ -296,4 +302,18 @@ func TestQuietCounters_EveryConvertedCounter(t *testing.T) {
 			})
 		})
 	}
+}
+
+// The previous value is the sample increase() needs before the step, so it goes
+// out in two exports: losing either one must still leave a sample of it ahead
+// of the new value.
+func TestQuietCounters_PreviousValueSurvivesOneLostExport(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		s, reader := newSessionCounterHarness(t)
+		s.SessionStarted(context.Background(), 710, 2, "one_caller")
+
+		exported(t, reader, startTotal) // lost on the way to Prometheus
+		wantSample(t, reader, startTotal, 710, 0)
+		wantSample(t, reader, startTotal, 710, 1)
+	})
 }

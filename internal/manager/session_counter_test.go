@@ -43,7 +43,7 @@ func counterByGuild(t *testing.T, reader *sdkmetric.ManualReader, name string) m
 // every guild was primed with kept 162 series per counter alive for 27 guilds
 // that raided. Its first raid must still reach increase(), which counts a step
 // only between two samples (a series born holding 1 hid one on 2026-11-08), so
-// the zero goes out once, ahead of the 1.
+// the zero goes out ahead of the 1.
 func TestSessionCounters_SilentUntilFirstRaidThenZeroBeforeOne(t *testing.T) {
 	t.Parallel()
 	h := newGuildMetricHarness(t)
@@ -59,7 +59,7 @@ func TestSessionCounters_SilentUntilFirstRaidThenZeroBeforeOne(t *testing.T) {
 	}
 
 	h.svc.metrics.ForGuild(context.Background(), testGuildID).SessionStarted(2, "one_caller")
-	for i, want := range []int64{0, 1} {
+	for i, want := range []int64{0, 0, 1} {
 		got, exported := counterByGuild(t, h.reader, "gdc.voice.session.start.total")[testGuildID]
 		if !exported || got != want {
 			t.Fatalf("start total, export %d after the first raid = %d (exported %v), want %d", i+1, got, exported, want)

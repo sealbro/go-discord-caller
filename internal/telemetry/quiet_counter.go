@@ -10,6 +10,10 @@ import (
 	"go.opentelemetry.io/otel/metric"
 )
 
+// previousSends is how many exports carry a quiet counter's previous value
+// before its new one, so a single lost export cannot hide the step.
+const previousSends = 2
+
 // defaultCounterTail is how long a quiet series keeps being sent after its
 // value changes, unless METRICS_COUNTER_TAIL says otherwise.
 const defaultCounterTail = 5 * time.Minute
@@ -29,8 +33,8 @@ func (t *quietTail) get() time.Duration { return time.Duration(t.d.Load()) }
 // or bot that is idle costs no active series. Values live in quietSeries and
 // are read once per collection, which is where a change is noticed.
 //
-// A counter that changes after being quiet first sends its previous value once,
-// because Prometheus' increase() counts a step only between two samples. The
+// A counter that changes after being quiet first sends its previous value in
+// previousSends exports, because Prometheus' increase() counts a step only between two samples. The
 // new value follows and is sent until the tail has passed since the change.
 // A gauge is sent while it is not zero, and its zero only for the tail.
 //
@@ -54,6 +58,8 @@ type quietSeries struct {
 
 	// guarded by quietInstrument.mu
 	last      int64
+	prev      int64
+	prevLeft  int
 	changedAt time.Time
 	sendNew   bool
 }
@@ -125,15 +131,14 @@ func withinTail(s *quietSeries, now time.Time, tail time.Duration) bool {
 
 func nextCounter(s *quietSeries, v int64, now time.Time, tail time.Duration) (int64, bool) {
 	if v != s.last {
-		quiet := !s.sendNew && !withinTail(s, now, tail)
-		prev := s.last
-		s.last, s.changedAt = v, now
-		if quiet {
-			s.sendNew = true
-			return prev, true
+		if s.prevLeft == 0 && !s.sendNew && !withinTail(s, now, tail) {
+			s.prev, s.prevLeft = s.last, previousSends
 		}
-		s.sendNew = false
-		return v, true
+		s.last, s.changedAt, s.sendNew = v, now, true
+	}
+	if s.prevLeft > 0 {
+		s.prevLeft--
+		return s.prev, true
 	}
 	if s.sendNew {
 		s.sendNew = false

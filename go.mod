@@ -30,7 +30,7 @@ require (
 )
 
 require (
-	github.com/cenkalti/backoff/v7 v7.1.1 // indirect
+	github.com/cenkalti/backoff/v7 v7.1.4 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/disgoorg/godave/libdave v0.3.1-0.20261121145628-b817bbd1f6ca // indirect
 	github.com/disgoorg/json/v2 v2.0.0 // indirect

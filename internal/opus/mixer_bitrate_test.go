@@ -12,7 +12,7 @@ import (
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
-// noisePCM returns a stereo 20 ms frame of pseudo-random noise. Noise rather
+// noisePCM returns a 20 ms frame of pseudo-random noise. Noise rather
 // than a sine: a pure tone compresses far below any target bitrate, so it
 // would encode the same at every setting.
 func noisePCM(seed *uint32, amplitude int) []int16 {

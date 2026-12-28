@@ -3,6 +3,7 @@ package pipeline
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"math"
 	"slices"
 	"sync/atomic"
@@ -31,7 +32,7 @@ const (
 // would, each stream with an encoder of its own.
 func tonePackets(t testing.TB, freq float64, n int) [][]byte {
 	t.Helper()
-	enc, err := hraban.NewEncoder(opus.MixerSampleRate, opus.MixerChannels, hraban.AppAudio)
+	enc, err := hraban.NewEncoder(opus.MixerSampleRate, opus.Channels(), hraban.AppAudio)
 	if err != nil {
 		t.Fatalf("new encoder: %v", err)
 	}
@@ -77,8 +78,18 @@ func relayBridgeDrops(t *testing.T, reader *sdkmetric.ManualReader) int64 {
 // session of three has two of them reaching each guild. Sharing one mixer
 // input between them halves the audio as soon as both talk: 100 frames a
 // second go into a buffer the mixer empties at 50.
+// Run at both channel counts: the bridge's decoders must produce the layout
+// the mixer it feeds was built for.
 func TestRelayInputKeepsTwoTalkingPeersApart(t *testing.T) {
-	synctest.Test(t, testRelayInputKeepsTwoTalkingPeersApart)
+	for _, channels := range []int{1, 2} {
+		t.Run(fmt.Sprintf("%d channel(s)", channels), func(t *testing.T) {
+			if err := opus.SetChannels(channels); err != nil {
+				t.Fatalf("SetChannels: %v", err)
+			}
+			t.Cleanup(func() { _ = opus.SetChannels(2) })
+			synctest.Test(t, testRelayInputKeepsTwoTalkingPeersApart)
+		})
+	}
 }
 
 func testRelayInputKeepsTwoTalkingPeersApart(t *testing.T) {
@@ -144,18 +155,21 @@ const frameInterval = 20 * time.Millisecond
 // Call it once per test: a second call puts the test back on the grid.
 func stepOffTheTickGrid() { time.Sleep(frameInterval / 2) }
 
-// tonePCM is one stereo 20 ms frame of a harmonic tone, continuous across
-// consecutive frames.
+// tonePCM is one 20 ms frame of a harmonic tone, at the current channel
+// count, continuous across consecutive frames.
 func tonePCM(freq float64, frameIdx int) []int16 {
-	const samples = opus.MixerPCMBuf / opus.MixerChannels
-	pcm := make([]int16, opus.MixerPCMBuf)
+	ch := opus.Channels()
+	samples := opus.PCMLen() / ch
+	pcm := make([]int16, opus.PCMLen())
 	for i := range samples {
 		ts := float64(frameIdx*samples+i) / float64(opus.MixerSampleRate)
 		v := 0.0
 		for harmonic := 1; harmonic <= 5; harmonic++ {
 			v += math.Sin(2*math.Pi*freq*float64(harmonic)*ts) / float64(harmonic)
 		}
-		pcm[i*2], pcm[i*2+1] = int16(6000*v), int16(6000*v)
+		for c := range ch {
+			pcm[i*ch+c] = int16(6000 * v)
+		}
 	}
 	return pcm
 }
@@ -193,18 +207,18 @@ func newTestBridge(t testing.TB, destinations int) (*relayBridge, *ally.Session,
 
 func decodeAll(t *testing.T, packets [][]byte) [][]int16 {
 	t.Helper()
-	dec, err := hraban.NewDecoder(opus.MixerSampleRate, opus.MixerChannels)
+	dec, err := hraban.NewDecoder(opus.MixerSampleRate, opus.Channels())
 	if err != nil {
 		t.Fatalf("new decoder: %v", err)
 	}
 	frames := make([][]int16, len(packets))
 	for i, pkt := range packets {
-		pcm := make([]int16, opus.MixerPCMBuf)
+		pcm := make([]int16, opus.PCMLen())
 		n, err := dec.Decode(pkt, pcm)
 		if err != nil {
 			t.Fatalf("decode: %v", err)
 		}
-		frames[i] = pcm[:n*opus.MixerChannels]
+		frames[i] = pcm[:n*opus.Channels()]
 	}
 	return frames
 }

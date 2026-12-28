@@ -125,17 +125,38 @@ func TestParseMixerMaxBitrate(t *testing.T) {
 	}
 }
 
+func TestParseMixerChannels(t *testing.T) {
+	tests := []struct {
+		in   string
+		want int
+	}{
+		{"", 0},
+		{"mono", 1},
+		{"stereo", 2},
+		{" Mono ", 1},
+		{"STEREO", 2},
+		{"1", 0},
+		{"surround", 0},
+	}
+	for _, tt := range tests {
+		if got := parseMixerChannels(tt.in); got != tt.want {
+			t.Errorf("parseMixerChannels(%q) = %d, want %d", tt.in, got, tt.want)
+		}
+	}
+}
+
 func TestLoadReadsEnvironment(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("DISCORD_OWNER_BOT_TOKEN", "owner")
 	t.Setenv("TEST_ALLOW_BOTS", "true")
 	t.Setenv("MIXER_MAX_BITRATE", "96000")
+	t.Setenv("MIXER_CHANNELS", "mono")
 	cfg, err := Load()
 	if err != nil {
 		t.Fatalf("Load = %v", err)
 	}
-	if cfg.OwnerBotToken != "owner" || !cfg.Test.AllowBots || cfg.MixerMaxBitrate != 96000 {
-		t.Errorf("Load = %+v, want owner token, AllowBots and MixerMaxBitrate 96000", cfg)
+	if cfg.OwnerBotToken != "owner" || !cfg.Test.AllowBots || cfg.MixerMaxBitrate != 96000 || cfg.MixerChannels != 1 {
+		t.Errorf("Load = %+v, want owner token, AllowBots, MixerMaxBitrate 96000 and MixerChannels 1", cfg)
 	}
 }
 

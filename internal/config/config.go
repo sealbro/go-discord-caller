@@ -55,6 +55,10 @@ type Config struct {
 	// at; each mixer otherwise follows its voice channel's bitrate. Set by
 	// MIXER_MAX_BITRATE; 0 means the built-in default.
 	MixerMaxBitrate int
+	// MixerChannels is the channel count mixed audio is decoded and encoded
+	// with: 1 (mono) or 2 (stereo). Set by MIXER_CHANNELS ("mono" or
+	// "stereo"); 0 means the built-in default, stereo.
+	MixerChannels int
 	// AboutURL is the bot's own page: the Guide buttons in /setup, the setup
 	// wizard and the refusals that setup can fix, and the About button on a
 	// member's /status, link to it. Set by ABOUT_URL; empty leaves them out.
@@ -115,6 +119,7 @@ func Load() (*Config, error) {
 		SessionIdleTimeout: parseSessionIdleTimeout(os.Getenv("SESSION_IDLE_TIMEOUT")),
 		MetricsCounterTail: parseMetricsCounterTail(os.Getenv("METRICS_COUNTER_TAIL")),
 		MixerMaxBitrate:    parseMixerMaxBitrate(os.Getenv("MIXER_MAX_BITRATE")),
+		MixerChannels:      parseMixerChannels(os.Getenv("MIXER_CHANNELS")),
 		AboutURL:           aboutURL(),
 		Test: TestConfig{
 			AllowBots: os.Getenv("TEST_ALLOW_BOTS") == "true",
@@ -185,6 +190,22 @@ func parseMixerMaxBitrate(s string) int {
 		return 0
 	}
 	return bps
+}
+
+// parseMixerChannels parses MIXER_CHANNELS: "mono" or "stereo", in any case.
+// Empty means 0, the built-in default; anything else falls back to it with a
+// warning.
+func parseMixerChannels(s string) int {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "":
+		return 0
+	case "mono":
+		return 1
+	case "stereo":
+		return 2
+	}
+	slog.Warn("invalid MIXER_CHANNELS; using default", slog.String("value", s))
+	return 0
 }
 
 // loadSpeakerTokens scans all environment variables for DISCORD_SPEAKER_BOT_TOKEN_N

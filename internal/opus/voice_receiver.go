@@ -171,6 +171,7 @@ type VoiceReceiver struct {
 	// receive goroutine, so it stays outside cacheMu.
 	decoders map[snowflake.ID]*hraban.Decoder
 	scratch  []int16
+	channels int // Channels() when the receiver was built; its decoders use it
 
 	// Same-user lookup cache. Discord typically delivers back-to-back frames
 	// from the same speaker; caching the (state, userID) → SourceBuffer list
@@ -201,6 +202,7 @@ func NewVoiceReceiver(botID snowflake.ID, allowUser func(snowflake.ID) bool, met
 		botID:     botID,
 		allowUser: allowUser,
 		metrics:   metrics,
+		channels:  Channels(),
 	}
 }
 
@@ -272,7 +274,7 @@ func (v *VoiceReceiver) targetsAndDecoder(state *fanoutDispatch, userID snowflak
 		v.decoders = make(map[snowflake.ID]*hraban.Decoder)
 	}
 	if dec = v.decoders[userID]; dec == nil {
-		d, err := hraban.NewDecoder(MixerSampleRate, MixerChannels)
+		d, err := hraban.NewDecoder(MixerSampleRate, v.channels)
 		if err != nil {
 			slog.Error("voice receiver: failed to init decoder", slog.Any("err", err))
 			return sourceTargets, nil
@@ -280,7 +282,7 @@ func (v *VoiceReceiver) targetsAndDecoder(state *fanoutDispatch, userID snowflak
 		dec = d
 		v.decoders[userID] = dec
 		if v.scratch == nil {
-			v.scratch = make([]int16, MixerPCMBuf)
+			v.scratch = make([]int16, mixerFrameSize*v.channels)
 		}
 	}
 	return sourceTargets, dec
@@ -342,8 +344,8 @@ func (v *VoiceReceiver) dispatchFanout(state *fanoutDispatch, userID snowflake.I
 	// No select/done check needed: Feed is synchronous and non-blocking.
 	evicted := false
 	for _, t := range sourceTargets {
-		pcm := GetPCM()[:n*MixerChannels]
-		copy(pcm, v.scratch[:n*MixerChannels])
+		pcm := GetPCM()[:n*v.channels]
+		copy(pcm, v.scratch[:n*v.channels])
 		opusCopy := getRecvFrame(len(opusBytes))
 		copy(opusCopy, opusBytes)
 		ahead, lost := t.Feed(Frame{PCM: pcm, Opus: opusCopy, CreatedAt: receivedAt})

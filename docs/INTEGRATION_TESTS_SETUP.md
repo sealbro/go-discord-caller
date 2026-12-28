@@ -162,6 +162,9 @@ E2E_GUEST_CALLER_ROLE_ID=        # optional; required for E5b/E5d / E5f
 # Lets bot accounts with the caller role be captured and skips the guild channel-access check,
 # so the harness bots can act as callers.
 # TEST_ALLOW_BOTS=true
+
+# --- Optional: the mixer's audio layout, as in production (mono or stereo; default stereo) ---
+# MIXER_CHANNELS=mono
 ```
 
 How to find IDs: enable **Developer Mode** in Discord settings, then right-click
@@ -190,6 +193,12 @@ If libdave is already installed locally:
 
 ```bash
 go test --tags=integration --timeout=15m -v ./integration/...
+```
+
+Run the suite with mono mixers, which the default stereo run does not cover:
+
+```bash
+MIXER_CHANNELS=mono go test --tags=integration --timeout=15m -v ./integration/...
 ```
 
 Run a single test:

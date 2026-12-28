@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Mixed audio can be mono**: set `MIXER_CHANNELS=mono` to mix in one channel instead of two. Voices are mono, so listeners hear the same, and mixing takes about a third less CPU. The default stays `stereo`.
 - **Frames a bot drops while alone in its channel, per server**: `gdc_dave_unsent_alone_total` counts them by `guild_id` and `bot_user_id`, sent only while they occur. The per-bot count could not say which server the bot sat in.
 
 ### Fixed

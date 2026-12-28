@@ -18,33 +18,36 @@ import (
 )
 
 const (
-	testFrameCount = MixerPCMBuf / MixerChannels // 960 samples per channel per 20ms frame
-	testAmplitude  = 16000                       // safe for up to 2 simultaneous sources (2×16000=32000 < 32767)
-	testAmplitude3 = 10000                       // safe for 3 simultaneous sources (3×10000=30000 < 32767)
+	testFrameCount = mixerFrameSize // 960 samples per channel per 20ms frame
+	testAmplitude  = 16000          // safe for up to 2 simultaneous sources (2×16000=32000 < 32767)
+	testAmplitude3 = 10000          // safe for 3 simultaneous sources (3×10000=30000 < 32767)
 )
 
 type testFrame struct {
-	pcm  []int16 // length MixerPCMBuf — pre-computed sine, used as mixer Frame.PCM
+	pcm  []int16 // length PCMLen() — pre-computed sine, used as mixer Frame.PCM
 	opus []byte  // Opus-encoded version of pcm, used as mixer Frame.Opus
 }
 
-// sinePCM returns one stereo 20ms PCM frame of a sine at freq Hz with the given amplitude.
+// sinePCM returns one 20ms PCM frame, at the current channel count, of a sine
+// at freq Hz with the given amplitude, the same on every channel.
 // frameIdx maintains phase continuity across consecutive frames.
 func sinePCM(freq, frameIdx, amplitude int) []int16 {
-	pcm := make([]int16, MixerPCMBuf)
+	ch := Channels()
+	pcm := make([]int16, PCMLen())
 	offset := frameIdx * testFrameCount
 	for i := range testFrameCount {
 		v := int16(float64(amplitude) * math.Sin(2*math.Pi*float64(freq)*float64(offset+i)/float64(MixerSampleRate)))
-		pcm[i*2] = v
-		pcm[i*2+1] = v
+		for c := range ch {
+			pcm[i*ch+c] = v
+		}
 	}
 	return pcm
 }
 
-// generateTestFrames pre-encodes n stereo 20ms sine frames at freq Hz with the given amplitude.
+// generateTestFrames pre-encodes n 20ms sine frames at freq Hz with the given amplitude.
 func generateTestFrames(t *testing.T, freq, n, amplitude int) []testFrame {
 	t.Helper()
-	enc, err := hraban.NewEncoder(MixerSampleRate, MixerChannels, hraban.AppVoIP)
+	enc, err := hraban.NewEncoder(MixerSampleRate, Channels(), hraban.AppVoIP)
 	if err != nil {
 		t.Fatalf("generateTestFrames: new encoder: %v", err)
 	}
@@ -178,18 +181,18 @@ func startPump(ctx context.Context, src *SourceBuffer, frames []testFrame) (stop
 // decodeOpusFrames decodes a slice of Opus packets and returns concatenated PCM.
 func decodeOpusFrames(t *testing.T, packets [][]byte) []int16 {
 	t.Helper()
-	dec, err := hraban.NewDecoder(MixerSampleRate, MixerChannels)
+	dec, err := hraban.NewDecoder(MixerSampleRate, Channels())
 	if err != nil {
 		t.Fatalf("decodeOpusFrames: new decoder: %v", err)
 	}
-	scratch := make([]int16, MixerPCMBuf)
+	scratch := make([]int16, PCMLen())
 	var out []int16
 	for _, pkt := range packets {
 		n, err := dec.Decode(pkt, scratch)
 		if err != nil {
 			t.Fatalf("decodeOpusFrames: decode: %v", err)
 		}
-		out = append(out, scratch[:n*MixerChannels]...)
+		out = append(out, scratch[:n*Channels()]...)
 	}
 	return out
 }

@@ -24,6 +24,7 @@ import (
 	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/i18n"
 	"github.com/sealbro/go-discord-caller/internal/manager"
+	"github.com/sealbro/go-discord-caller/internal/opus"
 	"github.com/sealbro/go-discord-caller/internal/pool"
 	"github.com/sealbro/go-discord-caller/internal/store"
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
@@ -220,6 +221,12 @@ func New(cfg *config.Config, st store.Store, meter metric.Meter) (*Bot, error) {
 	poolSvc.SetFreshGatewayHandler(managerSvc.OnSpeakerFreshGateway)
 	managerSvc.SetSessionIdleTimeout(cfg.SessionIdleTimeout)
 	managerSvc.SetMixerMaxBitrate(cfg.MixerMaxBitrate)
+	if cfg.MixerChannels != 0 {
+		if err := opus.SetChannels(cfg.MixerChannels); err != nil {
+			return nil, fmt.Errorf("mixer channels: %w", err)
+		}
+	}
+	slog.Info("mixer channels", slog.Int("channels", opus.Channels()))
 
 	bundle, err := i18n.NewBundle()
 	if err != nil {

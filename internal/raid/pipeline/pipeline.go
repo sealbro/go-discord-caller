@@ -165,6 +165,34 @@ func (p GuestParams) outputBots() OutputBots {
 	return bots
 }
 
+// heard reports whether anyone is in the voice channel an output queue plays
+// into. A bot alone in its channel is heard by nobody, and Discord never makes
+// its DAVE session ready, so every frame queued for it is thrown away. A queue
+// this guild does not know is always heard.
+func (p GuestParams) heard() func(out chan<- []byte) bool {
+	channels := make(map[chan<- []byte]snowflake.ID, len(p.Setup.Joined)+1)
+	for _, r := range p.Setup.Joined {
+		channels[r.ChOut] = r.GV.ChannelID()
+	}
+	if p.OwnerChOut != nil {
+		channels[p.OwnerChOut] = p.OwnerChannelID
+	}
+	return func(out chan<- []byte) bool {
+		channelID, ok := channels[out]
+		return !ok || p.VoiceProbe.HasListeners(channelID)
+	}
+}
+
+// listenerOutputs pairs each queue with whether it is heard, for AddListener.
+func (p GuestParams) listenerOutputs(outs []chan<- []byte) []ally.Output {
+	heard := p.heard()
+	listeners := make([]ally.Output, len(outs))
+	for i, out := range outs {
+		listeners[i] = ally.Output{Ch: out, Heard: func() bool { return heard(out) }}
+	}
+	return listeners
+}
+
 // localChannelIDs lists every voice channel of the guest guild that plays the
 // session's audio.
 func (p GuestParams) localChannelIDs() []snowflake.ID {

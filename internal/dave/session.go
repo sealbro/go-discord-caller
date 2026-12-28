@@ -8,6 +8,9 @@ import (
 	"time"
 
 	"github.com/disgoorg/godave"
+	"github.com/disgoorg/snowflake/v2"
+
+	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
 // Instrument wraps a DAVE session factory so every frame decryption is counted
@@ -35,6 +38,7 @@ func Instrument(inner godave.SessionCreateFunc, stats *Stats, opts ...Option) go
 			Session:     inner(logger, selfUserID, callbacks),
 			stats:       stats,
 			botUserID:   string(selfUserID),
+			guildID:     guildOf(callbacks),
 			selfUserID:  selfUserID,
 			callbacks:   callbacks,
 			stallFrames: int64(o.stallFrames),
@@ -129,6 +133,9 @@ type countingSession struct {
 	godave.Session
 	stats     *Stats
 	botUserID string
+	guildID   string // empty when the callbacks do not name a guild
+
+	aloneFrames atomic.Pointer[telemetry.AloneFrameCounter]
 
 	selfUserID   godave.UserID
 	callbacks    godave.Callbacks
@@ -335,10 +342,39 @@ type UnsentFrameRecorder interface {
 func (s *countingSession) RecordUnsentFrame() {
 	if s.alone() {
 		s.stats.RecordUnsentAlone(s.botUserID)
+		if c := s.aloneFrameCounter(); c != nil {
+			c.Add()
+		}
 		return
 	}
 	s.stats.RecordEncrypt(s.botUserID, ErrNotReady)
 	s.countEncryptFailure()
+}
+
+// aloneFrameCounter resolves the per-guild counter on the first alone frame,
+// once metrics have started.
+func (s *countingSession) aloneFrameCounter() *telemetry.AloneFrameCounter {
+	if c := s.aloneFrames.Load(); c != nil {
+		return c
+	}
+	if s.guildID == "" {
+		return nil
+	}
+	c := s.stats.aloneFrames(s.botUserID, s.guildID)
+	if c != nil {
+		s.aloneFrames.Store(c)
+	}
+	return c
+}
+
+// guildOf reads the guild from disgo's voice.Conn, which it passes as the
+// session callbacks.
+func guildOf(callbacks godave.Callbacks) string {
+	conn, ok := callbacks.(interface{ GuildID() snowflake.ID })
+	if !ok {
+		return ""
+	}
+	return conn.GuildID().String()
 }
 
 func (s *countingSession) countEncryptFailure() {

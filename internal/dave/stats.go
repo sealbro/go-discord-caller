@@ -244,6 +244,17 @@ func (s *Stats) RecordUnsentAlone(botUserID string) {
 	}).Add(1)
 }
 
+// aloneFrames returns the per-guild alone counter, or nil before StartMetrics.
+func (s *Stats) aloneFrames(botUserID, guildID string) *telemetry.AloneFrameCounter {
+	s.mu.RLock()
+	m := s.metrics
+	s.mu.RUnlock()
+	if m == nil {
+		return nil
+	}
+	return m.AloneFrames(botUserID, guildID)
+}
+
 // Retire releases one session's hold on a user and, once none are left, marks
 // their series for removal after the next collection exports the final values.
 // Call when a session drops the user, exactly once per Keep.

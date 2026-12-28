@@ -51,8 +51,18 @@ func StartChannelMixers(ctx context.Context, gm Metrics, dests []*DestChannel, c
 	for _, dest := range dests {
 		mx := chanMixers[dest.ChannelID]
 		destOuts := dest.Outs
+		heard := dest.Heard
+		if heard == nil {
+			heard = func(chan<- []byte) bool { return true }
+		}
 		mx.SetSink(func(pkt []byte) {
-			if len(destOuts) == 0 {
+			last := -1
+			for i, out := range destOuts {
+				if heard(out) {
+					last = i
+				}
+			}
+			if last < 0 {
 				opus.PutEncodedFrame(pkt)
 				return
 			}
@@ -60,7 +70,10 @@ func StartChannelMixers(ctx context.Context, gm Metrics, dests []*DestChannel, c
 			// returns each frame it has sent to the pool — so two speakers in
 			// one channel must not be handed the same buffer. The last one
 			// takes pkt itself, which keeps the single-speaker path copy-free.
-			for _, out := range destOuts[:len(destOuts)-1] {
+			for _, out := range destOuts[:last] {
+				if !heard(out) {
+					continue
+				}
 				buf := opus.CopyOpusFrame(pkt)
 				select {
 				case out <- buf:
@@ -69,12 +82,11 @@ func StartChannelMixers(ctx context.Context, gm Metrics, dests []*DestChannel, c
 					drop(out)
 				}
 			}
-			last := destOuts[len(destOuts)-1]
 			select {
-			case last <- pkt:
+			case destOuts[last] <- pkt:
 			default:
 				opus.PutEncodedFrame(pkt)
-				drop(last)
+				drop(destOuts[last])
 			}
 		})
 		go mx.Run(ctx)

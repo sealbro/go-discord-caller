@@ -11,7 +11,7 @@ type Relay interface {
 	// HostRaidMode is the raid mode the hosting guild started the session in.
 	HostRaidMode() guild.RaidMode
 	BroadcastFromGuild(srcGuildID snowflake.ID, pkt []byte)
-	AddListener(guildID snowflake.ID, chs []chan<- []byte)
+	AddListener(guildID snowflake.ID, outs []Output)
 	AddReceiver(guildID snowflake.ID, sink RelaySink)
 	Attached(guildID snowflake.ID) bool
 	SetCapturing(guildID snowflake.ID)

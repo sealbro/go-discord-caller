@@ -24,12 +24,13 @@ type DaveMetrics struct {
 	decryptTotal metric.Int64ObservableCounter
 	senders      metric.Int64ObservableGauge
 	encryptTotal metric.Int64ObservableCounter
+	aloneFrames  *quietInstrument
 
 	decryptDuration metric.Float64Histogram
 	durationAttrs   sync.Map // bot user ID -> []metric.RecordOption
 }
 
-func (d *DaveMetrics) init(meter metric.Meter) (err error) {
+func (d *DaveMetrics) init(meter metric.Meter, tail *quietTail) (err error) {
 	d.meter = meter
 	if d.decryptDuration, err = meter.Float64Histogram("gdc.dave.decrypt.duration",
 		metric.WithDescription("Time one DAVE frame decryption took. Frames from every speaker are decrypted in turn on one receive goroutine, so a slow decrypt delays them all. Labels: bot_user_id."),
@@ -55,7 +56,27 @@ func (d *DaveMetrics) init(meter metric.Meter) (err error) {
 	); err != nil {
 		return
 	}
+	if d.aloneFrames, err = newQuietCounter(meter, tail, "gdc.dave.unsent_alone.total",
+		"Outbound frames dropped because the bot was alone in its voice channel, per guild. Sent only around a change, see METRICS_COUNTER_TAIL. Labels: guild_id, bot_user_id."); err != nil {
+		return
+	}
 	return nil
+}
+
+// AloneFrameCounter counts one bot's frames dropped while it was alone in a
+// voice channel of one guild.
+type AloneFrameCounter struct{ series *quietSeries }
+
+// Add counts one frame. Safe on the hot path.
+func (c *AloneFrameCounter) Add() { c.series.add(1) }
+
+// AloneFrames returns the counter for botUserID in guildID. Resolve it once per
+// voice connection and keep it.
+func (d *DaveMetrics) AloneFrames(botUserID, guildID string) *AloneFrameCounter {
+	return &AloneFrameCounter{series: d.aloneFrames.of(
+		attribute.String("guild_id", guildID),
+		attribute.String("bot_user_id", botUserID),
+	)}
 }
 
 // RecordDecryptDuration records one decryption. It runs for every inbound

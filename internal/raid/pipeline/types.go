@@ -102,6 +102,9 @@ type SourceEntry struct {
 type DestChannel struct {
 	ChannelID snowflake.ID
 	Outs      []chan<- []byte
+	// Heard, when set, skips an output nobody can hear. Nil hands every
+	// output each frame.
+	Heard func(out chan<- []byte) bool
 }
 
 // OutputBots maps each speaker output queue to the bot that drains it, so a

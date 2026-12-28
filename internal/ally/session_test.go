@@ -118,7 +118,7 @@ func TestSession_BroadcastReachesEveryOtherGuildAndDropsOnFullChannel(t *testing
 	s.AddReceiver(hostID, func(src snowflake.ID, pkt []byte) { hostGot = append(hostGot, tagged{src, pkt}) })
 	s.AddReceiver(guestID, func(src snowflake.ID, pkt []byte) { guestGot = append(guestGot, tagged{src, pkt}) })
 	listenerCh := make(chan []byte, 1)
-	s.AddListener(listenerID, []chan<- []byte{listenerCh})
+	s.AddListener(listenerID, []Output{{Ch: listenerCh}})
 
 	s.BroadcastFromGuild(hostID, []byte{1, 2, 3})
 	if len(hostGot) != 0 {

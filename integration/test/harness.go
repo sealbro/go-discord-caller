@@ -18,6 +18,7 @@ import (
 	"github.com/sealbro/go-discord-caller/internal/dave"
 	"github.com/sealbro/go-discord-caller/internal/guild"
 	"github.com/sealbro/go-discord-caller/internal/manager"
+	"github.com/sealbro/go-discord-caller/internal/opus"
 	"github.com/sealbro/go-discord-caller/internal/pool"
 	"github.com/sealbro/go-discord-caller/internal/store"
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
@@ -47,6 +48,11 @@ const defaultShutdownTimeout = 15 * time.Second
 
 func NewHarness(ctx context.Context, cfg *Config) (*Harness, error) {
 	h := &Harness{Cfg: cfg}
+	if cfg.MixerChannels != 0 {
+		if err := opus.SetChannels(cfg.MixerChannels); err != nil {
+			return nil, fmt.Errorf("mixer channels: %w", err)
+		}
+	}
 
 	// Owner bot — full intents + DAVE + owner cache, no slash-command router.
 	daveStats := dave.NewStats()

@@ -60,8 +60,9 @@ type relayBridge struct {
 	primaryFree bool
 	// peers is keyed by source guild. A nil entry is a peer whose decoder could
 	// not be created; its packets are dropped until it leaves.
-	peers   map[snowflake.ID]*relayPeer
-	scratch []int16
+	peers    map[snowflake.ID]*relayPeer
+	scratch  []int16
+	channels int // opus.Channels() when the bridge was built; its decoders use it
 }
 
 // registerRelayInputs wires a guild as a relay receiver in the ally session,
@@ -82,7 +83,8 @@ func newRelayBridge(gm Metrics, session ally.Relay, dests []*DestChannel, chanMi
 	if len(dests) == 0 {
 		return nil
 	}
-	dec, err := newDecoder(opus.MixerSampleRate, opus.MixerChannels)
+	channels := opus.Channels()
+	dec, err := newDecoder(opus.MixerSampleRate, channels)
 	if err != nil {
 		slog.Error("relay bridge: failed to create decoder", slog.Any("err", err))
 		return nil
@@ -95,7 +97,8 @@ func newRelayBridge(gm Metrics, session ally.Relay, dests []*DestChannel, chanMi
 		newDecoder:  newDecoder,
 		primaryFree: true,
 		peers:       make(map[snowflake.ID]*relayPeer),
-		scratch:     make([]int16, opus.MixerPCMBuf),
+		scratch:     make([]int16, opus.PCMLen()),
+		channels:    channels,
 	}
 	for _, dest := range dests {
 		b.mixers = append(b.mixers, chanMixers[dest.ChannelID])
@@ -156,8 +159,8 @@ func (b *relayBridge) handle(pkt relayPacket) {
 	}
 	now := time.Now()
 	for _, buf := range peer.buffers {
-		pcm := opus.GetPCM()[:n*opus.MixerChannels]
-		copy(pcm, b.scratch[:n*opus.MixerChannels])
+		pcm := opus.GetPCM()[:n*b.channels]
+		copy(pcm, b.scratch[:n*b.channels])
 		buf.Feed(opus.Frame{PCM: pcm, Opus: opus.CopyOpusFrame(pkt.opus), CreatedAt: now})
 	}
 }
@@ -171,7 +174,7 @@ func (b *relayBridge) peerFor(src snowflake.ID) *relayPeer {
 		b.peers[src] = b.primary
 		return b.primary
 	}
-	dec, err := b.newDecoder(opus.MixerSampleRate, opus.MixerChannels)
+	dec, err := b.newDecoder(opus.MixerSampleRate, b.channels)
 	if err != nil {
 		slog.Error("relay bridge: failed to create a decoder for another guild; its audio is dropped",
 			slog.Any("err", err))
@@ -217,7 +220,7 @@ func (b *relayBridge) reapDeparted() {
 			for _, buf := range peer.buffers {
 				buf.Drain()
 			}
-			if dec, err := b.newDecoder(opus.MixerSampleRate, opus.MixerChannels); err == nil {
+			if dec, err := b.newDecoder(opus.MixerSampleRate, b.channels); err == nil {
 				peer.dec = dec
 			}
 			b.primaryFree = true

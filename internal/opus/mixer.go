@@ -15,21 +15,18 @@ import (
 	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
-// MixerSampleRate, MixerChannels, MixerPCMBuf are exported so callers that
-// produce PCM for mixer inputs (e.g. decode-once fanout goroutines) can allocate
-// correctly-sized buffers without duplicating these constants.
-const (
-	MixerSampleRate = mixerSampleRate
-	MixerChannels   = mixerChannels
-	MixerPCMBuf     = mixerPCMBuf
-)
+// MixerSampleRate is exported so callers that produce PCM for mixer inputs
+// (e.g. decode-once fanout goroutines) decode at the mixer's rate.
+const MixerSampleRate = mixerSampleRate
 
 const (
 	mixerSampleRate = 48000
-	mixerChannels   = 2
 	mixerFrameSize  = 960 // samples per channel for 20 ms at 48 kHz
-	mixerPCMBuf     = mixerFrameSize * mixerChannels
-	mixerFrameDur   = 20 * time.Millisecond
+	maxChannels     = 2
+	// mixerPCMBuf is the PCM pool's buffer size: one stereo frame, enough for
+	// either channel count.
+	mixerPCMBuf   = mixerFrameSize * maxChannels
+	mixerFrameDur = 20 * time.Millisecond
 	// parkedTickDur is how often a paused mixer still looks at its inputs. Its
 	// SourceBuffers discard at Feed while it is paused, so there is normally
 	// nothing to drain and SetPaused(false) wakes it at once; the slow tick only
@@ -70,15 +67,15 @@ type encodedBuf [encodedFrameCap]byte
 // pcmBuf is a fixed-size array backing PCM pool entries (single allocation on miss).
 type pcmBuf [mixerPCMBuf]int16
 
-// pcmPool recycles PCM buffers ([]int16 of length MixerPCMBuf = 1920) used by
-// fanout goroutines and returned by mixer tick after consumption.
+// pcmPool recycles PCM buffers used by fanout goroutines and returned by mixer
+// tick after consumption.
 var pcmPool = &sync.Pool{
 	New: func() any { return new(pcmBuf) },
 }
 
-// GetPCM returns a []int16 of length MixerPCMBuf from the pool.
+// GetPCM returns a []int16 of length PCMLen() from the pool.
 // The caller owns the slice until it is returned via PutPCM.
-func GetPCM() []int16 { return pcmPool.Get().(*pcmBuf)[:] }
+func GetPCM() []int16 { return pcmPool.Get().(*pcmBuf)[:PCMLen()] }
 
 // PutPCM returns a PCM buffer to the pool for reuse.
 // The caller must not access the slice after this call.
@@ -179,7 +176,8 @@ func NewMixer(metrics telemetry.OpusRecorder, opts ...MixerOption) (*Mixer, erro
 	// voice-processing (noise suppression, DTX hangover) distorts mixed
 	// audio with audible artifacts ("robo voice") on same-channel multi-
 	// speaker paths. AppAudio preserves the speech content of the sum.
-	enc, err := hraban.NewEncoder(mixerSampleRate, mixerChannels, hraban.AppAudio)
+	channels := Channels()
+	enc, err := hraban.NewEncoder(mixerSampleRate, channels, hraban.AppAudio)
 	if err != nil {
 		return nil, fmt.Errorf("mixer: new encoder: %w", err)
 	}
@@ -205,8 +203,8 @@ func NewMixer(metrics telemetry.OpusRecorder, opts ...MixerOption) (*Mixer, erro
 		inputs:    make(map[snowflake.ID]AudioSource),
 		enc:       enc,
 		metrics:   metrics,
-		mixed:     make([]int32, mixerPCMBuf),
-		pcm:       make([]int16, mixerPCMBuf),
+		mixed:     make([]int32, mixerFrameSize*channels),
+		pcm:       make([]int16, mixerFrameSize*channels),
 		encodeBuf: make([]byte, 4096),
 		framesBuf: make([]Frame, 0, 8),
 		wake:      make(chan struct{}, 1),
@@ -536,8 +534,8 @@ func (m *Mixer) mixAndEncode() ([]byte, error) {
 
 	// Multiple active sources: accumulate PCM and re-encode (mix-minus).
 	// The inner loop is unrolled 4× to help the compiler emit SIMD instructions
-	// (SSE2/AVX2/NEON). mixerPCMBuf (1920) is always divisible by 4 so no tail
-	// loop is needed.
+	// (SSE2/AVX2/NEON). A frame is 960 or 1920 samples, always divisible by 4,
+	// so no tail loop is needed.
 	for _, f := range m.framesBuf {
 		pcm := f.PCM
 		for i := 0; i < len(pcm); i += 4 {

@@ -37,7 +37,7 @@ type Session struct {
 	closeOnce sync.Once
 
 	mu        sync.RWMutex
-	listeners map[snowflake.ID][]chan<- []byte // guildID → speaker chOut channels
+	listeners map[snowflake.ID][]Output // guildID → speaker output queues
 	receivers map[snowflake.ID]RelaySink
 	guests    map[snowflake.ID]struct{} // guest guild IDs (host not included)
 	capturing map[snowflake.ID]struct{} // guilds that may broadcast into the session
@@ -50,7 +50,7 @@ func newSession(code Code, hostGuildID snowflake.ID, mode guild.RaidMode) *Sessi
 		HostGuildID: hostGuildID,
 		HostMode:    mode,
 		done:        make(chan struct{}),
-		listeners:   make(map[snowflake.ID][]chan<- []byte),
+		listeners:   make(map[snowflake.ID][]Output),
 		receivers:   make(map[snowflake.ID]RelaySink),
 		guests:      make(map[snowflake.ID]struct{}),
 		capturing:   make(map[snowflake.ID]struct{}),
@@ -81,14 +81,17 @@ func newSession(code Code, hostGuildID snowflake.ID, mode guild.RaidMode) *Sessi
 // it closes, preserve this ordering.
 func (s *Session) broadcast(pkt []byte, srcGuildID snowflake.ID) {
 	if srcGuildID == s.HostGuildID {
-		for guildID, chs := range s.listeners {
+		for guildID, outs := range s.listeners {
 			if guildID == srcGuildID {
 				continue
 			}
-			for _, ch := range chs {
+			for _, out := range outs {
+				if !out.heard() {
+					continue
+				}
 				buf := opus.CopyOpusFrame(pkt)
 				select {
-				case ch <- buf:
+				case out.Ch <- buf:
 				default:
 					opus.PutEncodedFrame(buf)
 				}
@@ -113,10 +116,19 @@ func (s *Session) BroadcastFromGuild(srcGuildID snowflake.ID, pkt []byte) {
 	s.broadcast(pkt, srcGuildID)
 }
 
+// Output is one speaker output queue of a listening guild. Heard reports
+// whether anyone is in the queue's voice channel to hear it; nil means always.
+type Output struct {
+	Ch    chan<- []byte
+	Heard func() bool
+}
+
+func (o Output) heard() bool { return o.Heard == nil || o.Heard() }
+
 // AddListener attaches a guild that plays the host's stream straight into its
-// speaker output channels.
-func (s *Session) AddListener(guildID snowflake.ID, chs []chan<- []byte) {
-	s.attach(guildID, func() { s.listeners[guildID] = chs })
+// speaker output queues, skipping each one while nobody can hear it.
+func (s *Session) AddListener(guildID snowflake.ID, outs []Output) {
+	s.attach(guildID, func() { s.listeners[guildID] = outs })
 }
 
 // AddReceiver attaches a guild that takes every peer's stream through sink.

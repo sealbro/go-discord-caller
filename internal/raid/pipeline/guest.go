@@ -49,7 +49,7 @@ func (GuestListenerPipeline) Build(ctx context.Context, p GuestParams) (*guild.S
 	var bridge *relayBridge
 	start := func() {
 		if listenMixer != nil {
-			dests := []*DestChannel{{ChannelID: ListenDestID, Outs: outs}}
+			dests := []*DestChannel{{ChannelID: ListenDestID, Outs: outs, Heard: p.heard()}}
 			mixers := map[snowflake.ID]*opus.Mixer{ListenDestID: listenMixer}
 			bridge = registerRelayInputs(p.GuestGM, p.AllySession, dests, mixers, hraban.NewDecoder)
 			if bridge != nil {
@@ -60,7 +60,7 @@ func (GuestListenerPipeline) Build(ctx context.Context, p GuestParams) (*guild.S
 				return
 			}
 		}
-		p.AllySession.AddListener(p.GuestGuildID, outs)
+		p.AllySession.AddListener(p.GuestGuildID, p.listenerOutputs(outs))
 	}
 	cleanup := func() {
 		if bridge != nil {
@@ -154,7 +154,7 @@ func (GuestStarCallerPipeline) Build(ctx context.Context, p GuestParams) (*guild
 		// handles the outbound (capture → relay) side, so no destination here
 		// is relay-fed — but this guest captures, so peers must know.
 		WatchRelayMembership(p.AllySession, p.GuestGuildID, r, true)
-		p.AllySession.AddListener(p.GuestGuildID, allOuts)
+		p.AllySession.AddListener(p.GuestGuildID, p.listenerOutputs(allOuts))
 		StartGuestRelayBroadcast(ctx, relayMixer, p.AllySession, p.GuestGuildID)
 		r.Recompute()
 		r.ScheduleRecompute(500 * time.Millisecond)

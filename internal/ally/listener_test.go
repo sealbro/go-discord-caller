@@ -14,7 +14,7 @@ func TestSession_ListenerHearsOnlyTheHost(t *testing.T) {
 	const listenerID, otherGuestID = snowflake.ID(3), snowflake.ID(4)
 	s := newTestSession(t)
 	queue := make(chan []byte, 4)
-	s.AddListener(listenerID, []chan<- []byte{queue})
+	s.AddListener(listenerID, []Output{{Ch: queue}})
 
 	s.BroadcastFromGuild(hostID, []byte{1})
 	s.BroadcastFromGuild(otherGuestID, []byte{2})

@@ -35,7 +35,7 @@ func NewMetrics(meter metric.Meter) (*Metrics, error) {
 	if err := m.Opus.init(meter, m.tail); err != nil {
 		return nil, err
 	}
-	if err := m.Dave.init(meter); err != nil {
+	if err := m.Dave.init(meter, m.tail); err != nil {
 		return nil, err
 	}
 	if err := m.Voice.init(meter); err != nil {

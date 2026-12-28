@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Frames a bot drops while alone in its channel, per server**: `gdc_dave_unsent_alone_total` counts them by `guild_id` and `bot_user_id`, sent only while they occur. The per-bot count could not say which server the bot sat in.
+
+### Fixed
+- **A guest server no longer sends the host's audio to bots in empty channels**: speaker and owner bots of a guest whose channel had nobody in it were still handed every frame, which they then threw away. They get audio again as soon as someone joins.
+
 ## [0.22.0] - 2026-12-27
 
 ### Added

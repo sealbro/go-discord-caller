@@ -7,13 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-29
+
 ### Added
-- **Mixed audio can be mono**: set `MIXER_CHANNELS=mono` to mix in one channel instead of two. Voices are mono, so listeners hear the same, and mixing takes about a third less CPU. The default stays `stereo`.
-- **A warning when most of a channel holds the capture role**: when more than 60% of the members in one of the raid's relayed channels hold it, with at least three there, the `/start` reply and a manager's `/status` name the channel and say to give the role only to shot callers, since everyone with it is relayed.
-- **Frames a bot drops while alone in its channel, per server**: `gdc_dave_unsent_alone_total` counts them by `guild_id` and `bot_user_id`, sent only while they occur. The per-bot count could not say which server the bot sat in.
+- **A warning when most of a channel holds the capture role**: if over 60% of the members in a relayed channel hold it, with at least three there, the `/start` reply and a manager's `/status` name the channel and say to give the role only to shot callers. ([#251](https://github.com/sealbro/go-discord-caller/pull/251))
+- **Mixed audio can be mono**: set `MIXER_CHANNELS=mono` to mix in one channel, which sounds the same for voice and takes about a third less CPU. The default stays `stereo`. ([#250](https://github.com/sealbro/go-discord-caller/pull/250))
+- **Frames a bot drops while alone in its channel, per server**: `gdc_dave_unsent_alone_total` counts them by `guild_id` and `bot_user_id`, sent only while they occur. ([#249](https://github.com/sealbro/go-discord-caller/pull/249))
 
 ### Fixed
-- **A guest server no longer sends the host's audio to bots in empty channels**: speaker and owner bots of a guest whose channel had nobody in it were still handed every frame, which they then threw away. They get audio again as soon as someone joins.
+- **A guest server no longer sends the host's audio to bots in empty channels**: they get audio again as soon as someone joins. ([#249](https://github.com/sealbro/go-discord-caller/pull/249))
 
 ## [0.22.0] - 2026-12-27
 

@@ -12292,6 +12292,263 @@
             "version": "13.1.0-24779284961"
           }
         }
+      },
+      "panel-73": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "A",
+                    "query": {
+                      "group": "",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "expr": "sum by (region) (rate(gdc_opus_receive_frames_missing_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) / (sum by (region) (rate(gdc_opus_receive_interval_milliseconds_count{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])) + sum by (region) (rate(gdc_opus_receive_frames_missing_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval])))",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "{{region}}"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Share of caller frames that never reached the receiver, by voice region: a gap in a caller's RTP sequence that the timestamp confirms, so a pause in speech is not counted. Lost between Discord and the bot, or dropped as undecryptable. A share that rises in one region only points at that voice server's network rather than at the bot.",
+          "id": 73,
+          "links": [],
+          "title": "Caller Frames Missing by Region",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 20,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "line+area"
+                    }
+                  },
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      },
+                      {
+                        "color": "orange",
+                        "value": 0.02
+                      },
+                      {
+                        "color": "red",
+                        "value": 0.05
+                      }
+                    ]
+                  },
+                  "unit": "percentunit",
+                  "decimals": 1
+                },
+                "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            },
+            "version": "13.1.0-24779284961"
+          }
+        }
+      },
+      "panel-74": {
+        "kind": "Panel",
+        "spec": {
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "A",
+                    "query": {
+                      "group": "",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "expr": "sum(rate(gdc_opus_receive_frames_missing_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval]))",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "missing"
+                      }
+                    }
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "hidden": false,
+                    "refId": "B",
+                    "query": {
+                      "group": "",
+                      "kind": "DataQuery",
+                      "version": "v0",
+                      "spec": {
+                        "expr": "sum(rate(gdc_opus_receive_frames_recovered_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval]))",
+                        "instant": false,
+                        "range": true,
+                        "legendFormat": "rebuilt"
+                      }
+                    }
+                  }
+                }
+              ],
+              "queryOptions": {},
+              "transformations": []
+            }
+          },
+          "description": "Missing caller frames, and the ones the receiver filled before the mixer: runs of up to two lost frames, the last rebuilt from the next packet's FEC data, the others concealed. Mix mode only. Copy mode forwards packets unchanged, so missing frames there are never filled and the gap between the two lines is mostly copy-mode loss and runs of three or more.",
+          "id": 74,
+          "links": [],
+          "title": "Caller Frames Rebuilt",
+          "vizConfig": {
+            "group": "timeseries",
+            "kind": "VizConfig",
+            "spec": {
+              "fieldConfig": {
+                "defaults": {
+                  "color": {
+                    "mode": "palette-classic"
+                  },
+                  "custom": {
+                    "axisBorderShow": false,
+                    "axisCenteredZero": false,
+                    "axisColorMode": "text",
+                    "axisLabel": "",
+                    "axisPlacement": "auto",
+                    "barAlignment": 0,
+                    "barWidthFactor": 0.6,
+                    "drawStyle": "line",
+                    "fillOpacity": 20,
+                    "gradientMode": "none",
+                    "hideFrom": {
+                      "legend": false,
+                      "tooltip": false,
+                      "viz": false
+                    },
+                    "insertNulls": false,
+                    "lineInterpolation": "linear",
+                    "lineWidth": 2,
+                    "pointSize": 5,
+                    "scaleDistribution": {
+                      "type": "linear"
+                    },
+                    "showPoints": "auto",
+                    "showValues": false,
+                    "spanNulls": false,
+                    "stacking": {
+                      "group": "A",
+                      "mode": "none"
+                    },
+                    "thresholdsStyle": {
+                      "mode": "off"
+                    }
+                  },
+                  "min": 0,
+                  "thresholds": {
+                    "mode": "absolute",
+                    "steps": [
+                      {
+                        "color": "green",
+                        "value": 0
+                      }
+                    ]
+                  },
+                  "unit": "short"
+                },
+                "overrides": []
+              },
+              "options": {
+                "annotations": {
+                  "clustering": -1,
+                  "multiLane": false
+                },
+                "legend": {
+                  "calcs": [
+                    "lastNotNull"
+                  ],
+                  "displayMode": "list",
+                  "placement": "bottom",
+                  "showLegend": true
+                },
+                "tooltip": {
+                  "hideZeros": false,
+                  "mode": "multi",
+                  "sort": "desc"
+                }
+              }
+            },
+            "version": "13.1.0-24779284961"
+          }
+        }
       }
     },
     "layout": {
@@ -12646,7 +12903,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 175
+              "y": 183
             }
           },
           {
@@ -12659,7 +12916,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 175
+              "y": 183
             }
           },
           {
@@ -12841,7 +13098,7 @@
               "height": 3,
               "width": 24,
               "x": 0,
-              "y": 183
+              "y": 191
             }
           },
           {
@@ -12880,7 +13137,7 @@
               "height": 9,
               "width": 24,
               "x": 0,
-              "y": 166
+              "y": 174
             }
           },
           {
@@ -12914,12 +13171,38 @@
             "spec": {
               "element": {
                 "kind": "ElementReference",
+                "name": "panel-73"
+              },
+              "height": 8,
+              "width": 12,
+              "x": 0,
+              "y": 154
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
+                "name": "panel-74"
+              },
+              "height": 8,
+              "width": 12,
+              "x": 12,
+              "y": 154
+            }
+          },
+          {
+            "kind": "GridLayoutItem",
+            "spec": {
+              "element": {
+                "kind": "ElementReference",
                 "name": "panel-55"
               },
               "height": 12,
               "width": 12,
               "x": 0,
-              "y": 154
+              "y": 162
             }
           },
           {
@@ -12932,7 +13215,7 @@
               "height": 12,
               "width": 12,
               "x": 12,
-              "y": 154
+              "y": 162
             }
           },
           {
@@ -13088,7 +13371,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 186
+              "y": 194
             }
           },
           {
@@ -13101,7 +13384,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 186
+              "y": 194
             }
           },
           {
@@ -13114,7 +13397,7 @@
               "height": 8,
               "width": 12,
               "x": 0,
-              "y": 194
+              "y": 202
             }
           },
           {
@@ -13127,7 +13410,7 @@
               "height": 8,
               "width": 12,
               "x": 12,
-              "y": 194
+              "y": 202
             }
           }
         ]

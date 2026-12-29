@@ -355,6 +355,7 @@ harness.
 | E15 | auto_route | `OneCaller` | two callers in one channel: sustained mixer throughput, no eviction/panic | source bot 2 |
 | E25 | host | `OneCaller` | priority mode: the caller is relayed only while its speaking flags carry the priority bit (Push to Talk (Priority) held); phase of E1 | — |
 | E26 | host | `OneCaller` | self-mute: a caller muted from `/status` is not relayed, and is again after unmute; phase of E1 | — |
+| E27 | host | `OneCaller` | copy route delivers the caller's packets unchanged: each packet the listener gets is byte-equal to one of the sample files' packets, through DAVE and the voice server; logs frames missing on the way to the listener; phase of E1 | — |
 
 Tests that require optional bots, guilds, or permissions are skipped automatically
 when the corresponding env vars are unset or the REST call fails.

@@ -3,10 +3,12 @@
 package integration
 
 import (
+	"bytes"
 	"context"
 	"testing"
 	"time"
 
+	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
 	"github.com/sealbro/go-discord-caller/integration/test"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
@@ -137,4 +139,42 @@ func awaitRouteTransition(t testing.TB, reader *sdkmetric.ManualReader, from, to
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
+}
+
+// assertCopiedUnchanged captures the next packets from speakerID and checks
+// each is byte-equal to a packet of the sample files the caller plays: on the
+// copy route nothing decodes or re-encodes caller audio, through DAVE and the
+// voice server included. disgo's own silence frame, sent when speech stops,
+// is the only other packet allowed. Frames missing on the way to the listener
+// are real network loss, so they are logged rather than asserted.
+func assertCopiedUnchanged(t *testing.T, speakerID snowflake.ID) {
+	t.Helper()
+	const want = 250 // 5 s of audio
+	samples, err := test.SamplePackets(h.Cfg.SamplesDir)
+	if err != nil || len(samples) == 0 {
+		t.Fatalf("load sample packets from %s: %d packets, %v", h.Cfg.SamplesDir, len(samples), err)
+	}
+	h.Listener.Receiver.Capture(speakerID, want)
+	deadline := time.Now().Add(15 * time.Second)
+	var packets [][]byte
+	var missing int
+	for time.Now().Before(deadline) {
+		if packets, missing = h.Listener.Receiver.Captured(speakerID); len(packets) >= want {
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	if len(packets) < want {
+		t.Fatalf("captured %d packets from the speaker in 15 s, want %d", len(packets), want)
+	}
+	changed := 0
+	for _, pkt := range packets {
+		if _, ok := samples[string(pkt)]; !ok && !bytes.Equal(pkt, voice.SilenceAudioFrame) {
+			changed++
+		}
+	}
+	if changed > 0 {
+		t.Errorf("%d of %d packets differ from every sample packet, want all copied unchanged", changed, len(packets))
+	}
+	t.Logf("E27: %d packets, %d frames missing on the way to the listener", len(packets), missing)
 }

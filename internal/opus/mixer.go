@@ -433,8 +433,9 @@ func (m *Mixer) tick() error {
 	// Single active source: forward the original Opus packet directly.
 	// No re-encode needed — eliminates 1 encode per tick for the common case.
 	// Frame.Opus is already an isolated copy made by the fanout goroutine so no
-	// defensive copy is needed here.
-	if len(m.framesBuf) == 1 {
+	// defensive copy is needed here. A frame the receiver rebuilt after a lost
+	// packet has none, and is encoded like a mix of one.
+	if len(m.framesBuf) == 1 && m.framesBuf[0].Opus != nil {
 		PutPCM(m.framesBuf[0].PCM)
 		m.emit(m.framesBuf[0].Opus)
 		return nil
@@ -557,8 +558,8 @@ func (m *Mixer) mixAndEncode() ([]byte, error) {
 	// speakers do not clip on peaks (raw sum of two 10 k peaks ≈ 20 k; three
 	// would clip at ~30 k against the int16 ceiling of 32767). sqrt rather
 	// than 1/N preserves perceived loudness for the dominant speaker.
-	// len(framesBuf) is always ≥ 2 here — the single-source case took the
-	// passthrough branch above. Computed in Q15 fixed-point to keep the
+	// A single frame lands here only when it has no packet to forward, and
+	// scales by 1. Computed in Q15 fixed-point to keep the
 	// clamp loop integer-only and SIMD-friendly.
 	// int64 product: the sum reaches 32768*N, so v*scale overflows int32 from N=5.
 	scale := int64(float64(1<<15) / math.Sqrt(float64(len(m.framesBuf))))

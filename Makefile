@@ -13,7 +13,7 @@ STRESS_FLAGS := --tags=stress -v -count=1 -timeout $(STRESS_TIMEOUT) ./integrati
 
 .PHONY: test test-unit test-integration coverage clean-cache \
 	test-stress test-stress-audio test-stress-star test-stress-mixminus test-stress-start-cancel \
-	sec release
+	test-quality test-quality-baseline install-visqol sec release
 
 clean-cache:
 	go clean -testcache
@@ -66,6 +66,31 @@ test-stress-start-cancel:
 
 test-stress:
 	go test $(STRESS_FLAGS)
+
+# Voice quality matrix: mono/stereo x bitrate x callers x mix/relay x FEC,
+# scored against the unencoded ideal mix. Writes WAVs and report.md to
+# QUALITY_OUT and fails on a drop below internal/opus/testdata/quality_baseline.json.
+# Adds ViSQOL MOS scores when visqol-jax is installed: run `make install-visqol`
+# once, or point VISQOL at another ViSQOL v3 binary.
+QUALITY_OUT ?= $(CURDIR)/quality-out
+export QUALITY_OUT
+VISQOL_DIR ?= $(HOME)/src/visqol
+VISQOL ?= $(wildcard $(VISQOL_DIR)/.venv/bin/visqol-jax)
+export VISQOL
+QUALITY_FLAGS := --tags=quality -run TestQualityMatrix -count=1 -v -timeout 30m ./internal/opus/
+
+test-quality:
+	go test $(QUALITY_FLAGS)
+
+test-quality-baseline:
+	QUALITY_UPDATE_BASELINE=1 go test $(QUALITY_FLAGS)
+
+# visqol-jax is ViSQOL in pure Python and JAX: no Bazel, Xcode or C++ build,
+# which the C++ ViSQOL needs and which fails with current macOS toolchains.
+install-visqol:
+	test -d $(VISQOL_DIR) || git clone https://github.com/google/visqol $(VISQOL_DIR)
+	test -x $(VISQOL_DIR)/.venv/bin/python || python3 -m venv $(VISQOL_DIR)/.venv
+	$(VISQOL_DIR)/.venv/bin/pip install --quiet $(VISQOL_DIR)/jax
 
 test:
 	@start=$$(date +%s); \

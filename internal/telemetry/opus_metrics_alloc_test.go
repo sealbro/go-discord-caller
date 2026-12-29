@@ -20,19 +20,21 @@ func TestHotPathRecordersDoNotAllocate(t *testing.T) {
 	speakerDrop := metrics.Session.SpeakerFrameDropper(1, DropPathDirect, 2)
 
 	for name, record := range map[string]func(){
-		"RecordTick":             func() { rec.RecordTick(0.2) },
-		"RecordTickLateness":     func() { rec.RecordTickLateness(0.2) },
-		"RecordPipelineLatency":  func() { rec.RecordPipelineLatency(20) },
-		"RecordReceive":          func() { rec.RecordReceive(0.2) },
-		"RecordReceiveInterval":  func() { rec.RecordReceiveInterval(20) },
-		"RecordProvide":          func() { rec.RecordProvide(0.2) },
-		"RecordCopyQueue":        func() { rec.RecordCopyQueue(1) },
-		"RecordSourceDepth":      func() { rec.RecordSourceDepth(1) },
-		"RecordSourceFramesLost": func() { rec.RecordSourceFramesLost() },
-		"RecordEncodedBytes":     func() { rec.RecordEncodedBytes(320) },
-		"RecordDecryptDuration":  func() { metrics.Dave.RecordDecryptDuration("bot-1", time.Millisecond) },
-		"FrameDropper":           drop,
-		"SpeakerFrameDropper":    speakerDrop,
+		"RecordTick":                  func() { rec.RecordTick(0.2) },
+		"RecordTickLateness":          func() { rec.RecordTickLateness(0.2) },
+		"RecordPipelineLatency":       func() { rec.RecordPipelineLatency(20) },
+		"RecordReceive":               func() { rec.RecordReceive(0.2) },
+		"RecordReceiveInterval":       func() { rec.RecordReceiveInterval(20) },
+		"RecordProvide":               func() { rec.RecordProvide(0.2) },
+		"RecordCopyQueue":             func() { rec.RecordCopyQueue(1) },
+		"RecordSourceDepth":           func() { rec.RecordSourceDepth(1) },
+		"RecordSourceFramesLost":      func() { rec.RecordSourceFramesLost() },
+		"RecordReceiveFramesMissing":  func() { rec.RecordReceiveFramesMissing(1) },
+		"RecordReceiveFrameRecovered": func() { rec.RecordReceiveFrameRecovered() },
+		"RecordEncodedBytes":          func() { rec.RecordEncodedBytes(320) },
+		"RecordDecryptDuration":       func() { metrics.Dave.RecordDecryptDuration("bot-1", time.Millisecond) },
+		"FrameDropper":                drop,
+		"SpeakerFrameDropper":         speakerDrop,
 	} {
 		record()
 		if allocs := testing.AllocsPerRun(1000, record); allocs != 0 {

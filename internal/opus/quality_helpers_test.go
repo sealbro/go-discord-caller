@@ -62,10 +62,12 @@ func speechSources(t *testing.T, n, frames int) [][]int16 {
 
 // mixSettings is what a quality case varies on the mixer. FEC is on in
 // production, and with packet loss expected it moves libopus from CELT to
-// hybrid mode, so cases compare it with FEC off.
+// hybrid mode, so cases compare it with FEC off. A nil complexity keeps the
+// mixer's own.
 type mixSettings struct {
-	bitrate int
-	noFEC   bool
+	bitrate    int
+	noFEC      bool
+	complexity *int
 }
 
 var productionMix = mixSettings{bitrate: DefaultBitrate}
@@ -89,6 +91,11 @@ func mixPackets(t *testing.T, sources [][]int16, s mixSettings) [][]byte {
 	if s.noFEC {
 		if err := m.enc.SetInBandFEC(false); err != nil {
 			t.Fatalf("disable FEC: %v", err)
+		}
+	}
+	if s.complexity != nil {
+		if err := m.enc.SetComplexity(*s.complexity); err != nil {
+			t.Fatalf("set complexity %d: %v", *s.complexity, err)
 		}
 	}
 	col := &outputCollector{}

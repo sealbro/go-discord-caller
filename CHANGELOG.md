@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Lost caller audio is counted**: `gdc_opus_receive_frames_missing_total` counts frames missing from a caller's stream before it reaches the bot, by `guild_id` and `region`, sent only while they occur.
 
+### Fixed
+- **A caller's audio no longer skips when a packet is lost on the way to the bot**: with several callers mixed, up to two lost frames in a row are rebuilt from the caller's next packet, so no words are cut. `gdc_opus_receive_frames_recovered_total` counts them.
+
 ## [0.23.0] - 2026-12-29
 
 ### Added

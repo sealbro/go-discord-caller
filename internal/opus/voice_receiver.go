@@ -198,6 +198,13 @@ type arrival struct {
 // longer one (a second of audio) is a restarted stream.
 const maxMissingFrames = 50
 
+// maxRecoveredFrames is the longest run of missing frames rebuilt. A rebuilt
+// frame reaches the mixer with the packet after it, so the caller plays that
+// much later until the next pause empties the input. Two rebuilt frames and
+// the packet that revealed them still fit the smallest mixer input
+// (audioSourceCap), and a longer run would be mostly invented audio.
+const maxRecoveredFrames = 2
+
 // missingBetween returns how many frames are missing between prev and the
 // packet with sequence seq and timestamp ts. Only a run where both advance by
 // the same number of frames is loss: across a pause in speech Discord sends
@@ -251,13 +258,13 @@ func (v *VoiceReceiver) ReceiveOpusFrame(userID snowflake.ID, packet *voice.Pack
 		return nil
 	}
 
-	v.recordArrival(userID, packet.Sequence, packet.Timestamp, receivedAt)
+	missing := v.recordArrival(userID, packet.Sequence, packet.Timestamp, receivedAt)
 
 	// Decode + multicast inline on disgo's UDP goroutine. Frames received before
 	// the FanoutHandle is Installed (brief pre-install window) are silently dropped.
 	if v.fanout != nil {
 		if state := v.fanout.state.Load(); state != nil {
-			v.dispatchFanout(state, userID, packet.Opus, receivedAt)
+			v.dispatchFanout(state, userID, packet.Opus, missing, receivedAt)
 		}
 	}
 
@@ -314,8 +321,9 @@ func (v *VoiceReceiver) targetsAndDecoder(state *fanoutDispatch, userID snowflak
 // filtering or decode work — used as Frame.CreatedAt so gdc.mixer.pipeline.latency
 // measures the full Discord-receive → mixer-output span.
 // userID identifies the speaker so per-user SourceBuffer entries can be
-// looked up via fanoutDispatch.installTargetsForUser.
-func (v *VoiceReceiver) dispatchFanout(state *fanoutDispatch, userID snowflake.ID, opusBytes []byte, receivedAt time.Time) {
+// looked up via fanoutDispatch.installTargetsForUser. missing is how many of
+// the user's frames were lost just before this packet.
+func (v *VoiceReceiver) dispatchFanout(state *fanoutDispatch, userID snowflake.ID, opusBytes []byte, missing int, receivedAt time.Time) {
 	// Resolve targets + decoder under cacheMu (see cacheMu doc), then release the
 	// lock before the decode/send work below — CGO decode must not run locked.
 	sourceTargets, dec := v.targetsAndDecoder(state, userID)
@@ -353,21 +361,53 @@ func (v *VoiceReceiver) dispatchFanout(state *fanoutDispatch, userID snowflake.I
 		return
 	}
 
+	if missing > 0 && missing <= maxRecoveredFrames {
+		v.recoverMissing(dec, sourceTargets, opusBytes, missing, receivedAt)
+	}
+
 	n, err := dec.Decode(opusBytes, v.scratch)
 	if err != nil {
 		slog.Debug("voice receiver: decode failed", slog.Any("err", err))
 		return
 	}
-	// Each sourceTarget gets its own PCM and Opus copy. SourceBuffer.Feed
-	// handles overflow internally (drops oldest + calls its drop func).
-	// No select/done check needed: Feed is synchronous and non-blocking.
+	v.feedTargets(sourceTargets, v.scratch[:n*v.channels], opusBytes, receivedAt)
+}
+
+// recoverMissing feeds the frames lost before next: every one but the last is
+// concealed, and the last is rebuilt from next's FEC data, which libopus
+// replaces with concealment when next carries none. dec must not have decoded
+// next yet.
+func (v *VoiceReceiver) recoverMissing(dec *hraban.Decoder, sourceTargets []*SourceBuffer, next []byte, missing int, receivedAt time.Time) {
+	for i := range missing {
+		var err error
+		if i == missing-1 {
+			err = dec.DecodeFEC(next, v.scratch)
+		} else {
+			err = dec.DecodePLC(v.scratch)
+		}
+		if err != nil {
+			slog.Debug("voice receiver: recover lost frame failed", slog.Any("err", err))
+			return
+		}
+		v.feedTargets(sourceTargets, v.scratch, nil, receivedAt)
+		v.metrics.RecordReceiveFrameRecovered()
+	}
+}
+
+// feedTargets gives each target its own copy of pcm and of opusBytes, which is
+// nil for a recovered frame. SourceBuffer.Feed handles overflow internally
+// (drops oldest + calls its drop func) and never blocks.
+func (v *VoiceReceiver) feedTargets(sourceTargets []*SourceBuffer, pcm []int16, opusBytes []byte, receivedAt time.Time) {
 	evicted := false
 	for _, t := range sourceTargets {
-		pcm := GetPCM()[:n*v.channels]
-		copy(pcm, v.scratch[:n*v.channels])
-		opusCopy := getRecvFrame(len(opusBytes))
-		copy(opusCopy, opusBytes)
-		ahead, lost := t.Feed(Frame{PCM: pcm, Opus: opusCopy, CreatedAt: receivedAt})
+		pcmCopy := GetPCM()[:len(pcm)]
+		copy(pcmCopy, pcm)
+		var opusCopy []byte
+		if opusBytes != nil {
+			opusCopy = getRecvFrame(len(opusBytes))
+			copy(opusCopy, opusBytes)
+		}
+		ahead, lost := t.Feed(Frame{PCM: pcmCopy, Opus: opusCopy, CreatedAt: receivedAt})
 		v.metrics.RecordSourceDepth(ahead)
 		evicted = evicted || lost
 	}
@@ -384,7 +424,7 @@ func (v *VoiceReceiver) recordReceiveLatency(start time.Time) {
 // are consecutive frames by RTP timestamp, and counts the frames missing
 // between them. A larger timestamp step alone is a pause in speech — Discord
 // sends nothing during silence — not uneven delivery.
-func (v *VoiceReceiver) recordArrival(userID snowflake.ID, sequence uint16, timestamp uint32, at time.Time) {
+func (v *VoiceReceiver) recordArrival(userID snowflake.ID, sequence uint16, timestamp uint32, at time.Time) (missing int) {
 	v.cacheMu.Lock()
 	prev, seen := v.lastArrivals[userID]
 	if v.lastArrivals == nil {
@@ -398,14 +438,15 @@ func (v *VoiceReceiver) recordArrival(userID snowflake.ID, sequence uint16, time
 	v.cacheMu.Unlock()
 
 	if !seen {
-		return
+		return 0
 	}
 	if timestamp-prev.timestamp == mixerFrameSize {
 		v.metrics.RecordReceiveInterval(float64(at.Sub(prev.at).Microseconds()) / 1000.0)
 	}
-	if missing := missingBetween(prev, sequence, timestamp); missing > 0 {
+	if missing = missingBetween(prev, sequence, timestamp); missing > 0 {
 		v.metrics.RecordReceiveFramesMissing(missing)
 	}
+	return missing
 }
 
 // CleanupUser drops the per-user decoder and invalidates the same-user cache.

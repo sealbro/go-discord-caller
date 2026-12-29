@@ -192,6 +192,8 @@ Configuration is loaded from environment variables (a `.env` file in the working
 | `METRICS_COUNTER_TAIL`        | ❌        | How long per-server and per-bot metrics keep being sent after they change, see [Quiet series](docs/METRICS.md#quiet-series) (default: `5m`) |
 | `MIXER_MAX_BITRATE`           | ❌        | Highest bitrate for mixed audio, which follows the voice channel's bitrate up to it: `8000`–`510000` bit/s (default: `64000`) |
 | `MIXER_CHANNELS`              | ❌        | Mixed audio as `mono` or `stereo` (default: `stereo`). Voices are mono, so `mono` sounds the same and mixes with about a third less CPU |
+| `MIXER_COMPLEXITY`            | ❌        | Opus encoder complexity for mixed audio, `0`–`10` (default: `8`). `5` sounds about the same with about 45% less encoding CPU; lower values save little more |
+| `MIXER_FEC`                   | ❌        | Loss protection in mixed audio, `on` or `off` (default: `on`). `off` sounds slightly cleaner on a perfect network and costs about two thirds less encoding CPU, but listeners hear lost packets as gaps |
 | `ABOUT_URL`                   | ❌        | The bot's own page, e.g. `https://gocaller.bot/`: the Guide buttons in `/setup`, the setup wizard and refusals, and the About button on the `/status` of a member without the capture role, link to it; empty or unset hides them |
 | `STORE_PATH`                  | ❌        | Path to the YAML persistence file (default: `store.yaml`)                                               |
 | `STORE_ENCRYPTION_KEY`        | ❌        | Encrypts the store file at rest (AES-256-GCM): base64 of 32 bytes, e.g. `openssl rand -base64 32`. A plain file is rewritten encrypted. Keep the key: the file cannot be read without it |

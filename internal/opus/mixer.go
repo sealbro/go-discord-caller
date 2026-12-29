@@ -49,12 +49,6 @@ const (
 // ClampBitrate limits bps to [MinBitrate, MaxBitrate].
 func ClampBitrate(bps int) int { return max(MinBitrate, min(MaxBitrate, bps)) }
 
-// mixerComplexity is the Opus encoder complexity (0–10). 8 keeps audible
-// quality close to Discord's source for mix-mode re-encodes (same-channel
-// multi-speaker paths) at sub-millisecond CPU per tick — there is plenty of
-// headroom because encode is only invoked when len(framesBuf) >= 2.
-const mixerComplexity = 8
-
 // encodedFrameCap is the pool buffer capacity for Opus packets, received or
 // mixed: the largest packet Opus produces for one 20 ms frame (RFC 6716
 // §3.2.1), so a packet at any bitrate up to MaxBitrate never falls back to
@@ -181,7 +175,8 @@ func NewMixer(metrics telemetry.OpusRecorder, opts ...MixerOption) (*Mixer, erro
 	if err != nil {
 		return nil, fmt.Errorf("mixer: new encoder: %w", err)
 	}
-	if err := enc.SetComplexity(mixerComplexity); err != nil {
+	settings := CurrentEncoderSettings()
+	if err := enc.SetComplexity(settings.Complexity); err != nil {
 		return nil, fmt.Errorf("mixer: set complexity: %w", err)
 	}
 	// DTX is intentionally left off (default). For a relay mixer it injects
@@ -190,13 +185,10 @@ func NewMixer(metrics telemetry.OpusRecorder, opts ...MixerOption) (*Mixer, erro
 	if err := enc.SetBitrate(cfg.bitrate); err != nil {
 		return nil, fmt.Errorf("mixer: set bitrate: %w", err)
 	}
-	// In-band FEC embeds redundancy so the receiver can reconstruct a lost packet
-	// from the next one, avoiding audible glitches without retransmission.
-	if err := enc.SetInBandFEC(true); err != nil {
+	if err := enc.SetInBandFEC(settings.FEC); err != nil {
 		return nil, fmt.Errorf("mixer: set inband fec: %w", err)
 	}
-	// Tune FEC aggressiveness to match typical Discord packet loss (~5%).
-	if err := enc.SetPacketLossPerc(5); err != nil {
+	if err := enc.SetPacketLossPerc(settings.ExpectedLoss()); err != nil {
 		return nil, fmt.Errorf("mixer: set packet loss perc: %w", err)
 	}
 	mx := &Mixer{

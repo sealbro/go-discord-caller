@@ -53,6 +53,9 @@ func NewHarness(ctx context.Context, cfg *Config) (*Harness, error) {
 			return nil, fmt.Errorf("mixer channels: %w", err)
 		}
 	}
+	if err := opus.SetEncoderSettings(internalbot.MixerEncoderSettings(&cfg.Config)); err != nil {
+		return nil, fmt.Errorf("mixer encoder: %w", err)
+	}
 
 	// Owner bot — full intents + DAVE + owner cache, no slash-command router.
 	daveStats := dave.NewStats()

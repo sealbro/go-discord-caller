@@ -57,7 +57,7 @@ var (
 		{name: "loss10", rate: 0.10, burst: 1},
 		{name: "burst5", rate: 0.05, burst: 3},
 	}
-	// Run beside production's mixerComplexity, clean and at 5 % loss, to show
+	// Run beside production's DefaultComplexity, clean and at 5 % loss, to show
 	// what a cheaper encoder costs in quality. Below 7 libopus skips its
 	// signal analysis and, at the mixer's 5 % expected loss, encodes CELT
 	// only, so in-band FEC goes with it.
@@ -66,6 +66,8 @@ var (
 	// hybridComplexities rerun with 6 % expected loss, enough to keep hybrid
 	// mode and FEC below 7, so a complexity can be compared in both modes.
 	// 8 is the control: the setting alone, in a mode it does not change.
+	// These are what MIXER_COMPLEXITY below 7 gives with FEC on; the plain
+	// -c5 and -c6 cases are the CELT encoder it no longer falls back to.
 	hybridComplexities = []int{8, 6, 5}
 	hybridExpectedLoss = 6
 )
@@ -107,7 +109,7 @@ func TestQualityMatrix(t *testing.T) {
 
 	run := func(t *testing.T, qc qualityCase, l packetLoss) {
 		if qc.Complexity == 0 && !qc.customComplexity {
-			qc.Complexity = mixerComplexity
+			qc.Complexity = DefaultComplexity
 		}
 		qc.Name = caseName(qc, l)
 		ideal, out, lostPct, mode := runQualityCase(t, qc, l)
@@ -204,7 +206,7 @@ func caseName(qc qualityCase, l packetLoss) string {
 		fec = "splitfec"
 	}
 	name := fmt.Sprintf("%s-%s-%dcallers-%dk-%s", channelName(qc.Channels), qc.Chain, qc.Callers, qc.Bitrate/1000, fec)
-	if qc.Complexity != mixerComplexity {
+	if qc.Complexity != DefaultComplexity {
 		name += fmt.Sprintf("-c%d", qc.Complexity)
 	}
 	if qc.ExpectedLoss != 0 {
@@ -257,26 +259,6 @@ func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []in
 	})
 	lost := lostPackets(len(packets), l, 0)
 	return ideal, decodeAsListener(t, packets, lost, true), lostShare(lost), opusMode(packets)
-}
-
-// opusMode names the mode all packets were encoded in (RFC 6716 §3.1: TOC
-// configs 0 to 11 are SILK, 12 to 15 hybrid, 16 to 31 CELT), or "mixed".
-func opusMode(packets [][]byte) string {
-	mode := ""
-	for _, p := range packets {
-		m := "celt"
-		switch config := p[0] >> 3; {
-		case config < 12:
-			m = "silk"
-		case config < 16:
-			m = "hybrid"
-		}
-		if mode != "" && m != mode {
-			return "mixed"
-		}
-		mode = m
-	}
-	return mode
 }
 
 // ingressCase sends each caller's speech, encoded as a Discord client does,

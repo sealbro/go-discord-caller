@@ -171,3 +171,23 @@ func relayChainPackets(t *testing.T, hosts [][]int16, guest []int16, hostMix, gu
 	copy(shifted, hostOut[max(0, lag)*Channels():])
 	return mixPackets(t, [][]int16{shifted, guest}, guestMix), idealMix([][]int16{hostIdeal, guest})
 }
+
+// opusMode names the mode all packets were encoded in (RFC 6716 §3.1: TOC
+// configs 0 to 11 are SILK, 12 to 15 hybrid, 16 to 31 CELT), or "mixed".
+func opusMode(packets [][]byte) string {
+	mode := ""
+	for _, p := range packets {
+		m := "celt"
+		switch config := p[0] >> 3; {
+		case config < 12:
+			m = "silk"
+		case config < 16:
+			m = "hybrid"
+		}
+		if mode != "" && m != mode {
+			return "mixed"
+		}
+		mode = m
+	}
+	return mode
+}

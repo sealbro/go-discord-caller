@@ -12,13 +12,13 @@ import (
 // pauses, as the encoder's mode decisions depend on the signal.
 const benchFrames = 250
 
-type encoderSettings struct {
+type benchSettings struct {
 	complexity   int
 	fec          bool
 	expectedLoss int
 }
 
-func (s encoderSettings) String() string {
+func (s benchSettings) String() string {
 	fec := "fec"
 	if !s.fec {
 		fec = "nofec"
@@ -29,15 +29,15 @@ func (s encoderSettings) String() string {
 // benchEncoderSettings pairs every complexity with production's FEC and
 // expected loss, and adds the cases the quality matrix compares them with:
 // FEC off, and 6 % expected loss, which keeps hybrid mode below complexity 7.
-var benchEncoderSettings = func() []encoderSettings {
-	var out []encoderSettings
+var benchEncoderSettings = func() []benchSettings {
+	var out []benchSettings
 	for _, c := range []int{10, 8, 7, 6, 5, 4, 2, 0} {
-		out = append(out, encoderSettings{complexity: c, fec: true, expectedLoss: 5})
+		out = append(out, benchSettings{complexity: c, fec: true, expectedLoss: 5})
 	}
 	return append(out,
-		encoderSettings{complexity: 8, fec: false, expectedLoss: 5},
-		encoderSettings{complexity: 6, fec: true, expectedLoss: 6},
-		encoderSettings{complexity: 5, fec: true, expectedLoss: 6},
+		benchSettings{complexity: 8, fec: false, expectedLoss: 5},
+		benchSettings{complexity: 6, fec: true, expectedLoss: 6},
+		benchSettings{complexity: 5, fec: true, expectedLoss: 6},
 	)
 }()
 
@@ -72,7 +72,7 @@ func BenchmarkMixerEncode(b *testing.B) {
 }
 
 // benchEncoder is a mixer's encoder with s applied on top of its defaults.
-func benchEncoder(b *testing.B, s encoderSettings) *hraban.Encoder {
+func benchEncoder(b *testing.B, s benchSettings) *hraban.Encoder {
 	b.Helper()
 	m, err := NewMixer(telemetry.OpusRecorder{})
 	if err != nil {
@@ -100,7 +100,7 @@ func BenchmarkListenerDecode(b *testing.B) {
 		b.Run(tc.name, func(b *testing.B) {
 			useChannels(b, tc.channels)
 			pcm := idealMix(speechSources(b, 2, benchFrames))
-			enc := benchEncoder(b, encoderSettings{complexity: mixerComplexity, fec: true, expectedLoss: 5})
+			enc := benchEncoder(b, benchSettings{complexity: DefaultComplexity, fec: true, expectedLoss: 5})
 			frameLen := PCMLen()
 			packets := make([][]byte, benchFrames)
 			for f := range packets {

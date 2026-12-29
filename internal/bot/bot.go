@@ -229,7 +229,12 @@ func New(cfg *config.Config, st store.Store, meter metric.Meter) (*Bot, error) {
 			return nil, fmt.Errorf("mixer channels: %w", err)
 		}
 	}
-	slog.Info("mixer channels", slog.Int("channels", opus.Channels()))
+	if err := opus.SetEncoderSettings(MixerEncoderSettings(cfg)); err != nil {
+		return nil, fmt.Errorf("mixer encoder: %w", err)
+	}
+	encoder := opus.CurrentEncoderSettings()
+	slog.Info("mixer settings", slog.Int("channels", opus.Channels()), slog.Int("complexity", encoder.Complexity),
+		slog.Bool("fec", encoder.FEC), slog.Int("expected_loss", encoder.ExpectedLoss()))
 
 	bundle, err := i18n.NewBundle()
 	if err != nil {
@@ -401,4 +406,15 @@ func (b *Bot) shutdown() {
 	b.manager.Shutdown(ctx)
 	b.client.Close(ctx)
 	b.store.Close()
+}
+
+// MixerEncoderSettings applies MIXER_COMPLEXITY and MIXER_FEC to the built-in
+// encoder defaults.
+func MixerEncoderSettings(cfg *config.Config) opus.EncoderSettings {
+	s := opus.DefaultEncoderSettings
+	if cfg.MixerComplexity >= 0 {
+		s.Complexity = cfg.MixerComplexity
+	}
+	s.FEC = !cfg.MixerFECOff
+	return s
 }

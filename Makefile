@@ -13,7 +13,7 @@ STRESS_FLAGS := --tags=stress -v -count=1 -timeout $(STRESS_TIMEOUT) ./integrati
 
 .PHONY: test test-unit test-integration coverage clean-cache \
 	test-stress test-stress-audio test-stress-star test-stress-mixminus test-stress-start-cancel \
-	test-quality test-quality-baseline install-visqol sec release
+	test-quality test-quality-baseline install-visqol bench-opus sec release
 
 clean-cache:
 	go clean -testcache
@@ -84,6 +84,13 @@ test-quality:
 
 test-quality-baseline:
 	QUALITY_UPDATE_BASELINE=1 go test $(QUALITY_FLAGS)
+
+# Encode and decode CPU per 20 ms frame for each encoder setting the quality
+# matrix scores, with the share of hybrid-mode packets. Compare runs with
+# benchstat: BENCH_COUNT=10 make bench-opus > new.txt
+BENCH_COUNT ?= 1
+bench-opus:
+	go test -run '^$$' -bench 'MixerEncode|ListenerDecode' -benchtime 2s -count $(BENCH_COUNT) ./internal/opus/
 
 # visqol-jax is ViSQOL in pure Python and JAX: no Bazel, Xcode or C++ build,
 # which the C++ ViSQOL needs and which fails with current macOS toolchains.

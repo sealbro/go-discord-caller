@@ -18,7 +18,7 @@ var speechSamples = []string{"alex", "samantha", "victoria", "karen", "daniel", 
 // loadSpeech decodes integration/samples/<name>.dca at the current channel
 // count. A .dca file here is a run of little-endian int16 lengths, each
 // followed by one Opus packet.
-func loadSpeech(t *testing.T, name string) []int16 {
+func loadSpeech(t testing.TB, name string) []int16 {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("..", "..", "integration", "samples", name+".dca"))
 	if err != nil {
@@ -51,7 +51,7 @@ func loopSpeech(pcm []int16, frames, offset int) []int16 {
 }
 
 // speechSources loads n distinct voices, each frames long and staggered.
-func speechSources(t *testing.T, n, frames int) [][]int16 {
+func speechSources(t testing.TB, n, frames int) [][]int16 {
 	t.Helper()
 	sources := make([][]int16, n)
 	for i := range sources {
@@ -62,12 +62,13 @@ func speechSources(t *testing.T, n, frames int) [][]int16 {
 
 // mixSettings is what a quality case varies on the mixer. FEC is on in
 // production, and with packet loss expected it moves libopus from CELT to
-// hybrid mode, so cases compare it with FEC off. A nil complexity keeps the
-// mixer's own.
+// hybrid mode, so cases compare it with FEC off. A nil complexity and a zero
+// expectedLoss keep the mixer's own.
 type mixSettings struct {
-	bitrate    int
-	noFEC      bool
-	complexity *int
+	bitrate      int
+	noFEC        bool
+	complexity   *int
+	expectedLoss int
 }
 
 var productionMix = mixSettings{bitrate: DefaultBitrate}
@@ -96,6 +97,11 @@ func mixPackets(t *testing.T, sources [][]int16, s mixSettings) [][]byte {
 	if s.complexity != nil {
 		if err := m.enc.SetComplexity(*s.complexity); err != nil {
 			t.Fatalf("set complexity %d: %v", *s.complexity, err)
+		}
+	}
+	if s.expectedLoss != 0 {
+		if err := m.enc.SetPacketLossPerc(s.expectedLoss); err != nil {
+			t.Fatalf("set expected loss %d: %v", s.expectedLoss, err)
 		}
 	}
 	col := &outputCollector{}

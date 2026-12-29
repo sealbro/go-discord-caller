@@ -15,7 +15,7 @@ import (
 // stereo after it. A test calling it must not call t.Parallel: parallel tests
 // only resume once every sequential test of the package has finished, so they
 // never see the changed count.
-func useChannels(t *testing.T, n int) {
+func useChannels(t testing.TB, n int) {
 	t.Helper()
 	if err := SetChannels(n); err != nil {
 		t.Fatalf("SetChannels(%d): %v", n, err)

@@ -179,7 +179,7 @@ func startPump(ctx context.Context, src *SourceBuffer, frames []testFrame) (stop
 }
 
 // decodeOpusFrames decodes a slice of Opus packets and returns concatenated PCM.
-func decodeOpusFrames(t *testing.T, packets [][]byte) []int16 {
+func decodeOpusFrames(t testing.TB, packets [][]byte) []int16 {
 	t.Helper()
 	dec, err := hraban.NewDecoder(MixerSampleRate, Channels())
 	if err != nil {

@@ -19,8 +19,9 @@ import (
 )
 
 // The quality matrix scores the mixer over every combination of channel
-// count, bitrate, caller count and chain, writes the audio and a report, and
-// fails when a case drops below the committed baseline. Run it with
+// count, bitrate, caller count and chain, then sweeps packet loss at the
+// production bitrate. It writes the audio and a report, and fails when a case
+// drops below the committed baseline. Run it with
 // `make test-quality`. Environment:
 //
 //	QUALITY_OUT              output directory (default quality-out)
@@ -30,6 +31,7 @@ import (
 
 const (
 	qualityFrames     = 300 // 6 s of audio per case
+	lossFrames        = 750 // 15 s, so the drawn loss lands near its rate
 	baselinePath      = "testdata/quality_baseline.json"
 	sisdrTolerance    = 1.0 // dB
 	mosTolerance      = 0.15
@@ -41,6 +43,12 @@ var (
 	qualityCallers  = []int{2, 3, 4}
 	qualityChains   = []string{"mix", "relay"}
 	qualityFEC      = []bool{true, false}
+	qualityLosses   = []packetLoss{
+		{name: "loss2", rate: 0.02, burst: 1},
+		{name: "loss5", rate: 0.05, burst: 1},
+		{name: "loss10", rate: 0.10, burst: 1},
+		{name: "burst5", rate: 0.05, burst: 3},
+	}
 )
 
 type qualityCase struct {
@@ -50,6 +58,8 @@ type qualityCase struct {
 	Callers  int          `json:"callers"`
 	Chain    string       `json:"chain"`
 	FEC      bool         `json:"fec"`
+	Loss     string       `json:"loss,omitempty"`
+	LostPct  float64      `json:"lost_pct,omitempty"` // share actually dropped
 	Score    qualityScore `json:"score"`
 	// MOS is ViSQOL's audio mode (fullband, saturates near 4.75); SpeechMOS
 	// its speech mode (up to 8 kHz, with voice activity detection).
@@ -62,23 +72,31 @@ func TestQualityMatrix(t *testing.T) {
 	visqol := os.Getenv("VISQOL")
 	var results []qualityCase
 
+	run := func(t *testing.T, qc qualityCase, l packetLoss) {
+		qc.Name = caseName(qc, l)
+		ideal, out, lostPct := runQualityCase(t, qc, l)
+		qc.LostPct = lostPct
+		qc.Score = scoreAgainst(ideal, out, qc.Channels)
+		writeCaseAudio(t, filepath.Join(outDir, qc.Name), ideal, out, qc.Score.Lag, qc.Channels)
+		results = append(results, qc)
+	}
 	for _, tc := range channelCases {
 		t.Run(tc.name, func(t *testing.T) {
 			useChannels(t, tc.channels)
 			for _, chain := range qualityChains {
-				for _, callers := range qualityCallers {
-					for _, bitrate := range qualityBitrates {
-						for _, fec := range qualityFEC {
-							qc := qualityCase{
-								Name:     fmt.Sprintf("%s-%s-%dcallers-%dk-%s", tc.name, chain, callers, bitrate/1000, fecName(fec)),
-								Channels: tc.channels, Bitrate: bitrate, Callers: callers, Chain: chain, FEC: fec,
-							}
-							ideal, out := runQualityCase(t, qc)
-							qc.Score = scoreAgainst(ideal, out, tc.channels)
-							dir := filepath.Join(outDir, qc.Name)
-							writeCaseAudio(t, dir, ideal, out, qc.Score.Lag, tc.channels)
-							results = append(results, qc)
+				for _, fec := range qualityFEC {
+					base := qualityCase{Channels: tc.channels, Chain: chain, FEC: fec}
+					for _, callers := range qualityCallers {
+						for _, bitrate := range qualityBitrates {
+							qc := base
+							qc.Callers, qc.Bitrate = callers, bitrate
+							run(t, qc, noLoss)
 						}
+					}
+					for _, l := range qualityLosses {
+						qc := base
+						qc.Callers, qc.Bitrate, qc.Loss = 2, DefaultBitrate, l.name
+						run(t, qc, l)
 					}
 				}
 			}
@@ -107,6 +125,21 @@ func orDefault(v, fallback string) string {
 	return v
 }
 
+func caseName(qc qualityCase, l packetLoss) string {
+	name := fmt.Sprintf("%s-%s-%dcallers-%dk-%s", channelName(qc.Channels), qc.Chain, qc.Callers, qc.Bitrate/1000, fecName(qc.FEC))
+	if l.rate > 0 {
+		name += "-" + l.name
+	}
+	return name
+}
+
+func channelName(n int) string {
+	if n == 1 {
+		return "mono"
+	}
+	return "stereo"
+}
+
 func fecName(on bool) string {
 	if on {
 		return "fec"
@@ -114,21 +147,34 @@ func fecName(on bool) string {
 	return "nofec"
 }
 
-// runQualityCase returns the ideal and the decoded output of one case. The
-// relay chain mixes the callers at the host and one more voice at the guest.
-func runQualityCase(t *testing.T, qc qualityCase) (ideal, out []int16) {
+// runQualityCase returns the ideal and what a listener decodes in one case,
+// and the share of packets lost. The relay chain mixes the callers at the
+// host and one more voice at the guest.
+func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []int16, lostPct float64) {
 	t.Helper()
-	sources := speechSources(t, qc.Callers+1, qualityFrames)
+	frames := qualityFrames
+	if l.rate > 0 {
+		frames = lossFrames
+	}
+	sources := speechSources(t, qc.Callers+1, frames)
 	s := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC}
+	var packets [][]byte
 	synctest.Test(t, func(t *testing.T) {
 		if qc.Chain == "relay" {
-			out, ideal = relayChain(t, sources[:qc.Callers], sources[qc.Callers], s)
+			packets, ideal = relayChainPackets(t, sources[:qc.Callers], sources[qc.Callers], s)
 			return
 		}
 		hosts := sources[:qc.Callers]
-		ideal, out = idealMix(hosts), mixPCM(t, hosts, s)
+		packets, ideal = mixPackets(t, hosts, s), idealMix(hosts)
 	})
-	return ideal, out
+	lost := lostPackets(len(packets), l)
+	dropped := 0
+	for _, x := range lost {
+		if x {
+			dropped++
+		}
+	}
+	return ideal, decodeAsListener(t, packets, lost, true), 100 * float64(dropped) / float64(len(packets))
 }
 
 // writeCaseAudio writes ideal.wav and out.wav, with out shifted back by its
@@ -264,10 +310,10 @@ func writeReport(t *testing.T, outDir string, results []qualityCase) {
 	writeJSON(t, filepath.Join(outDir, "report.json"), results)
 
 	var b strings.Builder
-	b.WriteString("| case | SI-SDR dB | level dB | clipped | MOS audio | MOS speech |\n|---|---:|---:|---:|---:|---:|\n")
+	b.WriteString("| case | lost % | SI-SDR dB | level dB | clipped | MOS audio | MOS speech |\n|---|---:|---:|---:|---:|---:|---:|\n")
 	for _, r := range results {
-		fmt.Fprintf(&b, "| %s | %.1f | %+.2f | %d | %s | %s |\n",
-			r.Name, r.Score.SISDR, r.Score.LevelDB, r.Score.Clipped, formatMOS(r.MOS), formatMOS(r.SpeechMOS))
+		fmt.Fprintf(&b, "| %s | %.1f | %.1f | %+.2f | %d | %s | %s |\n",
+			r.Name, r.LostPct, r.Score.SISDR, r.Score.LevelDB, r.Score.Clipped, formatMOS(r.MOS), formatMOS(r.SpeechMOS))
 	}
 	path := filepath.Join(outDir, "report.md")
 	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil {

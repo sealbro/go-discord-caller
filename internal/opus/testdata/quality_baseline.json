@@ -16,22 +16,6 @@
     "speech_mos": 4.32305717
   },
   {
-    "name": "mono-mix-2callers-32k-nofec",
-    "channels": 1,
-    "bitrate": 32000,
-    "callers": 2,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 13.523588472049132,
-      "level_db": -0.17306945835016702,
-      "clipped": 0
-    },
-    "mos": 4.65779972,
-    "speech_mos": 4.3494997
-  },
-  {
     "name": "mono-mix-2callers-64k-fec",
     "channels": 1,
     "bitrate": 64000,
@@ -46,22 +30,6 @@
     },
     "mos": 4.691432,
     "speech_mos": 4.41602707
-  },
-  {
-    "name": "mono-mix-2callers-64k-nofec",
-    "channels": 1,
-    "bitrate": 64000,
-    "callers": 2,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 20.91416357559575,
-      "level_db": 0.004448978232530398,
-      "clipped": 0
-    },
-    "mos": 4.71363735,
-    "speech_mos": 4.49245501
   },
   {
     "name": "mono-mix-2callers-96k-fec",
@@ -80,22 +48,6 @@
     "speech_mos": 4.42244911
   },
   {
-    "name": "mono-mix-2callers-96k-nofec",
-    "channels": 1,
-    "bitrate": 96000,
-    "callers": 2,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 24.94629587753692,
-      "level_db": -0.002284698927950555,
-      "clipped": 0
-    },
-    "mos": 4.72176266,
-    "speech_mos": 4.49159431
-  },
-  {
     "name": "mono-mix-2callers-128k-fec",
     "channels": 1,
     "bitrate": 128000,
@@ -110,22 +62,6 @@
     },
     "mos": 4.71781826,
     "speech_mos": 4.44460201
-  },
-  {
-    "name": "mono-mix-2callers-128k-nofec",
-    "channels": 1,
-    "bitrate": 128000,
-    "callers": 2,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 27.752402009508405,
-      "level_db": 0.004726381331593461,
-      "clipped": 0
-    },
-    "mos": 4.72544384,
-    "speech_mos": 4.49871206
   },
   {
     "name": "mono-mix-3callers-32k-fec",
@@ -144,22 +80,6 @@
     "speech_mos": 4.33385277
   },
   {
-    "name": "mono-mix-3callers-32k-nofec",
-    "channels": 1,
-    "bitrate": 32000,
-    "callers": 3,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 13.982173926127517,
-      "level_db": -0.13496697801747828,
-      "clipped": 0
-    },
-    "mos": 4.43677044,
-    "speech_mos": 4.34743309
-  },
-  {
     "name": "mono-mix-3callers-64k-fec",
     "channels": 1,
     "bitrate": 64000,
@@ -174,22 +94,6 @@
     },
     "mos": 4.69685841,
     "speech_mos": 4.47244549
-  },
-  {
-    "name": "mono-mix-3callers-64k-nofec",
-    "channels": 1,
-    "bitrate": 64000,
-    "callers": 3,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 20.832976484787558,
-      "level_db": 0.00016157840769084086,
-      "clipped": 0
-    },
-    "mos": 4.71299458,
-    "speech_mos": 4.49908733
   },
   {
     "name": "mono-mix-3callers-96k-fec",
@@ -208,22 +112,6 @@
     "speech_mos": 4.4576273
   },
   {
-    "name": "mono-mix-3callers-96k-nofec",
-    "channels": 1,
-    "bitrate": 96000,
-    "callers": 3,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 24.73502533936227,
-      "level_db": 0.004699687282450877,
-      "clipped": 0
-    },
-    "mos": 4.72183704,
-    "speech_mos": 4.50201416
-  },
-  {
     "name": "mono-mix-3callers-128k-fec",
     "channels": 1,
     "bitrate": 128000,
@@ -238,22 +126,6 @@
     },
     "mos": 4.72017765,
     "speech_mos": 4.46135855
-  },
-  {
-    "name": "mono-mix-3callers-128k-nofec",
-    "channels": 1,
-    "bitrate": 128000,
-    "callers": 3,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 27.49657709292653,
-      "level_db": 0.0010945901473781664,
-      "clipped": 0
-    },
-    "mos": 4.72604275,
-    "speech_mos": 4.48446655
   },
   {
     "name": "mono-mix-4callers-32k-fec",
@@ -272,22 +144,6 @@
     "speech_mos": 4.34675741
   },
   {
-    "name": "mono-mix-4callers-32k-nofec",
-    "channels": 1,
-    "bitrate": 32000,
-    "callers": 4,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 13.710910092096618,
-      "level_db": -0.13983421677377778,
-      "clipped": 0
-    },
-    "mos": 4.5048151,
-    "speech_mos": 4.35859966
-  },
-  {
     "name": "mono-mix-4callers-64k-fec",
     "channels": 1,
     "bitrate": 64000,
@@ -302,22 +158,6 @@
     },
     "mos": 4.70171833,
     "speech_mos": 4.42443657
-  },
-  {
-    "name": "mono-mix-4callers-64k-nofec",
-    "channels": 1,
-    "bitrate": 64000,
-    "callers": 4,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 20.41570241956634,
-      "level_db": 0.007963914001146908,
-      "clipped": 0
-    },
-    "mos": 4.71614933,
-    "speech_mos": 4.48010159
   },
   {
     "name": "mono-mix-4callers-96k-fec",
@@ -336,22 +176,6 @@
     "speech_mos": 4.44664097
   },
   {
-    "name": "mono-mix-4callers-96k-nofec",
-    "channels": 1,
-    "bitrate": 96000,
-    "callers": 4,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 24.293360087149424,
-      "level_db": 0.002405752090758279,
-      "clipped": 0
-    },
-    "mos": 4.72212315,
-    "speech_mos": 4.49176216
-  },
-  {
     "name": "mono-mix-4callers-128k-fec",
     "channels": 1,
     "bitrate": 128000,
@@ -366,6 +190,254 @@
     },
     "mos": 4.71897793,
     "speech_mos": 4.45262337
+  },
+  {
+    "name": "mono-mix-2callers-64k-fec-loss2",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": true,
+    "loss": "loss2",
+    "lost_pct": 1.3333333333333333,
+    "score": {
+      "lag": 312,
+      "si_sdr": 13.874914802815525,
+      "level_db": -0.08495304469718233,
+      "clipped": 0
+    },
+    "mos": 4.69195652,
+    "speech_mos": 4.3953805
+  },
+  {
+    "name": "mono-mix-2callers-64k-fec-loss5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": true,
+    "loss": "loss5",
+    "lost_pct": 4.133333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 13.64111882117302,
+      "level_db": -0.09895033991400383,
+      "clipped": 0
+    },
+    "mos": 4.67154789,
+    "speech_mos": 4.39365292
+  },
+  {
+    "name": "mono-mix-2callers-64k-fec-loss10",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": true,
+    "loss": "loss10",
+    "lost_pct": 8.266666666666667,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.879733439212913,
+      "level_db": -0.1476358152319644,
+      "clipped": 0
+    },
+    "mos": 4.62260914,
+    "speech_mos": 4.3100605
+  },
+  {
+    "name": "mono-mix-2callers-64k-fec-burst5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": true,
+    "loss": "burst5",
+    "lost_pct": 4,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.017745223230074,
+      "level_db": -0.17615033251936596,
+      "clipped": 0
+    },
+    "mos": 4.6200285,
+    "speech_mos": 4.22616291
+  },
+  {
+    "name": "mono-mix-2callers-32k-nofec",
+    "channels": 1,
+    "bitrate": 32000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 13.523588472049132,
+      "level_db": -0.17306945835016702,
+      "clipped": 0
+    },
+    "mos": 4.65779972,
+    "speech_mos": 4.3494997
+  },
+  {
+    "name": "mono-mix-2callers-64k-nofec",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 20.91416357559575,
+      "level_db": 0.004448978232530398,
+      "clipped": 0
+    },
+    "mos": 4.71363735,
+    "speech_mos": 4.49245501
+  },
+  {
+    "name": "mono-mix-2callers-96k-nofec",
+    "channels": 1,
+    "bitrate": 96000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 24.94629587753692,
+      "level_db": -0.002284698927950555,
+      "clipped": 0
+    },
+    "mos": 4.72176266,
+    "speech_mos": 4.49159431
+  },
+  {
+    "name": "mono-mix-2callers-128k-nofec",
+    "channels": 1,
+    "bitrate": 128000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 27.752402009508405,
+      "level_db": 0.004726381331593461,
+      "clipped": 0
+    },
+    "mos": 4.72544384,
+    "speech_mos": 4.49871206
+  },
+  {
+    "name": "mono-mix-3callers-32k-nofec",
+    "channels": 1,
+    "bitrate": 32000,
+    "callers": 3,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 13.982173926127517,
+      "level_db": -0.13496697801747828,
+      "clipped": 0
+    },
+    "mos": 4.43677044,
+    "speech_mos": 4.34743309
+  },
+  {
+    "name": "mono-mix-3callers-64k-nofec",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 3,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 20.832976484787558,
+      "level_db": 0.00016157840769084086,
+      "clipped": 0
+    },
+    "mos": 4.71299458,
+    "speech_mos": 4.49908733
+  },
+  {
+    "name": "mono-mix-3callers-96k-nofec",
+    "channels": 1,
+    "bitrate": 96000,
+    "callers": 3,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 24.73502533936227,
+      "level_db": 0.004699687282450877,
+      "clipped": 0
+    },
+    "mos": 4.72183704,
+    "speech_mos": 4.50201416
+  },
+  {
+    "name": "mono-mix-3callers-128k-nofec",
+    "channels": 1,
+    "bitrate": 128000,
+    "callers": 3,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 27.49657709292653,
+      "level_db": 0.0010945901473781664,
+      "clipped": 0
+    },
+    "mos": 4.72604275,
+    "speech_mos": 4.48446655
+  },
+  {
+    "name": "mono-mix-4callers-32k-nofec",
+    "channels": 1,
+    "bitrate": 32000,
+    "callers": 4,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 13.710910092096618,
+      "level_db": -0.13983421677377778,
+      "clipped": 0
+    },
+    "mos": 4.5048151,
+    "speech_mos": 4.35859966
+  },
+  {
+    "name": "mono-mix-4callers-64k-nofec",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 4,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 20.41570241956634,
+      "level_db": 0.007963914001146908,
+      "clipped": 0
+    },
+    "mos": 4.71614933,
+    "speech_mos": 4.48010159
+  },
+  {
+    "name": "mono-mix-4callers-96k-nofec",
+    "channels": 1,
+    "bitrate": 96000,
+    "callers": 4,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 24.293360087149424,
+      "level_db": 0.002405752090758279,
+      "clipped": 0
+    },
+    "mos": 4.72212315,
+    "speech_mos": 4.49176216
   },
   {
     "name": "mono-mix-4callers-128k-nofec",
@@ -384,6 +456,78 @@
     "speech_mos": 4.49228573
   },
   {
+    "name": "mono-mix-2callers-64k-nofec-loss2",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "loss": "loss2",
+    "lost_pct": 1.3333333333333333,
+    "score": {
+      "lag": 312,
+      "si_sdr": 15.42652655157651,
+      "level_db": -0.03512572894946024,
+      "clipped": 0
+    },
+    "mos": 4.70385075,
+    "speech_mos": 4.30117273
+  },
+  {
+    "name": "mono-mix-2callers-64k-nofec-loss5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "loss": "loss5",
+    "lost_pct": 4.133333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.107112869924979,
+      "level_db": -0.07971088769585916,
+      "clipped": 0
+    },
+    "mos": 4.67478466,
+    "speech_mos": 4.19247913
+  },
+  {
+    "name": "mono-mix-2callers-64k-nofec-loss10",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "loss": "loss10",
+    "lost_pct": 8.266666666666667,
+    "score": {
+      "lag": 312,
+      "si_sdr": 9.257524460451227,
+      "level_db": -0.15699428768343213,
+      "clipped": 0
+    },
+    "mos": 4.62634563,
+    "speech_mos": 4.02487087
+  },
+  {
+    "name": "mono-mix-2callers-64k-nofec-burst5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "loss": "burst5",
+    "lost_pct": 4,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.054284531074353,
+      "level_db": -0.08179153204103218,
+      "clipped": 0
+    },
+    "mos": 4.63731289,
+    "speech_mos": 4.06932449
+  },
+  {
     "name": "mono-relay-2callers-32k-fec",
     "channels": 1,
     "bitrate": 32000,
@@ -398,22 +542,6 @@
     },
     "mos": 4.33876514,
     "speech_mos": 4.27481651
-  },
-  {
-    "name": "mono-relay-2callers-32k-nofec",
-    "channels": 1,
-    "bitrate": 32000,
-    "callers": 2,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 11.45284085509,
-      "level_db": -0.1788562582485663,
-      "clipped": 0
-    },
-    "mos": 4.45448589,
-    "speech_mos": 4.2527771
   },
   {
     "name": "mono-relay-2callers-64k-fec",
@@ -432,22 +560,6 @@
     "speech_mos": 4.36680508
   },
   {
-    "name": "mono-relay-2callers-64k-nofec",
-    "channels": 1,
-    "bitrate": 64000,
-    "callers": 2,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 19.367453355844063,
-      "level_db": 0.014535012406874454,
-      "clipped": 0
-    },
-    "mos": 4.70656681,
-    "speech_mos": 4.4857173
-  },
-  {
     "name": "mono-relay-2callers-96k-fec",
     "channels": 1,
     "bitrate": 96000,
@@ -462,22 +574,6 @@
     },
     "mos": 4.6959486,
     "speech_mos": 4.37887764
-  },
-  {
-    "name": "mono-relay-2callers-96k-nofec",
-    "channels": 1,
-    "bitrate": 96000,
-    "callers": 2,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 23.234767155395307,
-      "level_db": 0.003195884846864088,
-      "clipped": 0
-    },
-    "mos": 4.72008228,
-    "speech_mos": 4.48531151
   },
   {
     "name": "mono-relay-2callers-128k-fec",
@@ -496,22 +592,6 @@
     "speech_mos": 4.39722824
   },
   {
-    "name": "mono-relay-2callers-128k-nofec",
-    "channels": 1,
-    "bitrate": 128000,
-    "callers": 2,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 25.710329892702923,
-      "level_db": 0.003906773926190267,
-      "clipped": 0
-    },
-    "mos": 4.72306156,
-    "speech_mos": 4.48730278
-  },
-  {
     "name": "mono-relay-3callers-32k-fec",
     "channels": 1,
     "bitrate": 32000,
@@ -526,22 +606,6 @@
     },
     "mos": 4.41384411,
     "speech_mos": 4.1530056
-  },
-  {
-    "name": "mono-relay-3callers-32k-nofec",
-    "channels": 1,
-    "bitrate": 32000,
-    "callers": 3,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 11.177909620365687,
-      "level_db": -0.28262291737697287,
-      "clipped": 0
-    },
-    "mos": 4.53226376,
-    "speech_mos": 4.2131424
   },
   {
     "name": "mono-relay-3callers-64k-fec",
@@ -560,22 +624,6 @@
     "speech_mos": 4.339468
   },
   {
-    "name": "mono-relay-3callers-64k-nofec",
-    "channels": 1,
-    "bitrate": 64000,
-    "callers": 3,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 18.963128273968557,
-      "level_db": 0.004889949239055548,
-      "clipped": 0
-    },
-    "mos": 4.71187115,
-    "speech_mos": 4.47341156
-  },
-  {
     "name": "mono-relay-3callers-96k-fec",
     "channels": 1,
     "bitrate": 96000,
@@ -590,22 +638,6 @@
     },
     "mos": 4.68130016,
     "speech_mos": 4.39646816
-  },
-  {
-    "name": "mono-relay-3callers-96k-nofec",
-    "channels": 1,
-    "bitrate": 96000,
-    "callers": 3,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 22.797292993198415,
-      "level_db": 0.0022594647045362038,
-      "clipped": 0
-    },
-    "mos": 4.72039509,
-    "speech_mos": 4.50264549
   },
   {
     "name": "mono-relay-3callers-128k-fec",
@@ -624,22 +656,6 @@
     "speech_mos": 4.41487026
   },
   {
-    "name": "mono-relay-3callers-128k-nofec",
-    "channels": 1,
-    "bitrate": 128000,
-    "callers": 3,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 25.365616862487776,
-      "level_db": 0.001301209407786749,
-      "clipped": 0
-    },
-    "mos": 4.72406101,
-    "speech_mos": 4.49906397
-  },
-  {
     "name": "mono-relay-4callers-32k-fec",
     "channels": 1,
     "bitrate": 32000,
@@ -654,22 +670,6 @@
     },
     "mos": 4.24201107,
     "speech_mos": 4.19729185
-  },
-  {
-    "name": "mono-relay-4callers-32k-nofec",
-    "channels": 1,
-    "bitrate": 32000,
-    "callers": 4,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 11.462363861101759,
-      "level_db": -0.15843667888317908,
-      "clipped": 0
-    },
-    "mos": 4.2983408,
-    "speech_mos": 4.27785492
   },
   {
     "name": "mono-relay-4callers-64k-fec",
@@ -688,22 +688,6 @@
     "speech_mos": 4.36980295
   },
   {
-    "name": "mono-relay-4callers-64k-nofec",
-    "channels": 1,
-    "bitrate": 64000,
-    "callers": 4,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 18.499021853573772,
-      "level_db": 0.01603957404318875,
-      "clipped": 0
-    },
-    "mos": 4.71654034,
-    "speech_mos": 4.45030117
-  },
-  {
     "name": "mono-relay-4callers-96k-fec",
     "channels": 1,
     "bitrate": 96000,
@@ -718,22 +702,6 @@
     },
     "mos": 4.7078352,
     "speech_mos": 4.39613152
-  },
-  {
-    "name": "mono-relay-4callers-96k-nofec",
-    "channels": 1,
-    "bitrate": 96000,
-    "callers": 4,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 22.260306595688082,
-      "level_db": 0.004758988977216652,
-      "clipped": 0
-    },
-    "mos": 4.72494984,
-    "speech_mos": 4.47289658
   },
   {
     "name": "mono-relay-4callers-128k-fec",
@@ -752,6 +720,254 @@
     "speech_mos": 4.41310024
   },
   {
+    "name": "mono-relay-2callers-64k-fec-loss2",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": true,
+    "loss": "loss2",
+    "lost_pct": 1.3333333333333333,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.64571713820281,
+      "level_db": -0.10529685877305835,
+      "clipped": 0
+    },
+    "mos": 4.67264462,
+    "speech_mos": 4.23871613
+  },
+  {
+    "name": "mono-relay-2callers-64k-fec-loss5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": true,
+    "loss": "loss5",
+    "lost_pct": 4.133333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 10.89851145881453,
+      "level_db": -0.13595814754801033,
+      "clipped": 0
+    },
+    "mos": 4.64124203,
+    "speech_mos": 4.13085651
+  },
+  {
+    "name": "mono-relay-2callers-64k-fec-loss10",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": true,
+    "loss": "loss10",
+    "lost_pct": 8.266666666666667,
+    "score": {
+      "lag": 312,
+      "si_sdr": 8.699069225688053,
+      "level_db": -0.23414066018987534,
+      "clipped": 0
+    },
+    "mos": 4.59662914,
+    "speech_mos": 4.00536156
+  },
+  {
+    "name": "mono-relay-2callers-64k-fec-burst5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": true,
+    "loss": "burst5",
+    "lost_pct": 4,
+    "score": {
+      "lag": 312,
+      "si_sdr": 10.548105452802222,
+      "level_db": -0.1962436810989411,
+      "clipped": 0
+    },
+    "mos": 4.61859989,
+    "speech_mos": 4.00662994
+  },
+  {
+    "name": "mono-relay-2callers-32k-nofec",
+    "channels": 1,
+    "bitrate": 32000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.45284085509,
+      "level_db": -0.1788562582485663,
+      "clipped": 0
+    },
+    "mos": 4.45448589,
+    "speech_mos": 4.2527771
+  },
+  {
+    "name": "mono-relay-2callers-64k-nofec",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 19.367453355844063,
+      "level_db": 0.014535012406874454,
+      "clipped": 0
+    },
+    "mos": 4.70656681,
+    "speech_mos": 4.4857173
+  },
+  {
+    "name": "mono-relay-2callers-96k-nofec",
+    "channels": 1,
+    "bitrate": 96000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 23.234767155395307,
+      "level_db": 0.003195884846864088,
+      "clipped": 0
+    },
+    "mos": 4.72008228,
+    "speech_mos": 4.48531151
+  },
+  {
+    "name": "mono-relay-2callers-128k-nofec",
+    "channels": 1,
+    "bitrate": 128000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 25.710329892702923,
+      "level_db": 0.003906773926190267,
+      "clipped": 0
+    },
+    "mos": 4.72306156,
+    "speech_mos": 4.48730278
+  },
+  {
+    "name": "mono-relay-3callers-32k-nofec",
+    "channels": 1,
+    "bitrate": 32000,
+    "callers": 3,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.177909620365687,
+      "level_db": -0.28262291737697287,
+      "clipped": 0
+    },
+    "mos": 4.53226376,
+    "speech_mos": 4.2131424
+  },
+  {
+    "name": "mono-relay-3callers-64k-nofec",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 3,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 18.963128273968557,
+      "level_db": 0.004889949239055548,
+      "clipped": 0
+    },
+    "mos": 4.71187115,
+    "speech_mos": 4.47341156
+  },
+  {
+    "name": "mono-relay-3callers-96k-nofec",
+    "channels": 1,
+    "bitrate": 96000,
+    "callers": 3,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 22.797292993198415,
+      "level_db": 0.0022594647045362038,
+      "clipped": 0
+    },
+    "mos": 4.72039509,
+    "speech_mos": 4.50264549
+  },
+  {
+    "name": "mono-relay-3callers-128k-nofec",
+    "channels": 1,
+    "bitrate": 128000,
+    "callers": 3,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 25.365616862487776,
+      "level_db": 0.001301209407786749,
+      "clipped": 0
+    },
+    "mos": 4.72406101,
+    "speech_mos": 4.49906397
+  },
+  {
+    "name": "mono-relay-4callers-32k-nofec",
+    "channels": 1,
+    "bitrate": 32000,
+    "callers": 4,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.462363861101759,
+      "level_db": -0.15843667888317908,
+      "clipped": 0
+    },
+    "mos": 4.2983408,
+    "speech_mos": 4.27785492
+  },
+  {
+    "name": "mono-relay-4callers-64k-nofec",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 4,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 18.499021853573772,
+      "level_db": 0.01603957404318875,
+      "clipped": 0
+    },
+    "mos": 4.71654034,
+    "speech_mos": 4.45030117
+  },
+  {
+    "name": "mono-relay-4callers-96k-nofec",
+    "channels": 1,
+    "bitrate": 96000,
+    "callers": 4,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 22.260306595688082,
+      "level_db": 0.004758988977216652,
+      "clipped": 0
+    },
+    "mos": 4.72494984,
+    "speech_mos": 4.47289658
+  },
+  {
     "name": "mono-relay-4callers-128k-nofec",
     "channels": 1,
     "bitrate": 128000,
@@ -766,6 +982,78 @@
     },
     "mos": 4.72606564,
     "speech_mos": 4.49375343
+  },
+  {
+    "name": "mono-relay-2callers-64k-nofec-loss2",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "loss": "loss2",
+    "lost_pct": 1.3333333333333333,
+    "score": {
+      "lag": 312,
+      "si_sdr": 14.673607870162442,
+      "level_db": -0.0385780890914312,
+      "clipped": 0
+    },
+    "mos": 4.69713497,
+    "speech_mos": 4.3048315
+  },
+  {
+    "name": "mono-relay-2callers-64k-nofec-loss5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "loss": "loss5",
+    "lost_pct": 4.133333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.339092477155186,
+      "level_db": -0.06790191314525343,
+      "clipped": 0
+    },
+    "mos": 4.66881466,
+    "speech_mos": 4.23635769
+  },
+  {
+    "name": "mono-relay-2callers-64k-nofec-loss10",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "loss": "loss10",
+    "lost_pct": 8.266666666666667,
+    "score": {
+      "lag": 312,
+      "si_sdr": 8.761209378944546,
+      "level_db": -0.16121922372439607,
+      "clipped": 0
+    },
+    "mos": 4.62456417,
+    "speech_mos": 4.00849009
+  },
+  {
+    "name": "mono-relay-2callers-64k-nofec-burst5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "loss": "burst5",
+    "lost_pct": 4,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.80300359684158,
+      "level_db": -0.11212244244720401,
+      "clipped": 0
+    },
+    "mos": 4.64612484,
+    "speech_mos": 4.06618309
   },
   {
     "name": "stereo-mix-2callers-32k-fec",
@@ -784,22 +1072,6 @@
     "speech_mos": 4.31641006
   },
   {
-    "name": "stereo-mix-2callers-32k-nofec",
-    "channels": 2,
-    "bitrate": 32000,
-    "callers": 2,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 12.619803603049451,
-      "level_db": -0.13710891958905538,
-      "clipped": 0
-    },
-    "mos": 4.4847765,
-    "speech_mos": 4.36228657
-  },
-  {
     "name": "stereo-mix-2callers-64k-fec",
     "channels": 2,
     "bitrate": 64000,
@@ -814,22 +1086,6 @@
     },
     "mos": 4.66901875,
     "speech_mos": 4.41563225
-  },
-  {
-    "name": "stereo-mix-2callers-64k-nofec",
-    "channels": 2,
-    "bitrate": 64000,
-    "callers": 2,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 19.405378407092886,
-      "level_db": 0.017431121825709016,
-      "clipped": 0
-    },
-    "mos": 4.69797611,
-    "speech_mos": 4.47984028
   },
   {
     "name": "stereo-mix-2callers-96k-fec",
@@ -848,22 +1104,6 @@
     "speech_mos": 4.44594574
   },
   {
-    "name": "stereo-mix-2callers-96k-nofec",
-    "channels": 2,
-    "bitrate": 96000,
-    "callers": 2,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 24.881710878326395,
-      "level_db": 0.01749497600201274,
-      "clipped": 0
-    },
-    "mos": 4.72242641,
-    "speech_mos": 4.48739719
-  },
-  {
     "name": "stereo-mix-2callers-128k-fec",
     "channels": 2,
     "bitrate": 128000,
@@ -878,22 +1118,6 @@
     },
     "mos": 4.72012043,
     "speech_mos": 4.45415497
-  },
-  {
-    "name": "stereo-mix-2callers-128k-nofec",
-    "channels": 2,
-    "bitrate": 128000,
-    "callers": 2,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 27.44014015408034,
-      "level_db": 0.01736525344077592,
-      "clipped": 0
-    },
-    "mos": 4.7266283,
-    "speech_mos": 4.46090603
   },
   {
     "name": "stereo-mix-3callers-32k-fec",
@@ -912,22 +1136,6 @@
     "speech_mos": 4.2741766
   },
   {
-    "name": "stereo-mix-3callers-32k-nofec",
-    "channels": 2,
-    "bitrate": 32000,
-    "callers": 3,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 11.805579316590736,
-      "level_db": -0.08441212285921867,
-      "clipped": 0
-    },
-    "mos": 4.2135191,
-    "speech_mos": 4.24317932
-  },
-  {
     "name": "stereo-mix-3callers-64k-fec",
     "channels": 2,
     "bitrate": 64000,
@@ -942,22 +1150,6 @@
     },
     "mos": 4.67852306,
     "speech_mos": 4.46695232
-  },
-  {
-    "name": "stereo-mix-3callers-64k-nofec",
-    "channels": 2,
-    "bitrate": 64000,
-    "callers": 3,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 19.676761807908246,
-      "level_db": -0.028542742774831934,
-      "clipped": 0
-    },
-    "mos": 4.70522404,
-    "speech_mos": 4.48266602
   },
   {
     "name": "stereo-mix-3callers-96k-fec",
@@ -976,22 +1168,6 @@
     "speech_mos": 4.45888042
   },
   {
-    "name": "stereo-mix-3callers-96k-nofec",
-    "channels": 2,
-    "bitrate": 96000,
-    "callers": 3,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 25.256303743014588,
-      "level_db": 0.00799760880643209,
-      "clipped": 0
-    },
-    "mos": 4.72316647,
-    "speech_mos": 4.46592712
-  },
-  {
     "name": "stereo-mix-3callers-128k-fec",
     "channels": 2,
     "bitrate": 128000,
@@ -1006,22 +1182,6 @@
     },
     "mos": 4.72220325,
     "speech_mos": 4.4652319
-  },
-  {
-    "name": "stereo-mix-3callers-128k-nofec",
-    "channels": 2,
-    "bitrate": 128000,
-    "callers": 3,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 27.296160032395463,
-      "level_db": -0.0026340891452486183,
-      "clipped": 0
-    },
-    "mos": 4.72680187,
-    "speech_mos": 4.47017574
   },
   {
     "name": "stereo-mix-4callers-32k-fec",
@@ -1040,22 +1200,6 @@
     "speech_mos": 4.28588867
   },
   {
-    "name": "stereo-mix-4callers-32k-nofec",
-    "channels": 2,
-    "bitrate": 32000,
-    "callers": 4,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 11.532548585887586,
-      "level_db": -0.11275897208113722,
-      "clipped": 0
-    },
-    "mos": 4.27143383,
-    "speech_mos": 4.34967804
-  },
-  {
     "name": "stereo-mix-4callers-64k-fec",
     "channels": 2,
     "bitrate": 64000,
@@ -1070,22 +1214,6 @@
     },
     "mos": 4.67573833,
     "speech_mos": 4.43185234
-  },
-  {
-    "name": "stereo-mix-4callers-64k-nofec",
-    "channels": 2,
-    "bitrate": 64000,
-    "callers": 4,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 19.102123427176775,
-      "level_db": -0.008267806383702123,
-      "clipped": 0
-    },
-    "mos": 4.7067728,
-    "speech_mos": 4.4466753
   },
   {
     "name": "stereo-mix-4callers-96k-fec",
@@ -1104,22 +1232,6 @@
     "speech_mos": 4.44680405
   },
   {
-    "name": "stereo-mix-4callers-96k-nofec",
-    "channels": 2,
-    "bitrate": 96000,
-    "callers": 4,
-    "chain": "mix",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 24.552858394203906,
-      "level_db": 0.027590705268992023,
-      "clipped": 0
-    },
-    "mos": 4.72381306,
-    "speech_mos": 4.47211075
-  },
-  {
     "name": "stereo-mix-4callers-128k-fec",
     "channels": 2,
     "bitrate": 128000,
@@ -1134,6 +1246,254 @@
     },
     "mos": 4.72037983,
     "speech_mos": 4.45400047
+  },
+  {
+    "name": "stereo-mix-2callers-64k-fec-loss2",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": true,
+    "loss": "loss2",
+    "lost_pct": 1.3333333333333333,
+    "score": {
+      "lag": 312,
+      "si_sdr": 13.701946351622885,
+      "level_db": -0.07940444967939193,
+      "clipped": 0
+    },
+    "mos": 4.66697598,
+    "speech_mos": 4.4034977
+  },
+  {
+    "name": "stereo-mix-2callers-64k-fec-loss5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": true,
+    "loss": "loss5",
+    "lost_pct": 4.133333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 13.483591822141692,
+      "level_db": -0.09115479370362534,
+      "clipped": 0
+    },
+    "mos": 4.6331377,
+    "speech_mos": 4.40600204
+  },
+  {
+    "name": "stereo-mix-2callers-64k-fec-loss10",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": true,
+    "loss": "loss10",
+    "lost_pct": 8.266666666666667,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.795994899361485,
+      "level_db": -0.13572237984333335,
+      "clipped": 0
+    },
+    "mos": 4.55546284,
+    "speech_mos": 4.30142593
+  },
+  {
+    "name": "stereo-mix-2callers-64k-fec-burst5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": true,
+    "loss": "burst5",
+    "lost_pct": 4,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.917406786671682,
+      "level_db": -0.16851489045354492,
+      "clipped": 0
+    },
+    "mos": 4.59638691,
+    "speech_mos": 4.21267033
+  },
+  {
+    "name": "stereo-mix-2callers-32k-nofec",
+    "channels": 2,
+    "bitrate": 32000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.619803603049451,
+      "level_db": -0.13710891958905538,
+      "clipped": 0
+    },
+    "mos": 4.4847765,
+    "speech_mos": 4.36228657
+  },
+  {
+    "name": "stereo-mix-2callers-64k-nofec",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 19.405378407092886,
+      "level_db": 0.017431121825709016,
+      "clipped": 0
+    },
+    "mos": 4.69797611,
+    "speech_mos": 4.47984028
+  },
+  {
+    "name": "stereo-mix-2callers-96k-nofec",
+    "channels": 2,
+    "bitrate": 96000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 24.881710878326395,
+      "level_db": 0.01749497600201274,
+      "clipped": 0
+    },
+    "mos": 4.72242641,
+    "speech_mos": 4.48739719
+  },
+  {
+    "name": "stereo-mix-2callers-128k-nofec",
+    "channels": 2,
+    "bitrate": 128000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 27.44014015408034,
+      "level_db": 0.01736525344077592,
+      "clipped": 0
+    },
+    "mos": 4.7266283,
+    "speech_mos": 4.46090603
+  },
+  {
+    "name": "stereo-mix-3callers-32k-nofec",
+    "channels": 2,
+    "bitrate": 32000,
+    "callers": 3,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.805579316590736,
+      "level_db": -0.08441212285921867,
+      "clipped": 0
+    },
+    "mos": 4.2135191,
+    "speech_mos": 4.24317932
+  },
+  {
+    "name": "stereo-mix-3callers-64k-nofec",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 3,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 19.676761807908246,
+      "level_db": -0.028542742774831934,
+      "clipped": 0
+    },
+    "mos": 4.70522404,
+    "speech_mos": 4.48266602
+  },
+  {
+    "name": "stereo-mix-3callers-96k-nofec",
+    "channels": 2,
+    "bitrate": 96000,
+    "callers": 3,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 25.256303743014588,
+      "level_db": 0.00799760880643209,
+      "clipped": 0
+    },
+    "mos": 4.72316647,
+    "speech_mos": 4.46592712
+  },
+  {
+    "name": "stereo-mix-3callers-128k-nofec",
+    "channels": 2,
+    "bitrate": 128000,
+    "callers": 3,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 27.296160032395463,
+      "level_db": -0.0026340891452486183,
+      "clipped": 0
+    },
+    "mos": 4.72680187,
+    "speech_mos": 4.47017574
+  },
+  {
+    "name": "stereo-mix-4callers-32k-nofec",
+    "channels": 2,
+    "bitrate": 32000,
+    "callers": 4,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.532548585887586,
+      "level_db": -0.11275897208113722,
+      "clipped": 0
+    },
+    "mos": 4.27143383,
+    "speech_mos": 4.34967804
+  },
+  {
+    "name": "stereo-mix-4callers-64k-nofec",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 4,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 19.102123427176775,
+      "level_db": -0.008267806383702123,
+      "clipped": 0
+    },
+    "mos": 4.7067728,
+    "speech_mos": 4.4466753
+  },
+  {
+    "name": "stereo-mix-4callers-96k-nofec",
+    "channels": 2,
+    "bitrate": 96000,
+    "callers": 4,
+    "chain": "mix",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 24.552858394203906,
+      "level_db": 0.027590705268992023,
+      "clipped": 0
+    },
+    "mos": 4.72381306,
+    "speech_mos": 4.47211075
   },
   {
     "name": "stereo-mix-4callers-128k-nofec",
@@ -1152,6 +1512,78 @@
     "speech_mos": 4.47413254
   },
   {
+    "name": "stereo-mix-2callers-64k-nofec-loss2",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "loss": "loss2",
+    "lost_pct": 1.3333333333333333,
+    "score": {
+      "lag": 312,
+      "si_sdr": 14.939738649415853,
+      "level_db": -0.017706024565047666,
+      "clipped": 0
+    },
+    "mos": 4.69007778,
+    "speech_mos": 4.26992178
+  },
+  {
+    "name": "stereo-mix-2callers-64k-nofec-loss5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "loss": "loss5",
+    "lost_pct": 4.133333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.060681487183887,
+      "level_db": -0.091402528877034,
+      "clipped": 0
+    },
+    "mos": 4.65279484,
+    "speech_mos": 4.16414642
+  },
+  {
+    "name": "stereo-mix-2callers-64k-nofec-loss10",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "loss": "loss10",
+    "lost_pct": 8.266666666666667,
+    "score": {
+      "lag": 312,
+      "si_sdr": 9.110596816192011,
+      "level_db": -0.1985393084493721,
+      "clipped": 0
+    },
+    "mos": 4.60110569,
+    "speech_mos": 4.00701141
+  },
+  {
+    "name": "stereo-mix-2callers-64k-nofec-burst5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "mix",
+    "fec": false,
+    "loss": "burst5",
+    "lost_pct": 4,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.962015733694901,
+      "level_db": -0.07105534122723116,
+      "clipped": 0
+    },
+    "mos": 4.6206255,
+    "speech_mos": 4.04897022
+  },
+  {
     "name": "stereo-relay-2callers-32k-fec",
     "channels": 2,
     "bitrate": 32000,
@@ -1166,22 +1598,6 @@
     },
     "mos": 3.98068714,
     "speech_mos": 4.1350193
-  },
-  {
-    "name": "stereo-relay-2callers-32k-nofec",
-    "channels": 2,
-    "bitrate": 32000,
-    "callers": 2,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 311,
-      "si_sdr": 10.476280990712226,
-      "level_db": -0.09321764796715529,
-      "clipped": 0
-    },
-    "mos": 4.23499393,
-    "speech_mos": 4.20964527
   },
   {
     "name": "stereo-relay-2callers-64k-fec",
@@ -1200,22 +1616,6 @@
     "speech_mos": 4.35706806
   },
   {
-    "name": "stereo-relay-2callers-64k-nofec",
-    "channels": 2,
-    "bitrate": 64000,
-    "callers": 2,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 17.899145363019407,
-      "level_db": 0.052143761014084675,
-      "clipped": 0
-    },
-    "mos": 4.68246365,
-    "speech_mos": 4.50038147
-  },
-  {
     "name": "stereo-relay-2callers-96k-fec",
     "channels": 2,
     "bitrate": 96000,
@@ -1230,22 +1630,6 @@
     },
     "mos": 4.69435406,
     "speech_mos": 4.40520191
-  },
-  {
-    "name": "stereo-relay-2callers-96k-nofec",
-    "channels": 2,
-    "bitrate": 96000,
-    "callers": 2,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 23.161250943735602,
-      "level_db": 0.012214003007966122,
-      "clipped": 0
-    },
-    "mos": 4.71882725,
-    "speech_mos": 4.46585846
   },
   {
     "name": "stereo-relay-2callers-128k-fec",
@@ -1264,22 +1648,6 @@
     "speech_mos": 4.40437984
   },
   {
-    "name": "stereo-relay-2callers-128k-nofec",
-    "channels": 2,
-    "bitrate": 128000,
-    "callers": 2,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 25.207613273981877,
-      "level_db": 0.031928564206161164,
-      "clipped": 0
-    },
-    "mos": 4.72411633,
-    "speech_mos": 4.47491741
-  },
-  {
     "name": "stereo-relay-3callers-32k-fec",
     "channels": 2,
     "bitrate": 32000,
@@ -1294,22 +1662,6 @@
     },
     "mos": 4.19056797,
     "speech_mos": 4.26036263
-  },
-  {
-    "name": "stereo-relay-3callers-32k-nofec",
-    "channels": 2,
-    "bitrate": 32000,
-    "callers": 3,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 10.144430969458453,
-      "level_db": -0.2314220817613713,
-      "clipped": 0
-    },
-    "mos": 4.31151867,
-    "speech_mos": 4.14809608
   },
   {
     "name": "stereo-relay-3callers-64k-fec",
@@ -1328,22 +1680,6 @@
     "speech_mos": 4.34882593
   },
   {
-    "name": "stereo-relay-3callers-64k-nofec",
-    "channels": 2,
-    "bitrate": 64000,
-    "callers": 3,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 17.582847835868204,
-      "level_db": -0.023006118361619712,
-      "clipped": 0
-    },
-    "mos": 4.69897747,
-    "speech_mos": 4.42795944
-  },
-  {
     "name": "stereo-relay-3callers-96k-fec",
     "channels": 2,
     "bitrate": 96000,
@@ -1358,22 +1694,6 @@
     },
     "mos": 4.68895245,
     "speech_mos": 4.39777756
-  },
-  {
-    "name": "stereo-relay-3callers-96k-nofec",
-    "channels": 2,
-    "bitrate": 96000,
-    "callers": 3,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 22.984939242240255,
-      "level_db": 0.026109477677044874,
-      "clipped": 0
-    },
-    "mos": 4.7184515,
-    "speech_mos": 4.46846533
   },
   {
     "name": "stereo-relay-3callers-128k-fec",
@@ -1392,22 +1712,6 @@
     "speech_mos": 4.43242264
   },
   {
-    "name": "stereo-relay-3callers-128k-nofec",
-    "channels": 2,
-    "bitrate": 128000,
-    "callers": 3,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 25.120549015925796,
-      "level_db": 0.0006194134267799509,
-      "clipped": 0
-    },
-    "mos": 4.72584438,
-    "speech_mos": 4.4611845
-  },
-  {
     "name": "stereo-relay-4callers-32k-fec",
     "channels": 2,
     "bitrate": 32000,
@@ -1422,22 +1726,6 @@
     },
     "mos": 3.95476055,
     "speech_mos": 4.11371422
-  },
-  {
-    "name": "stereo-relay-4callers-32k-nofec",
-    "channels": 2,
-    "bitrate": 32000,
-    "callers": 4,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 9.853437652955087,
-      "level_db": -0.04979353876020419,
-      "clipped": 0
-    },
-    "mos": 4.01077747,
-    "speech_mos": 4.1918993
   },
   {
     "name": "stereo-relay-4callers-64k-fec",
@@ -1456,22 +1744,6 @@
     "speech_mos": 4.37096786
   },
   {
-    "name": "stereo-relay-4callers-64k-nofec",
-    "channels": 2,
-    "bitrate": 64000,
-    "callers": 4,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 17.222628204227476,
-      "level_db": 0.0031849844695984487,
-      "clipped": 0
-    },
-    "mos": 4.70354176,
-    "speech_mos": 4.41121006
-  },
-  {
     "name": "stereo-relay-4callers-96k-fec",
     "channels": 2,
     "bitrate": 96000,
@@ -1486,22 +1758,6 @@
     },
     "mos": 4.70540905,
     "speech_mos": 4.39488506
-  },
-  {
-    "name": "stereo-relay-4callers-96k-nofec",
-    "channels": 2,
-    "bitrate": 96000,
-    "callers": 4,
-    "chain": "relay",
-    "fec": false,
-    "score": {
-      "lag": 312,
-      "si_sdr": 22.592645300586824,
-      "level_db": 0.011505744451534043,
-      "clipped": 0
-    },
-    "mos": 4.72351551,
-    "speech_mos": 4.43064594
   },
   {
     "name": "stereo-relay-4callers-128k-fec",
@@ -1520,6 +1776,254 @@
     "speech_mos": 4.42170477
   },
   {
+    "name": "stereo-relay-2callers-64k-fec-loss2",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": true,
+    "loss": "loss2",
+    "lost_pct": 1.3333333333333333,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.048745250494264,
+      "level_db": -0.08990026376756174,
+      "clipped": 0
+    },
+    "mos": 4.65062809,
+    "speech_mos": 4.19857931
+  },
+  {
+    "name": "stereo-relay-2callers-64k-fec-loss5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": true,
+    "loss": "loss5",
+    "lost_pct": 4.133333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 10.830097009187675,
+      "level_db": -0.11375188637439934,
+      "clipped": 0
+    },
+    "mos": 4.61494541,
+    "speech_mos": 4.0669899
+  },
+  {
+    "name": "stereo-relay-2callers-64k-fec-loss10",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": true,
+    "loss": "loss10",
+    "lost_pct": 8.266666666666667,
+    "score": {
+      "lag": 312,
+      "si_sdr": 8.917469493834615,
+      "level_db": -0.2291175757615044,
+      "clipped": 0
+    },
+    "mos": 4.56613445,
+    "speech_mos": 3.93546748
+  },
+  {
+    "name": "stereo-relay-2callers-64k-fec-burst5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": true,
+    "loss": "burst5",
+    "lost_pct": 4,
+    "score": {
+      "lag": 312,
+      "si_sdr": 10.22194424331854,
+      "level_db": -0.17355853447024494,
+      "clipped": 0
+    },
+    "mos": 4.59907246,
+    "speech_mos": 3.97454619
+  },
+  {
+    "name": "stereo-relay-2callers-32k-nofec",
+    "channels": 2,
+    "bitrate": 32000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 311,
+      "si_sdr": 10.476280990712226,
+      "level_db": -0.09321764796715529,
+      "clipped": 0
+    },
+    "mos": 4.23499393,
+    "speech_mos": 4.20964527
+  },
+  {
+    "name": "stereo-relay-2callers-64k-nofec",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 17.899145363019407,
+      "level_db": 0.052143761014084675,
+      "clipped": 0
+    },
+    "mos": 4.68246365,
+    "speech_mos": 4.50038147
+  },
+  {
+    "name": "stereo-relay-2callers-96k-nofec",
+    "channels": 2,
+    "bitrate": 96000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 23.161250943735602,
+      "level_db": 0.012214003007966122,
+      "clipped": 0
+    },
+    "mos": 4.71882725,
+    "speech_mos": 4.46585846
+  },
+  {
+    "name": "stereo-relay-2callers-128k-nofec",
+    "channels": 2,
+    "bitrate": 128000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 25.207613273981877,
+      "level_db": 0.031928564206161164,
+      "clipped": 0
+    },
+    "mos": 4.72411633,
+    "speech_mos": 4.47491741
+  },
+  {
+    "name": "stereo-relay-3callers-32k-nofec",
+    "channels": 2,
+    "bitrate": 32000,
+    "callers": 3,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 10.144430969458453,
+      "level_db": -0.2314220817613713,
+      "clipped": 0
+    },
+    "mos": 4.31151867,
+    "speech_mos": 4.14809608
+  },
+  {
+    "name": "stereo-relay-3callers-64k-nofec",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 3,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 17.582847835868204,
+      "level_db": -0.023006118361619712,
+      "clipped": 0
+    },
+    "mos": 4.69897747,
+    "speech_mos": 4.42795944
+  },
+  {
+    "name": "stereo-relay-3callers-96k-nofec",
+    "channels": 2,
+    "bitrate": 96000,
+    "callers": 3,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 22.984939242240255,
+      "level_db": 0.026109477677044874,
+      "clipped": 0
+    },
+    "mos": 4.7184515,
+    "speech_mos": 4.46846533
+  },
+  {
+    "name": "stereo-relay-3callers-128k-nofec",
+    "channels": 2,
+    "bitrate": 128000,
+    "callers": 3,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 25.120549015925796,
+      "level_db": 0.0006194134267799509,
+      "clipped": 0
+    },
+    "mos": 4.72584438,
+    "speech_mos": 4.4611845
+  },
+  {
+    "name": "stereo-relay-4callers-32k-nofec",
+    "channels": 2,
+    "bitrate": 32000,
+    "callers": 4,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 9.853437652955087,
+      "level_db": -0.04979353876020419,
+      "clipped": 0
+    },
+    "mos": 4.01077747,
+    "speech_mos": 4.1918993
+  },
+  {
+    "name": "stereo-relay-4callers-64k-nofec",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 4,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 17.222628204227476,
+      "level_db": 0.0031849844695984487,
+      "clipped": 0
+    },
+    "mos": 4.70354176,
+    "speech_mos": 4.41121006
+  },
+  {
+    "name": "stereo-relay-4callers-96k-nofec",
+    "channels": 2,
+    "bitrate": 96000,
+    "callers": 4,
+    "chain": "relay",
+    "fec": false,
+    "score": {
+      "lag": 312,
+      "si_sdr": 22.592645300586824,
+      "level_db": 0.011505744451534043,
+      "clipped": 0
+    },
+    "mos": 4.72351551,
+    "speech_mos": 4.43064594
+  },
+  {
     "name": "stereo-relay-4callers-128k-nofec",
     "channels": 2,
     "bitrate": 128000,
@@ -1534,5 +2038,77 @@
     },
     "mos": 4.72718143,
     "speech_mos": 4.46819925
+  },
+  {
+    "name": "stereo-relay-2callers-64k-nofec-loss2",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "loss": "loss2",
+    "lost_pct": 1.3333333333333333,
+    "score": {
+      "lag": 312,
+      "si_sdr": 14.225972152481944,
+      "level_db": -0.0017289577041612741,
+      "clipped": 0
+    },
+    "mos": 4.67752171,
+    "speech_mos": 4.32991505
+  },
+  {
+    "name": "stereo-relay-2callers-64k-nofec-loss5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "loss": "loss5",
+    "lost_pct": 4.133333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.038489741662838,
+      "level_db": -0.04591839653579817,
+      "clipped": 0
+    },
+    "mos": 4.6421442,
+    "speech_mos": 4.21288109
+  },
+  {
+    "name": "stereo-relay-2callers-64k-nofec-loss10",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "loss": "loss10",
+    "lost_pct": 8.266666666666667,
+    "score": {
+      "lag": 312,
+      "si_sdr": 8.544231094157821,
+      "level_db": -0.14607169328959765,
+      "clipped": 0
+    },
+    "mos": 4.5929842,
+    "speech_mos": 3.9928453
+  },
+  {
+    "name": "stereo-relay-2callers-64k-nofec-burst5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "relay",
+    "fec": false,
+    "loss": "burst5",
+    "lost_pct": 4,
+    "score": {
+      "lag": 312,
+      "si_sdr": 11.662805729871819,
+      "level_db": -0.06745748269746511,
+      "clipped": 0
+    },
+    "mos": 4.62628269,
+    "speech_mos": 4.12034702
   }
 ]

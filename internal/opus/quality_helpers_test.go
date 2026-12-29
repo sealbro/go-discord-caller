@@ -70,10 +70,17 @@ type mixSettings struct {
 
 var productionMix = mixSettings{bitrate: DefaultBitrate}
 
-// mixPCM runs a real Mixer over sources, one 20 ms frame of each per tick so
-// every tick mixes, and returns its decoded output. Call it inside a synctest
-// bubble.
+// mixPCM runs a real Mixer over sources and returns its decoded output. Call
+// it inside a synctest bubble.
 func mixPCM(t *testing.T, sources [][]int16, s mixSettings) []int16 {
+	t.Helper()
+	return decodeOpusFrames(t, mixPackets(t, sources, s))
+}
+
+// mixPackets runs a real Mixer over sources, one 20 ms frame of each per tick
+// so every tick mixes, and returns the packets it emits. Call it inside a
+// synctest bubble.
+func mixPackets(t *testing.T, sources [][]int16, s mixSettings) [][]byte {
 	t.Helper()
 	m, err := NewMixer(telemetry.OpusRecorder{}, WithBitrate(s.bitrate))
 	if err != nil {
@@ -108,7 +115,7 @@ func mixPCM(t *testing.T, sources [][]int16, s mixSettings) []int16 {
 	if len(packets) != frames {
 		t.Fatalf("mixer emitted %d packets, want %d", len(packets), frames)
 	}
-	return decodeOpusFrames(t, packets)
+	return packets
 }
 
 // idealMix is what the mixer is meant to produce before encoding: the sum of
@@ -127,19 +134,26 @@ func idealMix(sources [][]int16) []int16 {
 	return out
 }
 
-// relayChain runs the host-to-guest relay: the host relay mixer mixes hosts
-// (two or more, or it would forward the client's packets untouched),
-// its output is decoded as the guest's relay bridge does and mixed again with
-// the guest's own caller. It returns the guest output and its ideal, the
-// unencoded two-stage mix. The host output is shifted back by the encoder's
-// delay first, as the real chain's alignment does not matter to a listener
-// but would to a waveform score.
+// relayChain is relayChainPackets with the guest's output decoded.
 func relayChain(t *testing.T, hosts [][]int16, guest []int16, s mixSettings) (out, ideal []int16) {
+	t.Helper()
+	packets, ideal := relayChainPackets(t, hosts, guest, s)
+	return decodeOpusFrames(t, packets), ideal
+}
+
+// relayChainPackets runs the host-to-guest relay: the host relay mixer mixes
+// hosts (two or more, or it would forward the client's packets untouched),
+// its output is decoded as the guest's relay bridge does and mixed again with
+// the guest's own caller. It returns the guest mixer's packets and their
+// ideal, the unencoded two-stage mix. The host output is shifted back by the
+// encoder's delay first, as the real chain's alignment does not matter to a
+// listener but would to a waveform score.
+func relayChainPackets(t *testing.T, hosts [][]int16, guest []int16, s mixSettings) (packets [][]byte, ideal []int16) {
 	t.Helper()
 	hostIdeal := idealMix(hosts)
 	hostOut := mixPCM(t, hosts, s)
 	lag := alignLag(hostIdeal, hostOut, Channels())
 	shifted := make([]int16, len(hostOut))
 	copy(shifted, hostOut[max(0, lag)*Channels():])
-	return mixPCM(t, [][]int16{shifted, guest}, s), idealMix([][]int16{hostIdeal, guest})
+	return mixPackets(t, [][]int16{shifted, guest}, s), idealMix([][]int16{hostIdeal, guest})
 }

@@ -29,8 +29,58 @@ import (
 type CountingReceiver struct {
 	counts     sync.Map // snowflake.ID → *atomic.Int64
 	firstFrame sync.Map // snowflake.ID → time.Time
+	captures   sync.Map // snowflake.ID → *capture
 	done       chan struct{}
 	once       sync.Once
+}
+
+// capture keeps one user's packets as received, up to max, and counts the
+// frames missing between them.
+type capture struct {
+	mu        sync.Mutex
+	max       int
+	packets   [][]byte
+	seen      bool
+	sequence  uint16
+	timestamp uint32
+	missing   int
+}
+
+func (c *capture) add(pkt *voice.Packet) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if len(c.packets) >= c.max {
+		return
+	}
+	c.packets = append(c.packets, append([]byte(nil), pkt.Opus...))
+	step := int(pkt.Sequence - c.sequence)
+	// Loss only where sequence and timestamp skip alike, as the voice
+	// receiver counts it: a pause moves the timestamp alone.
+	if c.seen && step > 1 && step < 50 && pkt.Timestamp-c.timestamp == uint32(step)*960 {
+		c.missing += step - 1
+	}
+	if !c.seen || int16(pkt.Sequence-c.sequence) > 0 {
+		c.seen, c.sequence, c.timestamp = true, pkt.Sequence, pkt.Timestamp
+	}
+}
+
+// Capture starts keeping userID's next max packets, replacing any earlier
+// capture of that user.
+func (r *CountingReceiver) Capture(userID snowflake.ID, max int) {
+	r.captures.Store(userID, &capture{max: max})
+}
+
+// Captured returns the packets captured from userID so far and the frames
+// missing between them.
+func (r *CountingReceiver) Captured(userID snowflake.ID) (packets [][]byte, missing int) {
+	v, ok := r.captures.Load(userID)
+	if !ok {
+		return nil, 0
+	}
+	c := v.(*capture)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	return append([][]byte(nil), c.packets...), c.missing
 }
 
 func NewCountingReceiver() *CountingReceiver {
@@ -53,6 +103,10 @@ func (r *CountingReceiver) ReceiveOpusFrame(userID snowflake.ID, pkt *voice.Pack
 
 	// Record first-frame timestamp once per userID.
 	r.firstFrame.LoadOrStore(userID, time.Now())
+
+	if c, ok := r.captures.Load(userID); ok {
+		c.(*capture).add(pkt)
+	}
 	return nil
 }
 

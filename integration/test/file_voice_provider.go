@@ -167,3 +167,44 @@ func readDCAFrame(f *os.File) ([]byte, error) {
 	}
 	return buf, nil
 }
+
+// SamplePackets returns every Opus packet in the .dca files of samplesDir, as
+// strings for set lookups.
+func SamplePackets(samplesDir string) (map[string]struct{}, error) {
+	paths, err := filepath.Glob(filepath.Join(samplesDir, "*.dca"))
+	if err != nil {
+		return nil, err
+	}
+	packets := make(map[string]struct{})
+	for _, p := range paths {
+		if err := addSamplePackets(filepath.Clean(p), packets); err != nil {
+			return nil, err
+		}
+	}
+	return packets, nil
+}
+
+func addSamplePackets(path string, packets map[string]struct{}) (err error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if cerr := f.Close(); err == nil {
+			err = cerr
+		}
+	}()
+	if _, err := skipDCAHeader(f); err != nil {
+		return fmt.Errorf("%s: %w", path, err)
+	}
+	for {
+		frame, err := readDCAFrame(f)
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		if err != nil {
+			return fmt.Errorf("%s: %w", path, err)
+		}
+		packets[string(frame)] = struct{}{}
+	}
+}

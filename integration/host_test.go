@@ -55,6 +55,10 @@ func TestE1_OneCallerLifecycle(t *testing.T) {
 		t.Logf("E1: %d frames received", h.Listener.Receiver.FramesReceived(speakerID))
 	})
 
+	phase(t, "E27 copy route delivers the caller's packets unchanged", func(t *testing.T) {
+		assertCopiedUnchanged(t, speakerID)
+	})
+
 	phase(t, "E19 speaker deafened and still relaying", func(t *testing.T) {
 		requireDeafenPower(t, speakerID)
 		waitForDeaf(t, guildID, speakerID, true, deafWait,

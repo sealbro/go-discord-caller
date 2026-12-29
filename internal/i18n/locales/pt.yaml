@@ -69,6 +69,7 @@ raid.speakers_joined:
   one: "{{.Joined}} de {{.Count}} speaker entrou em seu canal."
   other: "{{.Joined}} de {{.Count}} speakers entraram em seus canais."
 raid.deafen_unavailable: "⚠️ Dica: mova o cargo do bot owner acima dos cargos dos bots speaker em Configurações do servidor → Cargos para reduzir a carga e o risco de falhas no áudio."
+raid.caller_role_broad: "⚠️ **{{.Holders}} de {{.Members}} membros em {{.Channel}} têm o cargo de captura.** Todos com ele são retransmitidos. Dê-o só aos membros que devem ser ouvidos, seus shot callers, não à raid inteira."
 raid.stopped: "⚫ **Voice raid parado.** Todos os speakers saíram dos seus canais."
 
 # ── Permissions warning ───────────────────────────────────────────────────────

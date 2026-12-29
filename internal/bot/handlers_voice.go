@@ -209,6 +209,9 @@ func (h *CommandHandlers) startHostRaid(e interactionReply, cmdCtx context.Conte
 			msg += "\n\n" + loc.T("raid.deafen_unavailable")
 		}
 		msg += h.speakersJoinedLine(loc, guildID, len(missing))
+		if warning := h.callerRoleWarning(guildID, loc); warning != "" {
+			msg += "\n\n" + warning
+		}
 		msg += h.priorityLines(guildID, loc)
 		msg += skipped
 		slog.InfoContext(cmdCtx, "voice raid started")
@@ -383,6 +386,17 @@ func (h *CommandHandlers) prioritySuggestion(guildID snowflake.ID, loc *i18n.Loc
 		lines += "\n" + loc.T("raid.priority_permission_tip", "Role", "<@&"+s.RoleLacksPriority.String()+">")
 	}
 	return lines
+}
+
+// callerRoleWarning asks managers to keep the caller role to those who should
+// be heard, naming a relayed channel where most members hold it; empty when
+// none does.
+func (h *CommandHandlers) callerRoleWarning(guildID snowflake.ID, loc *i18n.Localizer) string {
+	b, tooBroad := h.manager.CallerRoleTooBroad(guildID)
+	if !tooBroad {
+		return ""
+	}
+	return loc.T("raid.caller_role_broad", "Holders", b.Holders, "Members", b.Members, "Channel", "<#"+b.ChannelID.String()+">")
 }
 
 // followUpNoCallerRole refuses a raid that has no caller role. An administrator

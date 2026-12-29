@@ -69,6 +69,7 @@ raid.speakers_joined:
   one: "{{.Joined}} speaker sur {{.Count}} a rejoint son salon."
   other: "{{.Joined}} speakers sur {{.Count}} ont rejoint leurs salons."
 raid.deafen_unavailable: "⚠️ Astuce : placez le rôle du bot owner au-dessus des rôles des bots speaker dans Paramètres du serveur → Rôles pour réduire la charge et le risque de coupures audio."
+raid.caller_role_broad: "⚠️ **{{.Holders}} membres sur {{.Members}} dans {{.Channel}} ont le rôle de capture.** Tous ceux qui l'ont sont relayés. Donnez-le seulement aux membres qui doivent être entendus, vos shot callers, pas à tout le raid."
 raid.stopped: "⚫ **Voice raid arrêté.** Tous les speakers ont quitté leurs salons."
 
 # ── Permissions warning ───────────────────────────────────────────────────────

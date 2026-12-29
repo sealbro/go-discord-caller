@@ -69,6 +69,7 @@ raid.speakers_joined:
   one: "{{.Joined}} von {{.Count}} Speaker hat seinen Kanal betreten."
   other: "{{.Joined}} von {{.Count}} Speakern sind ihren Kanälen beigetreten."
 raid.deafen_unavailable: "⚠️ Tipp: Ziehe die Rolle des Owner-Bots unter Servereinstellungen → Rollen über die Rollen der Speaker-Bots, um die Last zu senken und Audiostörungen vorzubeugen."
+raid.caller_role_broad: "⚠️ **{{.Holders}} von {{.Members}} Mitgliedern in {{.Channel}} haben die Aufnahmerolle.** Alle mit dieser Rolle werden übertragen. Gib sie nur Mitgliedern, die gehört werden sollen, also den Shotcallern, nicht dem ganzen Raid."
 raid.stopped: "⚫ **Voice-Raid gestoppt.** Alle Speaker haben ihre Kanäle verlassen."
 
 # ── Permissions warning ───────────────────────────────────────────────────────

@@ -51,6 +51,9 @@ func (h *CommandHandlers) statusContent(status guild.Status, v statusViewer, loc
 	if status.Session == nil {
 		return content
 	}
+	if warning := h.callerRoleWarning(status.GuildID, loc); warning != "" {
+		content += "\n" + warning + "\n"
+	}
 	if lines := h.prioritySuggestion(status.GuildID, loc); lines != "" {
 		content += "\n" + lines + "\n" + loc.T("priority.desktop_only") + "\n"
 	} else if status.PriorityMode {

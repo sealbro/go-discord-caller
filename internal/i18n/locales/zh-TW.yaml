@@ -68,6 +68,7 @@ priority.suggest_setup: "開啟前，每位指揮在 Discord 桌面應用程式�
 raid.speakers_joined:
   other: "{{.Count}} 個播報機器人中有 {{.Joined}} 個已進入頻道。"
 raid.deafen_unavailable: "⚠️ 提示：在 伺服器設定 → 身分組 中把主機器人的身分組移到播報機器人的身分組之上，可降低負載和音訊斷續的風險。"
+raid.caller_role_broad: "⚠️ **{{.Channel}} 中的 {{.Members}} 名成員裡有 {{.Holders}} 名擁有收音身分組。** 擁有它的人都會被轉播。只把它給需要被聽到的成員，也就是指揮，不要給整個團隊。"
 raid.stopped: "⚫ **語音團戰已停止。** 所有播報機器人都已離開頻道。"
 
 # ── Permissions warning ───────────────────────────────────────────────────────

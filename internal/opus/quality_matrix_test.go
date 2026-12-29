@@ -4,6 +4,7 @@ package opus
 
 import (
 	"encoding/binary"
+	"encoding/csv"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,7 +12,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"strconv"
 	"strings"
 	"testing"
@@ -24,8 +24,8 @@ import (
 // `make test-quality`. Environment:
 //
 //	QUALITY_OUT              output directory (default quality-out)
-//	VISQOL                   path to a ViSQOL v3 binary; scores MOS when set
-//	VISQOL_MODEL             its audio-mode model file, if not found by default
+//	VISQOL                   path to a ViSQOL v3 binary (C++ visqol or visqol-jax);
+//	                         adds MOS-LQO in audio and speech mode when set
 //	QUALITY_UPDATE_BASELINE  1 rewrites testdata/quality_baseline.json
 
 const (
@@ -41,7 +41,6 @@ var (
 	qualityCallers  = []int{2, 3, 4}
 	qualityChains   = []string{"mix", "relay"}
 	qualityFEC      = []bool{true, false}
-	mosPattern      = regexp.MustCompile(`MOS-LQO:\s+([0-9.]+)`)
 )
 
 type qualityCase struct {
@@ -52,7 +51,10 @@ type qualityCase struct {
 	Chain    string       `json:"chain"`
 	FEC      bool         `json:"fec"`
 	Score    qualityScore `json:"score"`
-	MOS      *float64     `json:"mos,omitempty"`
+	// MOS is ViSQOL's audio mode (fullband, saturates near 4.75); SpeechMOS
+	// its speech mode (up to 8 kHz, with voice activity detection).
+	MOS       *float64 `json:"mos,omitempty"`
+	SpeechMOS *float64 `json:"speech_mos,omitempty"`
 }
 
 func TestQualityMatrix(t *testing.T) {
@@ -75,14 +77,6 @@ func TestQualityMatrix(t *testing.T) {
 							qc.Score = scoreAgainst(ideal, out, tc.channels)
 							dir := filepath.Join(outDir, qc.Name)
 							writeCaseAudio(t, dir, ideal, out, qc.Score.Lag, tc.channels)
-							if visqol != "" {
-								mos, err := runVisqol(visqol, dir)
-								if err != nil {
-									t.Errorf("%s: visqol: %v", qc.Name, err)
-								} else {
-									qc.MOS = &mos
-								}
-							}
 							results = append(results, qc)
 						}
 					}
@@ -91,6 +85,9 @@ func TestQualityMatrix(t *testing.T) {
 		})
 	}
 
+	if visqol != "" {
+		scoreWithVisqol(t, visqol, outDir, results)
+	}
 	writeReport(t, outDir, results)
 	if os.Getenv("QUALITY_UPDATE_BASELINE") == "1" {
 		if err := os.MkdirAll(filepath.Dir(baselinePath), 0o750); err != nil {
@@ -172,23 +169,91 @@ func writeWAV(t *testing.T, path string, pcm []int16, ch int) {
 	}
 }
 
-func runVisqol(bin, dir string) (float64, error) {
-	args := []string{
-		"--reference_file", filepath.Join(dir, "ideal.wav"),
-		"--degraded_file", filepath.Join(dir, "out.wav"),
-	}
-	if model := os.Getenv("VISQOL_MODEL"); model != "" {
-		args = append(args, "--similarity_to_quality_model", model)
-	}
-	out, err := exec.Command(bin, args...).CombinedOutput()
+// scoreWithVisqol scores every case in one batch per mode, so ViSQOL loads
+// its model once rather than once per case.
+func scoreWithVisqol(t *testing.T, bin, outDir string, results []qualityCase) {
+	t.Helper()
+	abs, err := filepath.Abs(outDir)
 	if err != nil {
-		return 0, fmt.Errorf("%w: %s", err, strings.TrimSpace(string(out)))
+		t.Fatalf("abs %s: %v", outDir, err)
 	}
-	m := mosPattern.FindSubmatch(out)
-	if m == nil {
-		return 0, fmt.Errorf("no MOS-LQO in output: %s", strings.TrimSpace(string(out)))
+	pairs := [][]string{{"reference", "degraded"}}
+	for _, r := range results {
+		dir := filepath.Join(abs, r.Name)
+		pairs = append(pairs, []string{filepath.Join(dir, "ideal.wav"), filepath.Join(dir, "out.wav")})
 	}
-	return strconv.ParseFloat(string(m[1]), 64)
+	pairsPath := filepath.Join(abs, "visqol-pairs.csv")
+	writeCSV(t, pairsPath, pairs)
+
+	for _, mode := range []struct {
+		name  string
+		flags []string
+		set   func(*qualityCase, float64)
+	}{
+		{"audio", nil, func(c *qualityCase, v float64) { c.MOS = &v }},
+		{"speech", []string{"--use_speech_mode"}, func(c *qualityCase, v float64) { c.SpeechMOS = &v }},
+	} {
+		resultsPath := filepath.Join(abs, "visqol-"+mode.name+".csv")
+		if err := os.Remove(resultsPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			t.Fatalf("remove %s: %v", resultsPath, err)
+		}
+		args := append([]string{"--batch_input_csv", pairsPath, "--results_csv", resultsPath}, mode.flags...)
+		if out, err := exec.Command(bin, args...).CombinedOutput(); err != nil {
+			t.Fatalf("visqol %s mode: %v: %s", mode.name, err, strings.TrimSpace(string(out)))
+		}
+		mos := readVisqolResults(t, resultsPath)
+		for i := range results {
+			v, ok := mos[pairs[i+1][1]]
+			if !ok {
+				t.Fatalf("visqol %s mode: no score for %s", mode.name, results[i].Name)
+			}
+			mode.set(&results[i], v)
+		}
+	}
+}
+
+// readVisqolResults maps each degraded file to its MOS-LQO.
+func readVisqolResults(t *testing.T, path string) map[string]float64 {
+	t.Helper()
+	f, err := os.Open(filepath.Clean(path))
+	if err != nil {
+		t.Fatalf("open %s: %v", path, err)
+	}
+	defer func() { _ = f.Close() }()
+	rows, err := csv.NewReader(f).ReadAll()
+	if err != nil || len(rows) == 0 {
+		t.Fatalf("read %s: %v", path, err)
+	}
+	col := map[string]int{}
+	for i, name := range rows[0] {
+		col[name] = i
+	}
+	deg, okDeg := col["degraded"]
+	mosCol, okMOS := col["moslqo"]
+	if !okDeg || !okMOS {
+		t.Fatalf("%s: header %v has no degraded or moslqo column", path, rows[0])
+	}
+	out := make(map[string]float64, len(rows)-1)
+	for _, row := range rows[1:] {
+		v, err := strconv.ParseFloat(row[mosCol], 64)
+		if err != nil {
+			t.Fatalf("%s: moslqo %q: %v", path, row[mosCol], err)
+		}
+		out[row[deg]] = v
+	}
+	return out
+}
+
+func writeCSV(t *testing.T, path string, rows [][]string) {
+	t.Helper()
+	var b strings.Builder
+	w := csv.NewWriter(&b)
+	if err := w.WriteAll(rows); err != nil {
+		t.Fatalf("csv %s: %v", path, err)
+	}
+	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil {
+		t.Fatalf("write %s: %v", path, err)
+	}
 }
 
 func writeReport(t *testing.T, outDir string, results []qualityCase) {
@@ -199,19 +264,23 @@ func writeReport(t *testing.T, outDir string, results []qualityCase) {
 	writeJSON(t, filepath.Join(outDir, "report.json"), results)
 
 	var b strings.Builder
-	b.WriteString("| case | SI-SDR dB | level dB | clipped | MOS |\n|---|---:|---:|---:|---:|\n")
+	b.WriteString("| case | SI-SDR dB | level dB | clipped | MOS audio | MOS speech |\n|---|---:|---:|---:|---:|---:|\n")
 	for _, r := range results {
-		mos := "-"
-		if r.MOS != nil {
-			mos = fmt.Sprintf("%.2f", *r.MOS)
-		}
-		fmt.Fprintf(&b, "| %s | %.1f | %+.2f | %d | %s |\n", r.Name, r.Score.SISDR, r.Score.LevelDB, r.Score.Clipped, mos)
+		fmt.Fprintf(&b, "| %s | %.1f | %+.2f | %d | %s | %s |\n",
+			r.Name, r.Score.SISDR, r.Score.LevelDB, r.Score.Clipped, formatMOS(r.MOS), formatMOS(r.SpeechMOS))
 	}
 	path := filepath.Join(outDir, "report.md")
 	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil {
 		t.Fatalf("write %s: %v", path, err)
 	}
 	t.Logf("report: %s\n%s", path, b.String())
+}
+
+func formatMOS(v *float64) string {
+	if v == nil {
+		return "-"
+	}
+	return fmt.Sprintf("%.2f", *v)
 }
 
 func writeJSON(t *testing.T, path string, v any) {
@@ -253,8 +322,14 @@ func compareBaseline(t *testing.T, results []qualityCase) {
 		if r.Score.SISDR < b.Score.SISDR-sisdrTolerance {
 			t.Errorf("%s: SI-SDR %.1f dB, baseline %.1f dB", r.Name, r.Score.SISDR, b.Score.SISDR)
 		}
-		if r.MOS != nil && b.MOS != nil && *r.MOS < *b.MOS-mosTolerance {
-			t.Errorf("%s: MOS %.2f, baseline %.2f", r.Name, *r.MOS, *b.MOS)
-		}
+		checkMOS(t, r.Name, "audio", r.MOS, b.MOS)
+		checkMOS(t, r.Name, "speech", r.SpeechMOS, b.SpeechMOS)
+	}
+}
+
+func checkMOS(t *testing.T, name, mode string, got, base *float64) {
+	t.Helper()
+	if got != nil && base != nil && *got < *base-mosTolerance {
+		t.Errorf("%s: %s MOS %.2f, baseline %.2f", name, mode, *got, *base)
 	}
 }

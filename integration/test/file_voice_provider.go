@@ -177,7 +177,7 @@ func SamplePackets(samplesDir string) (map[string]struct{}, error) {
 	}
 	packets := make(map[string]struct{})
 	for _, p := range paths {
-		if err := addSamplePackets(filepath.Clean(p), packets); err != nil {
+		if err := addSamplePackets(p, packets); err != nil {
 			return nil, err
 		}
 	}
@@ -185,7 +185,7 @@ func SamplePackets(samplesDir string) (map[string]struct{}, error) {
 }
 
 func addSamplePackets(path string, packets map[string]struct{}) (err error) {
-	f, err := os.Open(path)
+	f, err := os.Open(filepath.Clean(path))
 	if err != nil {
 		return err
 	}

@@ -59,7 +59,7 @@ func (c *capture) add(pkt *voice.Packet) {
 	if c.seen && step > 1 && step < 50 && pkt.Timestamp-c.timestamp == uint32(step)*960 {
 		c.missing += step - 1
 	}
-	if !c.seen || int16(pkt.Sequence-c.sequence) > 0 {
+	if d := pkt.Sequence - c.sequence; !c.seen || (d != 0 && d < 1<<15) {
 		c.seen, c.sequence, c.timestamp = true, pkt.Sequence, pkt.Timestamp
 	}
 }

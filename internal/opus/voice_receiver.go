@@ -205,6 +205,13 @@ const maxMissingFrames = 50
 // (audioSourceCap), and a longer run would be mostly invented audio.
 const maxRecoveredFrames = 2
 
+// sequenceAfter reports whether RTP sequence number b comes after a, allowing
+// for wraparound: b is ahead when it is less than half the number space on.
+func sequenceAfter(a, b uint16) bool {
+	d := b - a
+	return d != 0 && d < 1<<15
+}
+
 // missingBetween returns how many frames are missing between prev and the
 // packet with sequence seq and timestamp ts. Only a run where both advance by
 // the same number of frames is loss: across a pause in speech Discord sends
@@ -432,7 +439,7 @@ func (v *VoiceReceiver) recordArrival(userID snowflake.ID, sequence uint16, time
 	}
 	// A late packet leaves the stream position where it was, or the next
 	// in-order packet would count it missing again.
-	if !seen || int16(sequence-prev.sequence) > 0 {
+	if !seen || sequenceAfter(prev.sequence, sequence) {
 		v.lastArrivals[userID] = arrival{at: at, timestamp: timestamp, sequence: sequence}
 	}
 	v.cacheMu.Unlock()

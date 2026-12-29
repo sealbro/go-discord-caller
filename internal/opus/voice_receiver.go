@@ -182,14 +182,33 @@ type VoiceReceiver struct {
 	cachedUserID  snowflake.ID
 	cachedTargets []*SourceBuffer
 
-	// Each user's previous packet, for gdc.opus.receive.interval. Guarded by
-	// cacheMu: CleanupUser deletes from it on the gateway goroutine.
+	// Each user's previous packet, for gdc.opus.receive.interval and
+	// gdc.opus.receive.frames.missing.total. Guarded by cacheMu: CleanupUser
+	// deletes from it on the gateway goroutine.
 	lastArrivals map[snowflake.ID]arrival
 }
 
 type arrival struct {
 	at        time.Time
 	timestamp uint32
+	sequence  uint16
+}
+
+// maxMissingFrames is the longest run of missing frames counted as loss; a
+// longer one (a second of audio) is a restarted stream.
+const maxMissingFrames = 50
+
+// missingBetween returns how many frames are missing between prev and the
+// packet with sequence seq and timestamp ts. Only a run where both advance by
+// the same number of frames is loss: across a pause in speech Discord sends
+// nothing, so the timestamp jumps while the sequence does not, and a late or
+// repeated packet moves the sequence backwards.
+func missingBetween(prev arrival, seq uint16, ts uint32) int {
+	step := int(seq - prev.sequence)
+	if step < 2 || step > maxMissingFrames+1 || ts-prev.timestamp != uint32(step)*mixerFrameSize {
+		return 0
+	}
+	return step - 1
 }
 
 // NewVoiceReceiver constructs a VoiceReceiver. The wiring code must call
@@ -232,7 +251,7 @@ func (v *VoiceReceiver) ReceiveOpusFrame(userID snowflake.ID, packet *voice.Pack
 		return nil
 	}
 
-	v.recordReceiveInterval(userID, packet.Timestamp, receivedAt)
+	v.recordArrival(userID, packet.Sequence, packet.Timestamp, receivedAt)
 
 	// Decode + multicast inline on disgo's UDP goroutine. Frames received before
 	// the FanoutHandle is Installed (brief pre-install window) are silently dropped.
@@ -361,20 +380,31 @@ func (v *VoiceReceiver) recordReceiveLatency(start time.Time) {
 	v.metrics.RecordReceive(float64(time.Since(start).Microseconds()) / 1000.0)
 }
 
-// recordReceiveInterval records the time since userID's previous packet when
-// the two are consecutive frames by RTP timestamp. A larger step is a pause in
-// speech — Discord sends nothing during silence — not uneven delivery.
-func (v *VoiceReceiver) recordReceiveInterval(userID snowflake.ID, timestamp uint32, at time.Time) {
+// recordArrival records the time since userID's previous packet when the two
+// are consecutive frames by RTP timestamp, and counts the frames missing
+// between them. A larger timestamp step alone is a pause in speech — Discord
+// sends nothing during silence — not uneven delivery.
+func (v *VoiceReceiver) recordArrival(userID snowflake.ID, sequence uint16, timestamp uint32, at time.Time) {
 	v.cacheMu.Lock()
 	prev, seen := v.lastArrivals[userID]
 	if v.lastArrivals == nil {
 		v.lastArrivals = make(map[snowflake.ID]arrival)
 	}
-	v.lastArrivals[userID] = arrival{at: at, timestamp: timestamp}
+	// A late packet leaves the stream position where it was, or the next
+	// in-order packet would count it missing again.
+	if !seen || int16(sequence-prev.sequence) > 0 {
+		v.lastArrivals[userID] = arrival{at: at, timestamp: timestamp, sequence: sequence}
+	}
 	v.cacheMu.Unlock()
 
-	if seen && timestamp-prev.timestamp == mixerFrameSize {
+	if !seen {
+		return
+	}
+	if timestamp-prev.timestamp == mixerFrameSize {
 		v.metrics.RecordReceiveInterval(float64(at.Sub(prev.at).Microseconds()) / 1000.0)
+	}
+	if missing := missingBetween(prev, sequence, timestamp); missing > 0 {
+		v.metrics.RecordReceiveFramesMissing(missing)
 	}
 }
 

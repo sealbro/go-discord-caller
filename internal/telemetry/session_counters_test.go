@@ -286,6 +286,8 @@ func TestQuietCounters_EveryConvertedCounter(t *testing.T) {
 		{"encoded bytes", "gdc.mixer.encoded.bytes.total", func(m *Metrics) { m.Opus.For("708").RecordEncodedBytes(1) }},
 		{"frame lost", "gdc.opus.source.frames.lost.total", func(m *Metrics) { m.Opus.For("708").RecordSourceFramesLost() }},
 		{"frame lost with region", "gdc.opus.source.frames.lost.total", func(m *Metrics) { m.Opus.For("708").WithRegion("weu").RecordSourceFramesLost() }},
+		{"frame missing", "gdc.opus.receive.frames.missing.total", func(m *Metrics) { m.Opus.For("708").RecordReceiveFramesMissing(1) }},
+		{"frame missing with region", "gdc.opus.receive.frames.missing.total", func(m *Metrics) { m.Opus.For("708").WithRegion("weu").RecordReceiveFramesMissing(1) }},
 	} {
 		name, record := tc.name, tc.record
 		t.Run(tc.label, func(t *testing.T) {

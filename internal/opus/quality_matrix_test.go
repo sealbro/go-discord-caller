@@ -44,7 +44,8 @@ var (
 	// mix: a listener hears one mixer's packets, a channel mixer's or a host
 	// relay mixer's that a guest passes through unchanged (listener and guest
 	// star modes). relay: the guest decodes the host's packets and mixes them
-	// again with its own callers.
+	// again with its own callers. ingress, run only under loss: the loss is
+	// on each caller's way to the bot instead, filled by the receiver.
 	qualityChains = []string{"mix", "relay"}
 	qualityFEC    = []bool{true, false}
 	qualityLosses = []packetLoss{
@@ -105,6 +106,9 @@ func TestQualityMatrix(t *testing.T) {
 						run(t, qc, l)
 					}
 				}
+			}
+			for _, l := range qualityLosses {
+				run(t, qualityCase{Channels: tc.channels, Chain: "ingress", FEC: true, Callers: 2, Bitrate: DefaultBitrate, Loss: l.name}, l)
 			}
 		})
 	}
@@ -180,6 +184,9 @@ func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []in
 		frames = lossFrames
 	}
 	sources := speechSources(t, qc.Callers+1, frames)
+	if qc.Chain == "ingress" {
+		return ingressCase(t, sources[:qc.Callers], l, qc.Bitrate)
+	}
 	s := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC}
 	host := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC || qc.SplitFEC}
 	var packets [][]byte
@@ -191,14 +198,83 @@ func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []in
 		hosts := sources[:qc.Callers]
 		packets, ideal = mixPackets(t, hosts, s), idealMix(hosts)
 	})
-	lost := lostPackets(len(packets), l)
+	lost := lostPackets(len(packets), l, 0)
+	return ideal, decodeAsListener(t, packets, lost, true), lostShare(lost)
+}
+
+// ingressCase sends each caller's speech, encoded as a Discord client does,
+// through a real receiver with its own loss pattern, mixes what reached the
+// mixer inputs, and decodes the mix losslessly. The ideal mixes the callers'
+// lossless decodes.
+func ingressCase(t *testing.T, sources [][]int16, l packetLoss, bitrate int) (ideal, out []int16, lostPct float64) {
+	t.Helper()
+	clean := make([][]int16, len(sources))
+	received := make([][]int16, len(sources))
+	for i, src := range sources {
+		packets := clientPackets(t, src)
+		lost := lostPackets(len(packets), l, uint64(i))
+		lostPct += lostShare(lost) / float64(len(sources))
+		lostAt := map[int]bool{}
+		for j, x := range lost {
+			if x {
+				lostAt[j] = true
+			}
+		}
+		clean[i] = decodeOpusFrames(t, packets)
+		got, _ := receiveWithLoss(t, packets, lostAt)
+		received[i] = onTimeline(t, got, lost)
+	}
+	synctest.Test(t, func(t *testing.T) {
+		out = mixPCM(t, received, mixSettings{bitrate: bitrate})
+	})
+	return idealMix(clean), out, lostPct
+}
+
+// onTimeline puts the frames that reached a mixer input back in their 20 ms
+// slots, as the mixer's clock does: a run of lost frames the receiver did not
+// fill is silence for its length, not a skip. A run is filled when it is
+// short enough and packets arrived on both sides of it, the earlier one
+// giving the receiver the stream position and the later one revealing it.
+func onTimeline(t *testing.T, frames []int16, lost []bool) []int16 {
+	t.Helper()
+	frameLen := PCMLen()
+	out := make([]int16, len(lost)*frameLen)
+	next := 0
+	for i := 0; i < len(lost); {
+		run := 1
+		if lost[i] {
+			for i+run < len(lost) && lost[i+run] {
+				run++
+			}
+			filled := i > 0 && i+run < len(lost) && run <= maxRecoveredFrames
+			if !filled {
+				i += run
+				continue
+			}
+		}
+		for range run {
+			if (next+1)*frameLen > len(frames) {
+				t.Fatalf("timeline: frames run out at slot %d", i)
+			}
+			copy(out[i*frameLen:], frames[next*frameLen:(next+1)*frameLen])
+			next++
+			i++
+		}
+	}
+	if next*frameLen != len(frames) {
+		t.Fatalf("timeline placed %d of %d frames", next, len(frames)/frameLen)
+	}
+	return out
+}
+
+func lostShare(lost []bool) float64 {
 	dropped := 0
 	for _, x := range lost {
 		if x {
 			dropped++
 		}
 	}
-	return ideal, decodeAsListener(t, packets, lost, true), 100 * float64(dropped) / float64(len(packets))
+	return 100 * float64(dropped) / float64(len(lost))
 }
 
 // writeCaseAudio writes ideal.wav and out.wav, with out shifted back by its

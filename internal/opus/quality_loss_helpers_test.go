@@ -20,16 +20,17 @@ type packetLoss struct {
 
 var noLoss = packetLoss{name: "noloss"}
 
-// lostPackets marks n packets lost or not, the same for every run. A bursty
+// lostPackets marks n packets lost or not, the same for every run with the
+// same seed; give each independent stream its own. A bursty
 // pattern is a two-state Gilbert model: from received, a loss starts with
 // probability rate/(burst*(1-rate)); a loss run ends with probability 1/burst,
 // which keeps the average at rate.
-func lostPackets(n int, l packetLoss) []bool {
+func lostPackets(n int, l packetLoss, seed uint64) []bool {
 	lost := make([]bool, n)
 	if l.rate == 0 {
 		return lost
 	}
-	rng := rand.New(rand.NewPCG(1, 2))
+	rng := rand.New(rand.NewPCG(1, 2+seed))
 	start, end := l.rate, 1-l.rate
 	if l.burst > 1 {
 		start, end = l.rate/(l.burst*(1-l.rate)), 1/l.burst

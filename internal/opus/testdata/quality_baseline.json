@@ -1336,6 +1336,78 @@
     "speech_mos": 4.0537014
   },
   {
+    "name": "mono-ingress-2callers-64k-fec-loss2",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "ingress",
+    "fec": true,
+    "loss": "loss2",
+    "lost_pct": 1.5333333333333332,
+    "score": {
+      "lag": 312,
+      "si_sdr": 15.418436526382603,
+      "level_db": -0.05667278827176181,
+      "clipped": 0
+    },
+    "mos": 4.69764614,
+    "speech_mos": 4.44367743
+  },
+  {
+    "name": "mono-ingress-2callers-64k-fec-loss5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "ingress",
+    "fec": true,
+    "loss": "loss5",
+    "lost_pct": 4.6,
+    "score": {
+      "lag": 312,
+      "si_sdr": 14.664218167660612,
+      "level_db": -0.09726106647172598,
+      "clipped": 0
+    },
+    "mos": 4.66875744,
+    "speech_mos": 4.41930389
+  },
+  {
+    "name": "mono-ingress-2callers-64k-fec-loss10",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "ingress",
+    "fec": true,
+    "loss": "loss10",
+    "lost_pct": 9.533333333333335,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.414578505316943,
+      "level_db": -0.22407338893637052,
+      "clipped": 0
+    },
+    "mos": 4.58927822,
+    "speech_mos": 4.17634916
+  },
+  {
+    "name": "mono-ingress-2callers-64k-fec-burst5",
+    "channels": 1,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "ingress",
+    "fec": true,
+    "loss": "burst5",
+    "lost_pct": 4.933333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 10.49736137223897,
+      "level_db": -0.28603081446267503,
+      "clipped": 0
+    },
+    "mos": 4.46572208,
+    "speech_mos": 3.82615566
+  },
+  {
     "name": "stereo-mix-2callers-32k-fec",
     "channels": 2,
     "bitrate": 32000,
@@ -2670,5 +2742,77 @@
     },
     "mos": 4.60756588,
     "speech_mos": 4.11411333
+  },
+  {
+    "name": "stereo-ingress-2callers-64k-fec-loss2",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "ingress",
+    "fec": true,
+    "loss": "loss2",
+    "lost_pct": 1.5333333333333332,
+    "score": {
+      "lag": 312,
+      "si_sdr": 15.169468033618255,
+      "level_db": -0.04594025659295769,
+      "clipped": 0
+    },
+    "mos": 4.68259907,
+    "speech_mos": 4.43693733
+  },
+  {
+    "name": "stereo-ingress-2callers-64k-fec-loss5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "ingress",
+    "fec": true,
+    "loss": "loss5",
+    "lost_pct": 4.6,
+    "score": {
+      "lag": 312,
+      "si_sdr": 14.444663402250084,
+      "level_db": -0.08199204897527043,
+      "clipped": 0
+    },
+    "mos": 4.65561962,
+    "speech_mos": 4.40245056
+  },
+  {
+    "name": "stereo-ingress-2callers-64k-fec-loss10",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "ingress",
+    "fec": true,
+    "loss": "loss10",
+    "lost_pct": 9.533333333333335,
+    "score": {
+      "lag": 312,
+      "si_sdr": 12.375982254181228,
+      "level_db": -0.20372377922968693,
+      "clipped": 0
+    },
+    "mos": 4.57112789,
+    "speech_mos": 4.1723175
+  },
+  {
+    "name": "stereo-ingress-2callers-64k-fec-burst5",
+    "channels": 2,
+    "bitrate": 64000,
+    "callers": 2,
+    "chain": "ingress",
+    "fec": true,
+    "loss": "burst5",
+    "lost_pct": 4.933333333333334,
+    "score": {
+      "lag": 312,
+      "si_sdr": 10.529289098374699,
+      "level_db": -0.2818034262435464,
+      "clipped": 0
+    },
+    "mos": 4.48707867,
+    "speech_mos": 3.84486032
   }
 ]

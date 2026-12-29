@@ -41,9 +41,13 @@ const (
 var (
 	qualityBitrates = []int{32000, 64000, 96000, 128000}
 	qualityCallers  = []int{2, 3, 4}
-	qualityChains   = []string{"mix", "relay"}
-	qualityFEC      = []bool{true, false}
-	qualityLosses   = []packetLoss{
+	// mix: a listener hears one mixer's packets, a channel mixer's or a host
+	// relay mixer's that a guest passes through unchanged (listener and guest
+	// star modes). relay: the guest decodes the host's packets and mixes them
+	// again with its own callers.
+	qualityChains = []string{"mix", "relay"}
+	qualityFEC    = []bool{true, false}
+	qualityLosses = []packetLoss{
 		{name: "loss2", rate: 0.02, burst: 1},
 		{name: "loss5", rate: 0.05, burst: 1},
 		{name: "loss10", rate: 0.10, burst: 1},

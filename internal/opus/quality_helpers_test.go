@@ -134,26 +134,27 @@ func idealMix(sources [][]int16) []int16 {
 	return out
 }
 
-// relayChain is relayChainPackets with the guest's output decoded.
+// relayChain is relayChainPackets with both mixers set alike and the guest's
+// output decoded.
 func relayChain(t *testing.T, hosts [][]int16, guest []int16, s mixSettings) (out, ideal []int16) {
 	t.Helper()
-	packets, ideal := relayChainPackets(t, hosts, guest, s)
+	packets, ideal := relayChainPackets(t, hosts, guest, s, s)
 	return decodeOpusFrames(t, packets), ideal
 }
 
 // relayChainPackets runs the host-to-guest relay: the host relay mixer mixes
-// hosts (two or more, or it would forward the client's packets untouched),
-// its output is decoded as the guest's relay bridge does and mixed again with
-// the guest's own caller. It returns the guest mixer's packets and their
+// hosts (two or more, or it would forward the client's packets untouched)
+// with hostMix, its output is decoded as the guest's relay bridge does and
+// mixed again with the guest's own caller with guestMix. It returns the guest mixer's packets and their
 // ideal, the unencoded two-stage mix. The host output is shifted back by the
 // encoder's delay first, as the real chain's alignment does not matter to a
 // listener but would to a waveform score.
-func relayChainPackets(t *testing.T, hosts [][]int16, guest []int16, s mixSettings) (packets [][]byte, ideal []int16) {
+func relayChainPackets(t *testing.T, hosts [][]int16, guest []int16, hostMix, guestMix mixSettings) (packets [][]byte, ideal []int16) {
 	t.Helper()
 	hostIdeal := idealMix(hosts)
-	hostOut := mixPCM(t, hosts, s)
+	hostOut := mixPCM(t, hosts, hostMix)
 	lag := alignLag(hostIdeal, hostOut, Channels())
 	shifted := make([]int16, len(hostOut))
 	copy(shifted, hostOut[max(0, lag)*Channels():])
-	return mixPackets(t, [][]int16{shifted, guest}, s), idealMix([][]int16{hostIdeal, guest})
+	return mixPackets(t, [][]int16{shifted, guest}, guestMix), idealMix([][]int16{hostIdeal, guest})
 }

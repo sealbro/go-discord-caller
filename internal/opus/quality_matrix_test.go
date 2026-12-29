@@ -52,12 +52,15 @@ var (
 )
 
 type qualityCase struct {
-	Name     string       `json:"name"`
-	Channels int          `json:"channels"`
-	Bitrate  int          `json:"bitrate"`
-	Callers  int          `json:"callers"`
-	Chain    string       `json:"chain"`
-	FEC      bool         `json:"fec"`
+	Name     string `json:"name"`
+	Channels int    `json:"channels"`
+	Bitrate  int    `json:"bitrate"`
+	Callers  int    `json:"callers"`
+	Chain    string `json:"chain"`
+	FEC      bool   `json:"fec"` // on the mixer the listener hears
+	// SplitFEC turns FEC off on the host relay mixer only, whose output
+	// reaches the guest in-process and so is never lost.
+	SplitFEC bool         `json:"split_fec,omitempty"`
 	Loss     string       `json:"loss,omitempty"`
 	LostPct  float64      `json:"lost_pct,omitempty"` // share actually dropped
 	Score    qualityScore `json:"score"`
@@ -84,8 +87,7 @@ func TestQualityMatrix(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			useChannels(t, tc.channels)
 			for _, chain := range qualityChains {
-				for _, fec := range qualityFEC {
-					base := qualityCase{Channels: tc.channels, Chain: chain, FEC: fec}
+				for _, base := range fecVariants(tc.channels, chain) {
 					for _, callers := range qualityCallers {
 						for _, bitrate := range qualityBitrates {
 							qc := base
@@ -125,8 +127,25 @@ func orDefault(v, fallback string) string {
 	return v
 }
 
+// fecVariants are the FEC settings a chain is run with: on and off, and for
+// the relay chain also split.
+func fecVariants(channels int, chain string) []qualityCase {
+	var out []qualityCase
+	for _, fec := range qualityFEC {
+		out = append(out, qualityCase{Channels: channels, Chain: chain, FEC: fec})
+	}
+	if chain == "relay" {
+		out = append(out, qualityCase{Channels: channels, Chain: chain, FEC: true, SplitFEC: true})
+	}
+	return out
+}
+
 func caseName(qc qualityCase, l packetLoss) string {
-	name := fmt.Sprintf("%s-%s-%dcallers-%dk-%s", channelName(qc.Channels), qc.Chain, qc.Callers, qc.Bitrate/1000, fecName(qc.FEC))
+	fec := fecName(qc.FEC)
+	if qc.SplitFEC {
+		fec = "splitfec"
+	}
+	name := fmt.Sprintf("%s-%s-%dcallers-%dk-%s", channelName(qc.Channels), qc.Chain, qc.Callers, qc.Bitrate/1000, fec)
 	if l.rate > 0 {
 		name += "-" + l.name
 	}
@@ -158,10 +177,11 @@ func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []in
 	}
 	sources := speechSources(t, qc.Callers+1, frames)
 	s := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC}
+	host := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC || qc.SplitFEC}
 	var packets [][]byte
 	synctest.Test(t, func(t *testing.T) {
 		if qc.Chain == "relay" {
-			packets, ideal = relayChainPackets(t, sources[:qc.Callers], sources[qc.Callers], s)
+			packets, ideal = relayChainPackets(t, sources[:qc.Callers], sources[qc.Callers], host, s)
 			return
 		}
 		hosts := sources[:qc.Callers]

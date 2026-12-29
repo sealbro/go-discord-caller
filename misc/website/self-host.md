@@ -36,7 +36,7 @@ docker run -d \
   sealbro/go-discord-caller
 ```
 
-Create the owner bot and one speaker bot per squad channel in the Discord Developer Portal first: the [README on GitHub](https://github.com/sealbro/go-discord-caller#discord-app-setup) walks through it, with every environment variable.
+Create the owner bot and one speaker bot per squad channel in the Discord Developer Portal first: the [README on GitHub](https://github.com/sealbro/go-discord-caller#discord-app-setup) walks through it. Every environment variable, with its default and what each value costs, is in [Configuration](https://github.com/sealbro/go-discord-caller/blob/main/docs/CONFIGURATION.md).
 
 `STORE_ENCRYPTION_KEY` is optional: with it, the setup file is encrypted at rest. Generate the key once and keep it, because the file cannot be read without it. In a real deployment put it in your secrets store rather than on the command line.
 

@@ -59,6 +59,12 @@ type Config struct {
 	// with: 1 (mono) or 2 (stereo). Set by MIXER_CHANNELS ("mono" or
 	// "stereo"); 0 means the built-in default, stereo.
 	MixerChannels int
+	// MixerComplexity is the Opus encoder complexity of every mixer, 0 to
+	// 10. Set by MIXER_COMPLEXITY; -1 means the built-in default, 8.
+	MixerComplexity int
+	// MixerFECOff turns off in-band FEC on every mixer. Set by MIXER_FEC=off;
+	// FEC is on by default.
+	MixerFECOff bool
 	// AboutURL is the bot's own page: the Guide buttons in /setup, the setup
 	// wizard and the refusals that setup can fix, and the About button on a
 	// member's /status, link to it. Set by ABOUT_URL; empty leaves them out.
@@ -120,6 +126,8 @@ func Load() (*Config, error) {
 		MetricsCounterTail: parseMetricsCounterTail(os.Getenv("METRICS_COUNTER_TAIL")),
 		MixerMaxBitrate:    parseMixerMaxBitrate(os.Getenv("MIXER_MAX_BITRATE")),
 		MixerChannels:      parseMixerChannels(os.Getenv("MIXER_CHANNELS")),
+		MixerComplexity:    parseMixerComplexity(os.Getenv("MIXER_COMPLEXITY")),
+		MixerFECOff:        parseMixerFECOff(os.Getenv("MIXER_FEC")),
 		AboutURL:           aboutURL(),
 		Test: TestConfig{
 			AllowBots: os.Getenv("TEST_ALLOW_BOTS") == "true",
@@ -206,6 +214,35 @@ func parseMixerChannels(s string) int {
 	}
 	slog.Warn("invalid MIXER_CHANNELS; using default", slog.String("value", s))
 	return 0
+}
+
+// parseMixerComplexity parses MIXER_COMPLEXITY, 0 to 10. Empty means -1, the
+// built-in default; anything else falls back to it with a warning.
+func parseMixerComplexity(s string) int {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return -1
+	}
+	c, err := strconv.Atoi(s)
+	if err != nil || c < 0 || c > 10 {
+		slog.Warn("invalid MIXER_COMPLEXITY; using default", slog.String("value", s))
+		return -1
+	}
+	return c
+}
+
+// parseMixerFECOff parses MIXER_FEC: "on" or "off", in any case, also
+// "true"/"false" and "1"/"0". FEC stays on unless it is turned off; an
+// unknown value keeps it on with a warning.
+func parseMixerFECOff(s string) bool {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "", "on", "true", "1":
+		return false
+	case "off", "false", "0":
+		return true
+	}
+	slog.Warn("invalid MIXER_FEC; keeping FEC on", slog.String("value", s))
+	return false
 }
 
 // loadSpeakerTokens scans all environment variables for DISCORD_SPEAKER_BOT_TOKEN_N

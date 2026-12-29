@@ -67,6 +67,23 @@ A pull request that only touches logic covered by unit tests is fine to send
 with unit tests alone — say in the PR that you could not run the integration
 suite and the maintainer will.
 
+Audio quality and codec cost have their own targets, run before and after any
+change to what callers hear (the mixer, codec settings, the voice receiver):
+
+```bash
+make test-quality       # scores mixer and relay audio against the ideal mix, fails on a drop below the baseline
+make install-visqol     # once: adds ViSQOL MOS scores to the report (Python, no C++ build)
+make bench-opus         # encode and decode CPU per 20 ms frame for each encoder setting
+```
+
+`make test-quality` writes `quality-out/report.md` with one row per case
+(channels, chain, bitrate, callers, FEC, packet loss, encoder complexity) and
+compares it with `internal/opus/testdata/quality_baseline.json`. Rewrite the
+baseline with `make test-quality-baseline` only when a change is meant to move
+the scores. `make bench-opus` also reports the share of packets encoded in
+hybrid mode, the only Opus mode that carries FEC. Timings vary between runs, so
+compare `BENCH_COUNT=10 make bench-opus` outputs with `benchstat`.
+
 CI builds the Docker image on every pull request. It does **not** run the test
 suite, so please run `make test-unit` locally before pushing.
 

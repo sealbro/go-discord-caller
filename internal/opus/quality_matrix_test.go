@@ -16,11 +16,14 @@ import (
 	"strings"
 	"testing"
 	"testing/synctest"
+	"time"
+
+	"github.com/sealbro/go-discord-caller/internal/telemetry"
 )
 
 // The quality matrix scores the mixer over every combination of channel
-// count, bitrate, caller count and chain, then sweeps packet loss at the
-// production bitrate. It writes the audio and a report, and fails when a case
+// count, bitrate, caller count and chain, then sweeps packet loss and encoder
+// complexity at the production bitrate. It writes the audio and a report, and fails when a case
 // drops below the committed baseline. Run it with
 // `make test-quality`. Environment:
 //
@@ -54,6 +57,19 @@ var (
 		{name: "loss10", rate: 0.10, burst: 1},
 		{name: "burst5", rate: 0.05, burst: 3},
 	}
+	// Run beside production's DefaultComplexity, clean and at 5 % loss, to show
+	// what a cheaper encoder costs in quality. Below 7 libopus skips its
+	// signal analysis and, at the mixer's 5 % expected loss, encodes CELT
+	// only, so in-band FEC goes with it.
+	qualityComplexities = []int{10, 7, 6, 5, 4, 2, 0}
+	complexityLosses    = []packetLoss{noLoss, qualityLosses[1]}
+	// hybridComplexities rerun with 6 % expected loss, enough to keep hybrid
+	// mode and FEC below 7, so a complexity can be compared in both modes.
+	// 8 is the control: the setting alone, in a mode it does not change.
+	// These are what MIXER_COMPLEXITY below 7 gives with FEC on; the plain
+	// -c5 and -c6 cases are the CELT encoder it no longer falls back to.
+	hybridComplexities = []int{8, 6, 5, 4, 2, 0}
+	hybridExpectedLoss = 6
 )
 
 type qualityCase struct {
@@ -65,14 +81,25 @@ type qualityCase struct {
 	FEC      bool   `json:"fec"` // on the mixer the listener hears
 	// SplitFEC turns FEC off on the host relay mixer only, whose output
 	// reaches the guest in-process and so is never lost.
-	SplitFEC bool         `json:"split_fec,omitempty"`
-	Loss     string       `json:"loss,omitempty"`
-	LostPct  float64      `json:"lost_pct,omitempty"` // share actually dropped
-	Score    qualityScore `json:"score"`
+	SplitFEC   bool `json:"split_fec,omitempty"`
+	Complexity int  `json:"complexity"`
+	// ExpectedLoss overrides the mixer's expected loss percentage when set.
+	ExpectedLoss int `json:"expected_loss,omitempty"`
+	// Mode is the Opus mode of the packets the listener decodes, from their
+	// TOC byte.
+	Mode string `json:"mode,omitempty"`
+	// customComplexity marks a sweep case, whose Complexity may be 0.
+	customComplexity bool
+	Loss             string       `json:"loss,omitempty"`
+	LostPct          float64      `json:"lost_pct,omitempty"` // share actually dropped
+	Score            qualityScore `json:"score"`
 	// MOS is ViSQOL's audio mode (fullband, saturates near 4.75); SpeechMOS
 	// its speech mode (up to 8 kHz, with voice activity detection).
 	MOS       *float64 `json:"mos,omitempty"`
 	SpeechMOS *float64 `json:"speech_mos,omitempty"`
+	// EncodeMicros is one mixer's encode time per 20 ms frame on this
+	// machine, for comparing cases; it is not checked against the baseline.
+	EncodeMicros float64 `json:"encode_us,omitempty"`
 }
 
 func TestQualityMatrix(t *testing.T) {
@@ -81,9 +108,13 @@ func TestQualityMatrix(t *testing.T) {
 	var results []qualityCase
 
 	run := func(t *testing.T, qc qualityCase, l packetLoss) {
+		if qc.Complexity == 0 && !qc.customComplexity {
+			qc.Complexity = DefaultComplexity
+		}
 		qc.Name = caseName(qc, l)
-		ideal, out, lostPct := runQualityCase(t, qc, l)
-		qc.LostPct = lostPct
+		ideal, out, lostPct, mode := runQualityCase(t, qc, l)
+		qc.LostPct, qc.Mode = lostPct, mode
+		qc.EncodeMicros = encodeMicros(t, ideal, qc)
 		qc.Score = scoreAgainst(ideal, out, qc.Channels)
 		writeCaseAudio(t, filepath.Join(outDir, qc.Name), ideal, out, qc.Score.Lag, qc.Channels)
 		results = append(results, qc)
@@ -110,6 +141,18 @@ func TestQualityMatrix(t *testing.T) {
 			for _, l := range qualityLosses {
 				run(t, qualityCase{Channels: tc.channels, Chain: "ingress", FEC: true, Callers: 2, Bitrate: DefaultBitrate, Loss: l.name}, l)
 			}
+			for _, chain := range qualityChains {
+				for _, l := range complexityLosses {
+					for _, c := range qualityComplexities {
+						run(t, qualityCase{Channels: tc.channels, Chain: chain, FEC: true, Callers: 2, Bitrate: DefaultBitrate,
+							Complexity: c, customComplexity: true, Loss: l.name}, l)
+					}
+					for _, c := range hybridComplexities {
+						run(t, qualityCase{Channels: tc.channels, Chain: chain, FEC: true, Callers: 2, Bitrate: DefaultBitrate,
+							Complexity: c, customComplexity: true, ExpectedLoss: hybridExpectedLoss, Loss: l.name}, l)
+					}
+				}
+			}
 		})
 	}
 
@@ -121,11 +164,20 @@ func TestQualityMatrix(t *testing.T) {
 		if err := os.MkdirAll(filepath.Dir(baselinePath), 0o750); err != nil {
 			t.Fatalf("mkdir: %v", err)
 		}
-		writeJSON(t, baselinePath, results)
+		writeJSON(t, baselinePath, withoutTimings(results))
 		t.Logf("baseline rewritten: %s", baselinePath)
 		return
 	}
 	compareBaseline(t, results)
+}
+
+// withoutTimings drops the encode times, which depend on the machine.
+func withoutTimings(results []qualityCase) []qualityCase {
+	out := append([]qualityCase(nil), results...)
+	for i := range out {
+		out[i].EncodeMicros = 0
+	}
+	return out
 }
 
 func orDefault(v, fallback string) string {
@@ -154,6 +206,12 @@ func caseName(qc qualityCase, l packetLoss) string {
 		fec = "splitfec"
 	}
 	name := fmt.Sprintf("%s-%s-%dcallers-%dk-%s", channelName(qc.Channels), qc.Chain, qc.Callers, qc.Bitrate/1000, fec)
+	if qc.Complexity != DefaultComplexity {
+		name += fmt.Sprintf("-c%d", qc.Complexity)
+	}
+	if qc.ExpectedLoss != 0 {
+		name += fmt.Sprintf("-el%d", qc.ExpectedLoss)
+	}
 	if l.rate > 0 {
 		name += "-" + l.name
 	}
@@ -177,7 +235,7 @@ func fecName(on bool) string {
 // runQualityCase returns the ideal and what a listener decodes in one case,
 // and the share of packets lost. The relay chain mixes the callers at the
 // host and one more voice at the guest.
-func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []int16, lostPct float64) {
+func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []int16, lostPct float64, mode string) {
 	t.Helper()
 	frames := qualityFrames
 	if l.rate > 0 {
@@ -185,10 +243,11 @@ func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []in
 	}
 	sources := speechSources(t, qc.Callers+1, frames)
 	if qc.Chain == "ingress" {
-		return ingressCase(t, sources[:qc.Callers], l, qc.Bitrate)
+		ideal, out, lostPct = ingressCase(t, sources[:qc.Callers], l, qc.Bitrate)
+		return ideal, out, lostPct, ""
 	}
-	s := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC}
-	host := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC || qc.SplitFEC}
+	s := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC, complexity: &qc.Complexity, expectedLoss: qc.ExpectedLoss}
+	host := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC || qc.SplitFEC, complexity: &qc.Complexity, expectedLoss: qc.ExpectedLoss}
 	var packets [][]byte
 	synctest.Test(t, func(t *testing.T) {
 		if qc.Chain == "relay" {
@@ -199,7 +258,7 @@ func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []in
 		packets, ideal = mixPackets(t, hosts, s), idealMix(hosts)
 	})
 	lost := lostPackets(len(packets), l, 0)
-	return ideal, decodeAsListener(t, packets, lost, true), lostShare(lost)
+	return ideal, decodeAsListener(t, packets, lost, true), lostShare(lost), opusMode(packets)
 }
 
 // ingressCase sends each caller's speech, encoded as a Discord client does,
@@ -265,6 +324,40 @@ func onTimeline(t *testing.T, frames []int16, lost []bool) []int16 {
 		t.Fatalf("timeline placed %d of %d frames", next, len(frames)/frameLen)
 	}
 	return out
+}
+
+// encodeMicros times a mixer's encoder, set up as in the case, over the
+// case's ideal mix. It runs outside a synctest bubble, whose clock is fake.
+func encodeMicros(t *testing.T, pcm []int16, qc qualityCase) float64 {
+	t.Helper()
+	const rounds = 3
+	m, err := NewMixer(telemetry.OpusRecorder{}, WithBitrate(qc.Bitrate))
+	if err != nil {
+		t.Fatalf("NewMixer: %v", err)
+	}
+	if err := m.enc.SetInBandFEC(qc.FEC); err != nil {
+		t.Fatalf("set FEC: %v", err)
+	}
+	if err := m.enc.SetComplexity(qc.Complexity); err != nil {
+		t.Fatalf("set complexity: %v", err)
+	}
+	if qc.ExpectedLoss != 0 {
+		if err := m.enc.SetPacketLossPerc(qc.ExpectedLoss); err != nil {
+			t.Fatalf("set expected loss: %v", err)
+		}
+	}
+	frameLen := PCMLen()
+	frames := len(pcm) / frameLen
+	buf := make([]byte, encodedFrameCap)
+	start := time.Now()
+	for range rounds {
+		for f := range frames {
+			if _, err := m.enc.Encode(pcm[f*frameLen:(f+1)*frameLen], buf); err != nil {
+				t.Fatalf("encode: %v", err)
+			}
+		}
+	}
+	return float64(time.Since(start).Microseconds()) / float64(rounds*frames)
 }
 
 func lostShare(lost []bool) float64 {
@@ -410,10 +503,10 @@ func writeReport(t *testing.T, outDir string, results []qualityCase) {
 	writeJSON(t, filepath.Join(outDir, "report.json"), results)
 
 	var b strings.Builder
-	b.WriteString("| case | lost % | SI-SDR dB | level dB | clipped | MOS audio | MOS speech |\n|---|---:|---:|---:|---:|---:|---:|\n")
+	b.WriteString("| case | mode | lost % | SI-SDR dB | level dB | clipped | MOS audio | MOS speech | encode µs |\n|---|---|---:|---:|---:|---:|---:|---:|---:|\n")
 	for _, r := range results {
-		fmt.Fprintf(&b, "| %s | %.1f | %.1f | %+.2f | %d | %s | %s |\n",
-			r.Name, r.LostPct, r.Score.SISDR, r.Score.LevelDB, r.Score.Clipped, formatMOS(r.MOS), formatMOS(r.SpeechMOS))
+		fmt.Fprintf(&b, "| %s | %s | %.1f | %.1f | %+.2f | %d | %s | %s | %.0f |\n",
+			r.Name, orDefault(r.Mode, "-"), r.LostPct, r.Score.SISDR, r.Score.LevelDB, r.Score.Clipped, formatMOS(r.MOS), formatMOS(r.SpeechMOS), r.EncodeMicros)
 	}
 	path := filepath.Join(outDir, "report.md")
 	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil {

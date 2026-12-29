@@ -18,7 +18,7 @@ var speechSamples = []string{"alex", "samantha", "victoria", "karen", "daniel", 
 // loadSpeech decodes integration/samples/<name>.dca at the current channel
 // count. A .dca file here is a run of little-endian int16 lengths, each
 // followed by one Opus packet.
-func loadSpeech(t *testing.T, name string) []int16 {
+func loadSpeech(t testing.TB, name string) []int16 {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join("..", "..", "integration", "samples", name+".dca"))
 	if err != nil {
@@ -51,7 +51,7 @@ func loopSpeech(pcm []int16, frames, offset int) []int16 {
 }
 
 // speechSources loads n distinct voices, each frames long and staggered.
-func speechSources(t *testing.T, n, frames int) [][]int16 {
+func speechSources(t testing.TB, n, frames int) [][]int16 {
 	t.Helper()
 	sources := make([][]int16, n)
 	for i := range sources {
@@ -62,10 +62,13 @@ func speechSources(t *testing.T, n, frames int) [][]int16 {
 
 // mixSettings is what a quality case varies on the mixer. FEC is on in
 // production, and with packet loss expected it moves libopus from CELT to
-// hybrid mode, so cases compare it with FEC off.
+// hybrid mode, so cases compare it with FEC off. A nil complexity and a zero
+// expectedLoss keep the mixer's own.
 type mixSettings struct {
-	bitrate int
-	noFEC   bool
+	bitrate      int
+	noFEC        bool
+	complexity   *int
+	expectedLoss int
 }
 
 var productionMix = mixSettings{bitrate: DefaultBitrate}
@@ -89,6 +92,16 @@ func mixPackets(t *testing.T, sources [][]int16, s mixSettings) [][]byte {
 	if s.noFEC {
 		if err := m.enc.SetInBandFEC(false); err != nil {
 			t.Fatalf("disable FEC: %v", err)
+		}
+	}
+	if s.complexity != nil {
+		if err := m.enc.SetComplexity(*s.complexity); err != nil {
+			t.Fatalf("set complexity %d: %v", *s.complexity, err)
+		}
+	}
+	if s.expectedLoss != 0 {
+		if err := m.enc.SetPacketLossPerc(s.expectedLoss); err != nil {
+			t.Fatalf("set expected loss %d: %v", s.expectedLoss, err)
 		}
 	}
 	col := &outputCollector{}
@@ -157,4 +170,24 @@ func relayChainPackets(t *testing.T, hosts [][]int16, guest []int16, hostMix, gu
 	shifted := make([]int16, len(hostOut))
 	copy(shifted, hostOut[max(0, lag)*Channels():])
 	return mixPackets(t, [][]int16{shifted, guest}, guestMix), idealMix([][]int16{hostIdeal, guest})
+}
+
+// opusMode names the mode all packets were encoded in (RFC 6716 §3.1: TOC
+// configs 0 to 11 are SILK, 12 to 15 hybrid, 16 to 31 CELT), or "mixed".
+func opusMode(packets [][]byte) string {
+	mode := ""
+	for _, p := range packets {
+		m := "celt"
+		switch config := p[0] >> 3; {
+		case config < 12:
+			m = "silk"
+		case config < 16:
+			m = "hybrid"
+		}
+		if mode != "" && m != mode {
+			return "mixed"
+		}
+		mode = m
+	}
+	return mode
 }

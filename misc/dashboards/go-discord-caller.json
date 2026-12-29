@@ -2922,7 +2922,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum by (from, to) (rate(gdc_session_route_transitions_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval]))",
+                        "expr": "60 * sum by (from, to) (rate(gdc_session_route_transitions_total{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}[$__rate_interval]))",
                         "instant": false,
                         "legendFormat": "{{from}} → {{to}}",
                         "range": true
@@ -2937,7 +2937,7 @@
               "transformations": []
             }
           },
-          "description": "Auto-router source-mode transitions (off/copy/mix). Spikes indicate caller churn; sustained one-way rate without an inverse rate suggests a stuck cascade.",
+          "description": "Each captured source channel is in one of three modes, recomputed 250 ms after any voice change in the raid:\n\n- **off**: no caller with the capture role in the channel, its frames are dropped.\n- **copy**: exactly one caller, raw Opus is forwarded without decoding and the mixer is paused. The cheapest mode.\n- **mix**: two or more callers, or forced by the cascade: a destination fed by two live sources, by a source that mixes, or by a capturing ally guild moves every copy source feeding it to mix.\n\nBars above zero move toward mix (callers arriving), bars below zero move toward off (callers leaving), in transitions per minute. The two sides should mirror each other over time. Spikes are caller churn. One side without the other means a source is stuck in a mode.",
           "id": 31,
           "links": [],
           "title": "Route Transitions",
@@ -2952,14 +2952,14 @@
                   },
                   "custom": {
                     "axisBorderShow": false,
-                    "axisCenteredZero": false,
+                    "axisCenteredZero": true,
                     "axisColorMode": "text",
-                    "axisLabel": "",
+                    "axisLabel": "per minute",
                     "axisPlacement": "auto",
                     "barAlignment": 0,
                     "barWidthFactor": 0.6,
-                    "drawStyle": "line",
-                    "fillOpacity": 20,
+                    "drawStyle": "bars",
+                    "fillOpacity": 80,
                     "gradientMode": "none",
                     "hideFrom": {
                       "legend": false,
@@ -2968,24 +2968,23 @@
                     },
                     "insertNulls": false,
                     "lineInterpolation": "stepAfter",
-                    "lineWidth": 2,
+                    "lineWidth": 1,
                     "pointSize": 5,
                     "scaleDistribution": {
                       "type": "linear"
                     },
-                    "showPoints": "auto",
+                    "showPoints": "never",
                     "showValues": false,
                     "spanNulls": false,
                     "stacking": {
                       "group": "A",
-                      "mode": "none"
+                      "mode": "normal"
                     },
                     "thresholdsStyle": {
                       "mode": "off"
                     }
                   },
-                  "min": 0,
-                  "thresholds": {
+                                    "thresholds": {
                     "mode": "absolute",
                     "steps": [
                       {
@@ -2998,9 +2997,137 @@
                       }
                     ]
                   },
+                  "decimals": 1,
                   "unit": "short"
                 },
-                "overrides": []
+                "overrides": [
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "off → copy"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "off → copy: 1 caller"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "off → mix"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "off → mix: 2+ callers"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-green",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "copy → mix"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "copy → mix: 2nd caller or cascade"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "blue",
+                          "mode": "fixed"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "mix → copy"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "mix → copy: back to 1 caller"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "orange",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.transform",
+                        "value": "negative-Y"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "mix → off"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "mix → off: all callers left"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "dark-red",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.transform",
+                        "value": "negative-Y"
+                      }
+                    ]
+                  },
+                  {
+                    "matcher": {
+                      "id": "byName",
+                      "options": "copy → off"
+                    },
+                    "properties": [
+                      {
+                        "id": "displayName",
+                        "value": "copy → off: last caller left"
+                      },
+                      {
+                        "id": "color",
+                        "value": {
+                          "fixedColor": "red",
+                          "mode": "fixed"
+                        }
+                      },
+                      {
+                        "id": "custom.transform",
+                        "value": "negative-Y"
+                      }
+                    ]
+                  }
+                ]
               },
               "options": {
                 "annotations": {
@@ -3008,10 +3135,7 @@
                   "multiLane": false
                 },
                 "legend": {
-                  "calcs": [
-                    "lastNotNull",
-                    "max"
-                  ],
+                  "calcs": [],
                   "displayMode": "list",
                   "placement": "bottom",
                   "showLegend": true
@@ -3019,7 +3143,7 @@
                 "tooltip": {
                   "hideZeros": false,
                   "mode": "multi",
-                  "sort": "desc"
+                  "sort": "none"
                 }
               }
             },
@@ -3080,7 +3204,7 @@
                       "group": "",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "max by (guild_id, session_label) (label_replace(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1) * on(guild_id, origin_prometheus) group_left(session_mode_src) label_replace(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} == 1, \"session_mode_src\", \"$1\", \"mode\", \"(.*)\"), \"session_label\", \"Active ($1)\", \"session_mode_src\", \"(.*)\"))",
+                        "expr": "max by (guild_id, session_label) (label_replace(clamp_max(sum without (mode) (gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}), 1) * on(guild_id, origin_prometheus) group_left(session_mode_src) label_replace(gdc_session_mode{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"} == 1, \"session_mode_src\", \"$1\", \"mode\", \"(.*)\"), \"session_label\", \"Active ($1)\", \"session_mode_src\", \"(.*)\")) or on(guild_id) (0 * max by (guild_id) (gdc_discord_guild{origin_prometheus=~\"$origin_prometheus\", guild_id=~\"$guild_id\"}))",
                         "format": "table",
                         "instant": true,
                         "legendFormat": "Active Session",
@@ -3138,6 +3262,21 @@
                   }
                 },
                 {
+                  "group": "sortBy",
+                  "kind": "Transformation",
+                  "spec": {
+                    "options": {
+                      "fields": {},
+                      "sort": [
+                        {
+                          "desc": true,
+                          "field": "Value #D"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
                   "group": "organize",
                   "kind": "Transformation",
                   "spec": {
@@ -3171,10 +3310,10 @@
                         "Time 1": 6,
                         "Value #B": 2,
                         "Value #F": 4,
-                        "guild_id": 7,
+                        "guild_id": 5,
                         "guild_name": 0,
-                        "origin_prometheus": 1,
-                        "session_label": 5,
+                        "origin_prometheus": 7,
+                        "session_label": 1,
                         "Value #A": 3
                       },
                       "renameByName": {
@@ -3262,6 +3401,17 @@
                                 "index": 1
                               }
                             }
+                          },
+                          {
+                            "type": "special",
+                            "options": {
+                              "match": "empty",
+                              "result": {
+                                "text": "Inactive",
+                                "color": "dark-red",
+                                "index": 2
+                              }
+                            }
                           }
                         ]
                       }
@@ -3292,13 +3442,7 @@
                   ],
                   "show": false
                 },
-                "showHeader": true,
-                "sortBy": [
-                  {
-                    "displayName": "Active Session",
-                    "desc": true
-                  }
-                ]
+                "showHeader": true
               }
             },
             "version": "13.1.0-24779284961"

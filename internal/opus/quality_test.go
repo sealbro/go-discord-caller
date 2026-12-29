@@ -77,15 +77,21 @@ func assertQuality(t *testing.T, s qualityScore, floor float64) {
 // falls back to concealment and the two score the same.
 func TestMixPacketsCarryFECForLostPackets(t *testing.T) {
 	const minFECGainDB = 1.5 // the 6 s matrix case gains 2.5 dB
-	sources := speechSources(t, 2, qualityTestFrames)
-	var packets [][]byte
-	synctest.Test(t, func(t *testing.T) { packets = mixPackets(t, sources, productionMix) })
-	lost := lostPackets(len(packets), packetLoss{rate: 0.05, burst: 1}, 0)
-	ideal := idealMix(sources)
-	withFEC := scoreAgainst(ideal, decodeAsListener(t, packets, lost, true), Channels())
-	concealed := scoreAgainst(ideal, decodeAsListener(t, packets, lost, false), Channels())
-	if gain := withFEC.SISDR - concealed.SISDR; gain < minFECGainDB {
-		t.Errorf("5 %% loss: FEC recovery %.1f dB, concealment %.1f dB: gain %.1f dB, want at least %.1f dB",
-			withFEC.SISDR, concealed.SISDR, gain, minFECGainDB)
+	for _, tc := range channelCases {
+		t.Run(tc.name, func(t *testing.T) {
+			useChannels(t, tc.channels)
+			sources := speechSources(t, 2, qualityTestFrames)
+			var packets [][]byte
+			synctest.Test(t, func(t *testing.T) { packets = mixPackets(t, sources, productionMix) })
+			lost := lostPackets(len(packets), packetLoss{rate: 0.05, burst: 1}, 0)
+			ideal := idealMix(sources)
+			withFEC := scoreAgainst(ideal, decodeAsListener(t, packets, lost, true), tc.channels)
+			concealed := scoreAgainst(ideal, decodeAsListener(t, packets, lost, false), tc.channels)
+			gain := withFEC.SISDR - concealed.SISDR
+			if gain < minFECGainDB {
+				t.Errorf("5 %% loss: FEC recovery %.1f dB, concealment %.1f dB: gain %.1f dB, want at least %.1f dB",
+					withFEC.SISDR, concealed.SISDR, gain, minFECGainDB)
+			}
+		})
 	}
 }

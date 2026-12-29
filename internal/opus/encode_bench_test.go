@@ -34,11 +34,11 @@ var benchEncoderSettings = func() []benchSettings {
 	for _, c := range []int{10, 8, 7, 6, 5, 4, 2, 0} {
 		out = append(out, benchSettings{complexity: c, fec: true, expectedLoss: 5})
 	}
-	return append(out,
-		benchSettings{complexity: 8, fec: false, expectedLoss: 5},
-		benchSettings{complexity: 6, fec: true, expectedLoss: 6},
-		benchSettings{complexity: 5, fec: true, expectedLoss: 6},
-	)
+	out = append(out, benchSettings{complexity: 8, fec: false, expectedLoss: 5})
+	for _, c := range []int{6, 5, 4, 2, 0} {
+		out = append(out, benchSettings{complexity: c, fec: true, expectedLoss: 6})
+	}
+	return out
 }()
 
 // BenchmarkMixerEncode times one mixer encode of a 20 ms frame per setting,

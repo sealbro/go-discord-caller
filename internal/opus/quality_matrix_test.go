@@ -68,7 +68,7 @@ var (
 	// 8 is the control: the setting alone, in a mode it does not change.
 	// These are what MIXER_COMPLEXITY below 7 gives with FEC on; the plain
 	// -c5 and -c6 cases are the CELT encoder it no longer falls back to.
-	hybridComplexities = []int{8, 6, 5}
+	hybridComplexities = []int{8, 6, 5, 4, 2, 0}
 	hybridExpectedLoss = 6
 )
 

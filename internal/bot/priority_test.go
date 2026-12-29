@@ -331,3 +331,45 @@ func TestStatusSuggestsPriorityToManagers(t *testing.T) {
 		t.Errorf("suggestion text %q does not carry the counts", got)
 	}
 }
+
+// When most members of a relayed channel hold the capture role, the start
+// reply and a manager's /status name the channel and say to keep the role to
+// shot callers.
+func TestCallerRoleTooBroadIsWarned(t *testing.T) {
+	t.Parallel()
+	warning := en.T("raid.caller_role_broad", "Holders", 9, "Members", 10, "Channel", "<#63>")
+	if !strings.Contains(warning, "9 of 10 members in <#63>") {
+		t.Errorf("warning %q does not carry the counts and the channel", warning)
+	}
+	for _, tooBroad := range []bool{false, true} {
+		m := &fakeManager{statusFn: statusWithSpeakers(1, true)}
+		m.breadth, m.tooBroad = manager.CallerRoleBreadth{ChannelID: 63, Holders: 9, Members: 10}, tooBroad
+		h := newInteractionHarness(t, m)
+		h.dispatch(slashPayload(memberJSON(permManage), "start"))
+		if got := h.followUp(); strings.Contains(got, warning) != tooBroad {
+			t.Errorf("too broad %v: start reply shows the warning %v:\n%s", tooBroad, !tooBroad, got)
+		}
+		<-h.buttons
+	}
+
+	m := raidFake(true)
+	m.breadth, m.tooBroad = manager.CallerRoleBreadth{ChannelID: 63, Holders: 9, Members: 10}, true
+	h := &CommandHandlers{manager: m}
+	for _, tt := range []struct {
+		name string
+		v    statusViewer
+		want bool
+	}{
+		{"manager", statusViewer{manager: true}, true},
+		{"caller", statusViewer{caller: true}, false},
+		{"member", statusViewer{}, false},
+	} {
+		if got := h.statusContent(runningRaid(testGuildID), tt.v, en); strings.Contains(got, warning) != tt.want {
+			t.Errorf("%s: /status shows the warning %v, want %v:\n%s", tt.name, !tt.want, tt.want, got)
+		}
+	}
+	m.tooBroad = false
+	if got := h.statusContent(runningRaid(testGuildID), statusViewer{manager: true}, en); strings.Contains(got, warning) {
+		t.Errorf("/status warns while the role is not too broad:\n%s", got)
+	}
+}

@@ -79,7 +79,10 @@ type fakeManager struct {
 	callers  manager.RaidCallers
 	// suggestion, when suggest is set, is the priority suggestion of a running raid.
 	suggestion manager.PrioritySuggestion
-	suggest    bool
+	// breadth, when tooBroad is set, is how widely the caller role is held.
+	breadth  manager.CallerRoleBreadth
+	tooBroad bool
+	suggest  bool
 }
 
 type snowflakePair struct{ guild, user snowflake.ID }
@@ -175,6 +178,10 @@ func (f *fakeManager) RaidCallers(g snowflake.ID) (manager.RaidCallers, bool) {
 
 func (f *fakeManager) SuggestPriority(snowflake.ID) (manager.PrioritySuggestion, bool) {
 	return f.suggestion, f.suggest
+}
+
+func (f *fakeManager) CallerRoleTooBroad(snowflake.ID) (manager.CallerRoleBreadth, bool) {
+	return f.breadth, f.tooBroad
 }
 
 func (f *fakeManager) PriorityMode(snowflake.ID) bool {

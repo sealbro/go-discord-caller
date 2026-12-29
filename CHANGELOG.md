@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Mixed audio can be mono**: set `MIXER_CHANNELS=mono` to mix in one channel instead of two. Voices are mono, so listeners hear the same, and mixing takes about a third less CPU. The default stays `stereo`.
+- **A warning when most of a channel holds the capture role**: when more than 60% of the members in one of the raid's relayed channels hold it, with at least three there, the `/start` reply and a manager's `/status` name the channel and say to give the role only to shot callers, since everyone with it is relayed.
 - **Frames a bot drops while alone in its channel, per server**: `gdc_dave_unsent_alone_total` counts them by `guild_id` and `bot_user_id`, sent only while they occur. The per-bot count could not say which server the bot sat in.
 
 ### Fixed

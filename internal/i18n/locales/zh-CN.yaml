@@ -68,6 +68,7 @@ priority.suggest_setup: "开启前，每位指挥在 Discord 桌面应用中设�
 raid.speakers_joined:
   other: "{{.Count}} 个播报机器人中有 {{.Joined}} 个已进入频道。"
 raid.deafen_unavailable: "⚠️ 提示：在 服务器设置 → 身份组 中把主机器人的身份组移到播报机器人的身份组之上，可降低负载和音频卡顿的风险。"
+raid.caller_role_broad: "⚠️ **{{.Channel}} 中的 {{.Members}} 名成员里有 {{.Holders}} 名拥有收音身份组。** 拥有它的人都会被转播。只把它给需要被听到的成员，也就是指挥，不要给整个团队。"
 raid.stopped: "⚫ **语音团战已停止。** 所有播报机器人都已离开频道。"
 
 # ── Permissions warning ───────────────────────────────────────────────────────

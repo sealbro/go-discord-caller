@@ -68,6 +68,7 @@ priority.suggest_setup: "켜기 전에 각 콜러는 Discord 데스크톱 앱에
 raid.speakers_joined:
   other: "스피커 {{.Count}}개 중 {{.Joined}}개가 채널에 들어갔습니다."
 raid.deafen_unavailable: "⚠️ 팁: 서버 설정 → 역할에서 오너 봇의 역할을 스피커 봇 역할보다 위로 옮기면 부하가 줄고 오디오 끊김 위험이 낮아집니다."
+raid.caller_role_broad: "⚠️ **{{.Channel}}의 멤버 {{.Members}}명 중 {{.Holders}}명이 캡처 역할을 가지고 있습니다.** 이 역할이 있는 모두가 릴레이됩니다. 레이드 전체가 아니라 들려야 할 멤버, 즉 샷콜러에게만 부여하세요."
 raid.stopped: "⚫ **보이스 레이드를 중지했습니다.** 모든 스피커가 채널에서 나갔습니다."
 
 # ── Permissions warning ───────────────────────────────────────────────────────

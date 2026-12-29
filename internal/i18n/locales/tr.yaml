@@ -69,6 +69,7 @@ raid.speakers_joined:
   one: "{{.Count}} speaker'dan {{.Joined}} tanesi kanalına katıldı."
   other: "{{.Count}} speaker'dan {{.Joined}} tanesi kanallarına katıldı."
 raid.deafen_unavailable: "⚠️ İpucu: yükü azaltmak ve ses aksaklığı riskini düşürmek için Sunucu Ayarları → Roller bölümünde Owner botunun rolünü speaker botlarının rollerinin üstüne taşıyın."
+raid.caller_role_broad: "⚠️ **{{.Channel}} kanalındaki {{.Members}} üyeden {{.Holders}} tanesi yakalama rolüne sahip.** Bu role sahip herkesin sesi aktarılır. Rolü tüm baskına değil, yalnızca duyulması gereken üyelere, yani shot caller'lara verin."
 raid.stopped: "⚫ **Sesli baskın durduruldu.** Tüm speaker'lar kanallarından ayrıldı."
 
 # ── Permissions warning ───────────────────────────────────────────────────────

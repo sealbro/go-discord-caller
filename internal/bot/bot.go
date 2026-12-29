@@ -110,6 +110,9 @@ type StatusProvider interface {
 	// SuggestPriority reports whether the raid has enough callers for its bots
 	// that priority mode would help, while it is off and no manager chose it.
 	SuggestPriority(guildID snowflake.ID) (manager.PrioritySuggestion, bool)
+	// CallerRoleTooBroad reports the raid's relayed channel where the largest
+	// share of members hold the caller role, when that share is most of them.
+	CallerRoleTooBroad(guildID snowflake.ID) (manager.CallerRoleBreadth, bool)
 }
 
 // SeedManager handles speaker bot registration on startup and guild events.

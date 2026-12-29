@@ -71,6 +71,7 @@ raid.speakers_joined:
   many: "{{.Joined}} z {{.Count}} speakerów dołączyło do swoich kanałów."
   other: "{{.Joined}} z {{.Count}} speakerów dołączyło do swoich kanałów."
 raid.deafen_unavailable: "⚠️ Wskazówka: przenieś rolę bota owner nad role botów speaker w Ustawienia serwera → Role, aby zmniejszyć obciążenie i ryzyko zakłóceń dźwięku."
+raid.caller_role_broad: "⚠️ **{{.Holders}} z {{.Members}} członków na kanale {{.Channel}} ma rolę przechwytywania.** Każdy z tą rolą jest przekazywany. Nadaj ją tylko tym, których ma być słychać, czyli shot callerom, nie całemu rajdowi."
 raid.stopped: "⚫ **Voice raid zatrzymany.** Wszyscy speakerzy opuścili swoje kanały."
 
 # ── Permissions warning ───────────────────────────────────────────────────────

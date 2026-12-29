@@ -69,6 +69,7 @@ raid.speakers_joined:
   one: "{{.Joined}}/{{.Count}} bot loa đã vào kênh của mình."
   other: "{{.Joined}}/{{.Count}} bot loa đã vào kênh của mình."
 raid.deafen_unavailable: "⚠️ Mẹo: trong Cài Đặt Máy Chủ → Vai Trò, hãy kéo vai trò của bot chính lên trên vai trò của các bot loa để giảm tải và giảm nguy cơ âm thanh bị rè."
+raid.caller_role_broad: "⚠️ **{{.Holders}} trên {{.Members}} thành viên trong {{.Channel}} có vai trò thu âm.** Ai có vai trò này đều được chuyển tiếp. Chỉ gán cho những người cần được nghe, tức shot caller, không phải cả raid."
 raid.stopped: "⚫ **Đã dừng raid thoại.** Tất cả bot loa đã rời kênh."
 
 # ── Permissions warning ───────────────────────────────────────────────────────

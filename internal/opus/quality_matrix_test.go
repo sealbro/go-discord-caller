@@ -58,10 +58,16 @@ var (
 		{name: "burst5", rate: 0.05, burst: 3},
 	}
 	// Run beside production's mixerComplexity, clean and at 5 % loss, to show
-	// what a cheaper encoder costs in quality. Below 7 libopus encodes CELT
+	// what a cheaper encoder costs in quality. Below 7 libopus skips its
+	// signal analysis and, at the mixer's 5 % expected loss, encodes CELT
 	// only, so in-band FEC goes with it.
-	qualityComplexities = []int{10, 7, 6, 4, 2, 0}
+	qualityComplexities = []int{10, 7, 6, 5, 4, 2, 0}
 	complexityLosses    = []packetLoss{noLoss, qualityLosses[1]}
+	// hybridComplexities rerun with 6 % expected loss, enough to keep hybrid
+	// mode and FEC below 7, so a complexity can be compared in both modes.
+	// 8 is the control: the setting alone, in a mode it does not change.
+	hybridComplexities = []int{8, 6, 5}
+	hybridExpectedLoss = 6
 )
 
 type qualityCase struct {
@@ -75,6 +81,11 @@ type qualityCase struct {
 	// reaches the guest in-process and so is never lost.
 	SplitFEC   bool `json:"split_fec,omitempty"`
 	Complexity int  `json:"complexity"`
+	// ExpectedLoss overrides the mixer's expected loss percentage when set.
+	ExpectedLoss int `json:"expected_loss,omitempty"`
+	// Mode is the Opus mode of the packets the listener decodes, from their
+	// TOC byte.
+	Mode string `json:"mode,omitempty"`
 	// customComplexity marks a sweep case, whose Complexity may be 0.
 	customComplexity bool
 	Loss             string       `json:"loss,omitempty"`
@@ -99,8 +110,8 @@ func TestQualityMatrix(t *testing.T) {
 			qc.Complexity = mixerComplexity
 		}
 		qc.Name = caseName(qc, l)
-		ideal, out, lostPct := runQualityCase(t, qc, l)
-		qc.LostPct = lostPct
+		ideal, out, lostPct, mode := runQualityCase(t, qc, l)
+		qc.LostPct, qc.Mode = lostPct, mode
 		qc.EncodeMicros = encodeMicros(t, ideal, qc)
 		qc.Score = scoreAgainst(ideal, out, qc.Channels)
 		writeCaseAudio(t, filepath.Join(outDir, qc.Name), ideal, out, qc.Score.Lag, qc.Channels)
@@ -129,10 +140,14 @@ func TestQualityMatrix(t *testing.T) {
 				run(t, qualityCase{Channels: tc.channels, Chain: "ingress", FEC: true, Callers: 2, Bitrate: DefaultBitrate, Loss: l.name}, l)
 			}
 			for _, chain := range qualityChains {
-				for _, c := range qualityComplexities {
-					for _, l := range complexityLosses {
+				for _, l := range complexityLosses {
+					for _, c := range qualityComplexities {
 						run(t, qualityCase{Channels: tc.channels, Chain: chain, FEC: true, Callers: 2, Bitrate: DefaultBitrate,
 							Complexity: c, customComplexity: true, Loss: l.name}, l)
+					}
+					for _, c := range hybridComplexities {
+						run(t, qualityCase{Channels: tc.channels, Chain: chain, FEC: true, Callers: 2, Bitrate: DefaultBitrate,
+							Complexity: c, customComplexity: true, ExpectedLoss: hybridExpectedLoss, Loss: l.name}, l)
 					}
 				}
 			}
@@ -192,6 +207,9 @@ func caseName(qc qualityCase, l packetLoss) string {
 	if qc.Complexity != mixerComplexity {
 		name += fmt.Sprintf("-c%d", qc.Complexity)
 	}
+	if qc.ExpectedLoss != 0 {
+		name += fmt.Sprintf("-el%d", qc.ExpectedLoss)
+	}
 	if l.rate > 0 {
 		name += "-" + l.name
 	}
@@ -215,7 +233,7 @@ func fecName(on bool) string {
 // runQualityCase returns the ideal and what a listener decodes in one case,
 // and the share of packets lost. The relay chain mixes the callers at the
 // host and one more voice at the guest.
-func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []int16, lostPct float64) {
+func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []int16, lostPct float64, mode string) {
 	t.Helper()
 	frames := qualityFrames
 	if l.rate > 0 {
@@ -223,10 +241,11 @@ func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []in
 	}
 	sources := speechSources(t, qc.Callers+1, frames)
 	if qc.Chain == "ingress" {
-		return ingressCase(t, sources[:qc.Callers], l, qc.Bitrate)
+		ideal, out, lostPct = ingressCase(t, sources[:qc.Callers], l, qc.Bitrate)
+		return ideal, out, lostPct, ""
 	}
-	s := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC, complexity: &qc.Complexity}
-	host := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC || qc.SplitFEC, complexity: &qc.Complexity}
+	s := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC, complexity: &qc.Complexity, expectedLoss: qc.ExpectedLoss}
+	host := mixSettings{bitrate: qc.Bitrate, noFEC: !qc.FEC || qc.SplitFEC, complexity: &qc.Complexity, expectedLoss: qc.ExpectedLoss}
 	var packets [][]byte
 	synctest.Test(t, func(t *testing.T) {
 		if qc.Chain == "relay" {
@@ -237,7 +256,27 @@ func runQualityCase(t *testing.T, qc qualityCase, l packetLoss) (ideal, out []in
 		packets, ideal = mixPackets(t, hosts, s), idealMix(hosts)
 	})
 	lost := lostPackets(len(packets), l, 0)
-	return ideal, decodeAsListener(t, packets, lost, true), lostShare(lost)
+	return ideal, decodeAsListener(t, packets, lost, true), lostShare(lost), opusMode(packets)
+}
+
+// opusMode names the mode all packets were encoded in (RFC 6716 §3.1: TOC
+// configs 0 to 11 are SILK, 12 to 15 hybrid, 16 to 31 CELT), or "mixed".
+func opusMode(packets [][]byte) string {
+	mode := ""
+	for _, p := range packets {
+		m := "celt"
+		switch config := p[0] >> 3; {
+		case config < 12:
+			m = "silk"
+		case config < 16:
+			m = "hybrid"
+		}
+		if mode != "" && m != mode {
+			return "mixed"
+		}
+		mode = m
+	}
+	return mode
 }
 
 // ingressCase sends each caller's speech, encoded as a Discord client does,
@@ -319,6 +358,11 @@ func encodeMicros(t *testing.T, pcm []int16, qc qualityCase) float64 {
 	}
 	if err := m.enc.SetComplexity(qc.Complexity); err != nil {
 		t.Fatalf("set complexity: %v", err)
+	}
+	if qc.ExpectedLoss != 0 {
+		if err := m.enc.SetPacketLossPerc(qc.ExpectedLoss); err != nil {
+			t.Fatalf("set expected loss: %v", err)
+		}
 	}
 	frameLen := PCMLen()
 	frames := len(pcm) / frameLen
@@ -477,10 +521,10 @@ func writeReport(t *testing.T, outDir string, results []qualityCase) {
 	writeJSON(t, filepath.Join(outDir, "report.json"), results)
 
 	var b strings.Builder
-	b.WriteString("| case | lost % | SI-SDR dB | level dB | clipped | MOS audio | MOS speech | encode µs |\n|---|---:|---:|---:|---:|---:|---:|---:|\n")
+	b.WriteString("| case | mode | lost % | SI-SDR dB | level dB | clipped | MOS audio | MOS speech | encode µs |\n|---|---|---:|---:|---:|---:|---:|---:|---:|\n")
 	for _, r := range results {
-		fmt.Fprintf(&b, "| %s | %.1f | %.1f | %+.2f | %d | %s | %s | %.0f |\n",
-			r.Name, r.LostPct, r.Score.SISDR, r.Score.LevelDB, r.Score.Clipped, formatMOS(r.MOS), formatMOS(r.SpeechMOS), r.EncodeMicros)
+		fmt.Fprintf(&b, "| %s | %s | %.1f | %.1f | %+.2f | %d | %s | %s | %.0f |\n",
+			r.Name, orDefault(r.Mode, "-"), r.LostPct, r.Score.SISDR, r.Score.LevelDB, r.Score.Clipped, formatMOS(r.MOS), formatMOS(r.SpeechMOS), r.EncodeMicros)
 	}
 	path := filepath.Join(outDir, "report.md")
 	if err := os.WriteFile(path, []byte(b.String()), 0o600); err != nil {

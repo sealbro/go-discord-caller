@@ -59,6 +59,6 @@ docker run -d \
   sealbro/go-discord-caller
 ```
 
-Create one owner bot and one or more speaker bots in the [Discord Developer Portal](https://discord.com/developers/applications), drop the tokens in, and run `/setup` in your server. Prefer not to host at all? Use the [hosted bot](https://discord.com/oauth2/authorize?client_id=1484911601210495038&scope=bot&permissions=281475021800704) instead.
+Create one owner bot and one or more speaker bots in the [Discord Developer Portal](https://discord.com/developers/applications), drop the tokens in, and run `/setup` in your server. Prefer not to host at all? Use the [hosted bot](https://gocaller.bot/invite/free-bot/) instead.
 
 See the [full setup guide on GitHub](https://github.com/sealbro/go-discord-caller#discord-app-setup) and [how it works](voice-flow.md).

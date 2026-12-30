@@ -1,7 +1,7 @@
 // Setup planner (setup-planner.md): turns the answers into setup steps.
 (function () {
   var HOSTED_SPEAKERS = 10;
-  var DISCOVERY = "https://discord.com/discovery/applications/1484911601210495038";
+  var DISCOVERY = "https://gocaller.bot/directory/planner/";
   var GITHUB = "https://github.com/sealbro/go-discord-caller";
 
   var MODES = {

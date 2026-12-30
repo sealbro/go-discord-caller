@@ -56,7 +56,7 @@ Five short questions, one at a time. Your setup steps come at the end. The page 
   <div class="gdc-planner-nav" hidden>
     <button type="button" class="md-button" data-nav="prev">← Previous</button>
     <button type="button" class="md-button md-button--primary" data-nav="next">Next →</button>
-    <a class="md-button md-button--primary" data-nav="add" href="https://discord.com/discovery/applications/1484911601210495038" target="_blank" rel="noopener" hidden>Add the bot to Discord</a>
+    <a class="md-button md-button--primary" data-nav="add" href="https://gocaller.bot/directory/planner/" target="_blank" rel="noopener" hidden>Add the bot to Discord</a>
   </div>
 </form>
 

@@ -10,7 +10,7 @@ keywords: >-
 
 **go-discord-caller** relays your shot caller's voice live to every squad voice channel, across one or many Discord servers. It is built for Guild Wars 2 WvW commanders and squads, and works the same for any game.
 
-[:simple-discord: Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038){ .md-button .md-button--primary }
+[:simple-discord: Add the hosted bot](https://gocaller.bot/directory/guide-guild-wars-2/){ .md-button .md-button--primary }
 [:material-github: Self-host it](https://github.com/sealbro/go-discord-caller){ .md-button }
 
 *The hosted bot is free to use and has a limited number of speakers; at peak times, when load is high, capacity may be limited ([terms](../terms.md)). Self-hosting is free under the Elastic License 2.0 with unlimited speakers and servers.*
@@ -32,7 +32,7 @@ In Guild Wars 2 World vs World, a commander leads several squads at once. Squads
 
 ## Set it up in a few minutes
 
-1. [Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038) to your server, or [self-host it](https://github.com/sealbro/go-discord-caller).
+1. [Add the hosted bot](https://gocaller.bot/directory/guide-guild-wars-2/) to your server, or [self-host it](https://github.com/sealbro/go-discord-caller).
 2. Run `/setup` → **Bind Roles**: pick the capture role (who is relayed) and, optionally, a manager role (who may start raids; Manage Server is enough without one).
 3. Bind the owner bot to the command channel, add speaker bots with **Add Speaker**, and bind each one to a squad voice channel.
 4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.

@@ -30,7 +30,7 @@ Want callers to chat with their own squad and reach everyone only on purpose? Tu
 
 ## Set it up in a few minutes
 
-1. [Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038) to your server, or [self-host it](https://github.com/sealbro/go-discord-caller).
+1. [Add the hosted bot](https://gocaller.bot/directory/guide-bot-in-multiple-voice-channels/) to your server, or [self-host it](https://github.com/sealbro/go-discord-caller).
 2. Run `/setup` → **Bind Roles**: pick the capture role (who is relayed) and, optionally, a manager role (who may start raids; Manage Server is enough without one).
 3. Bind the owner bot to the command channel, add speaker bots with **Add Speaker**, and bind each one to a squad voice channel.
 4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.

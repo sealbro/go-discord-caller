@@ -8,7 +8,7 @@ description: >-
 
 # Self-host the shot caller bot
 
-Prefer not to run anything? The [hosted bot](https://discord.com/discovery/applications/1484911601210495038) is free and has 10 speaker bots. Self-hosting is free too, under the Elastic License 2.0, with as many speaker bots and servers as you want.
+Prefer not to run anything? The [hosted bot](https://gocaller.bot/directory/self-host/) is free and has 10 speaker bots. Self-hosting is free too, under the Elastic License 2.0, with as many speaker bots and servers as you want.
 
 [:material-github: View on GitHub](https://github.com/sealbro/go-discord-caller){ .md-button }
 

@@ -10,7 +10,7 @@ description: >-
 
 **GoCaller** captures your **shot caller's** voice and **broadcasts it live to every squad channel**, in one Discord server or across allied servers. These steps are the same for the hosted bot and for a [self-hosted](self-host.md) one.
 
-[:simple-discord: Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038){ .md-button .md-button--primary }
+[:simple-discord: Add the hosted bot](https://gocaller.bot/directory/get-started/){ .md-button .md-button--primary }
 [:material-server: Self-host it](self-host.md){ .md-button }
 
 *The hosted bot is free to use and has 10 speaker bots (more on request), see the [terms](terms.md). Self-hosting is free under the Elastic License 2.0, with unlimited speakers and servers.*

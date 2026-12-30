@@ -40,7 +40,7 @@ Be realistic: if your community wants positional audio, a client-side overlay, o
 
 ## Set it up in a few minutes
 
-1. [Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038) to your server, or [self-host it](https://github.com/sealbro/go-discord-caller).
+1. [Add the hosted bot](https://gocaller.bot/directory/guide-teamspeak-alternative/) to your server, or [self-host it](https://github.com/sealbro/go-discord-caller).
 2. Run `/setup` → **Bind Roles**: pick the capture role (who is relayed) and, optionally, a manager role (who may start raids; Manage Server is enough without one).
 3. Bind the owner bot to the command channel, add speaker bots with **Add Speaker**, and bind each one to a squad voice channel.
 4. Join the command channel and run `/start`. Anyone with the capture role who speaks is heard in every bound squad channel. The **Stop** button on the start message ends the raid.
@@ -49,4 +49,4 @@ Need more than one caller? Pick **Squad callers**, a conference where everyone h
 
 *The hosted bot is free to use and has a limited number of speakers; at peak times, when load is high, capacity may be limited ([terms](../terms.md)). Self-hosting is free under the Elastic License 2.0 with unlimited speakers and servers.*
 
-[Add the hosted bot](https://discord.com/discovery/applications/1484911601210495038){ .md-button .md-button--primary }
+[Add the hosted bot](https://gocaller.bot/directory/guide-teamspeak-alternative/){ .md-button .md-button--primary }

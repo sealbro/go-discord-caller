@@ -12,7 +12,7 @@ If this project is useful to you, please consider giving it a ⭐ on GitHub — 
 
 ## Try it out
 
-Don't want to host anything? Click the **Try the bot** badge above to invite the hosted owner bot to your server, then follow [Discord app setup → step 2](#2-finish-the-bot-setup) to bind roles and add speaker bots via `/setup`.
+Don't want to host anything? Click the **Try the bot** badge above to invite the hosted owner bot to your server, then follow [Discord app setup → step 2](#2-finish-the-bot-setup) to bind roles and add speaker bots via `/setup`. The [website](https://gocaller.bot/?utm_source=github&utm_medium=listing) has the setup guide, a setup planner and guides for each game.
 
 > The hosted bot is ready to use — invite it and run `/setup`. It is free and runs at
 > the maintainer's expense, so it has a limited number of speakers. Want unlimited
@@ -62,7 +62,7 @@ The diagram above shows the default **One shot caller** mode. The system uses **
 | Role                   | Description                                                                                                                                                                                                             |
 |------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **Owner / Caller bot** | The main bot. It listens in a voice channel, captures audio from members with the configured capture role (never from bots), and fans it out to all speaker bots.                                                                           |
-| **Speaker bots**       | A pool of secondary bots. In default mode each speaker joins its bound channel and plays back relayed audio. In **Squad callers** mode (`/start mode:many`) speakers also capture audio, enabling full conference relay. |
+| **Speaker bots**       | A pool of secondary bots. In default mode each speaker joins its bound channel and plays back relayed audio. In **Squad callers** (`mode:many`) and **Lead and squads** (`mode:one_many`) speakers also capture the callers in their channel. |
 
 All speaker gateways are pre-connected at startup. When a voice raid is started, the owner bot joins its channel, every enabled speaker joins theirs, and audio is streamed in real time via [disgo](https://github.com/disgoorg/disgo) + [godave / libdave](https://github.com/disgoorg/godave) (Discord's DAVE E2EE audio protocol).
 
@@ -123,11 +123,14 @@ Each server picks its default mode in `/setup`, and `/start mode:` picks another
   - **One shot caller** (`mode:one`), the default until a server picks another in `/setup`: a broadcast where only the owner's channel is captured,
   - **Lead and squads** (`mode:one_many`): hub-and-spoke, where speakers only hear the owner,
   - **Squad callers** (`mode:many`): a full multi-channel conference where every bound channel captures and plays back audio with mix-minus echo prevention
+- **Priority mode** – relay a caller only while they speak with Discord's priority key, so a crowded channel stays clear. Each server sets its default in `/setup`, and managers switch it for a running raid from `/status` (see [Priority mode setup](#priority-mode-setup))
+- **Setup wizard** – on a server that cannot start a raid yet, `/setup` and `/start` walk an administrator through the caller role, the shot caller's channel and a first speaker bot, and a refusal that setup can fix offers the fix in the reply
 - **Automatic audio pause** – bots stop processing audio for channels with no active listeners, reducing idle resource usage
 - **Idle auto-stop** – a raid where no caller speaks, or no one in a speaker's channel hears them, stops by itself after `SESSION_IDLE_TIMEOUT` (see [When a raid ends](docs/VOICE_FLOW.md#when-a-raid-ends))
-- **Inter-guild relay** – guest guilds join a host session via relay code; guests are listener-only by default, or active participants with **Squad callers** (`mode:many`)
-- **Persistent relay codes** – each guild has a unique 8-character code stored in YAML; shared via `/status` so other servers can join
-- **Per-guild configuration** – capture role, manager role, owner channel, and per-speaker bindings are stored per guild and survive restarts
+- **Inter-guild relay** – guest guilds join a host session via relay code; guests are listener-only by default, or are heard by the host too with **Squad callers** (`mode:many`) or **Lead and squads** (`mode:one_many`), when the host runs one of them
+- **Persistent relay codes** – each guild has a unique 8-character code stored in YAML; a manager's `/status` shows it to share with other servers
+- **Per-guild configuration** – capture role, manager role, owner channel, per-speaker bindings, default mode, priority default and language are stored per guild and survive restarts. Removing the bot from a server deletes them
+- **Encrypted setup file** – with `STORE_ENCRYPTION_KEY` set, the stored setup is encrypted at rest (AES-256-GCM)
 - **Interactive setup UI** – paginated slash-command menus with dropdowns, toggle buttons, and quick page-range navigation; no manual config file needed
 - **Role-based access control** – a dedicated manager role controls who can start/stop raids without granting full admin
 - **Auto-seeding** – speaker bots already in a guild are automatically registered on startup or when they join later
@@ -245,7 +248,7 @@ https://discord.com/oauth2/authorize?client_id=<client_id>&scope=bot&permissions
 go run ./cmd/bot
 ```
 
-> **Dependencies:** the bot links against [libdave](https://github.com/disgoorg/godave) (CGO). Make sure `libdave` is installed and `PKG_CONFIG_PATH` points to its `.pc` file. See the Dockerfile for a reference install script.
+> **Dependencies:** the bot links against [libdave](https://github.com/disgoorg/godave) and libopus (CGO). Install `libopus` and `libopusfile` with their development headers (`libopus-dev libopusfile-dev` on Debian and Ubuntu, `opus opusfile` with Homebrew), install `libdave`, and make sure `PKG_CONFIG_PATH` points to its `.pc` file. See the Dockerfile for a reference install script.
 
 ## Docker
 

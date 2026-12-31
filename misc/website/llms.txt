@@ -9,6 +9,7 @@
 - [Caller modes](https://gocaller.bot/modes/): who hears whom in each mode, priority mode, allied servers
 - [Setup planner](https://gocaller.bot/setup-planner/): pick a mode and count the speaker bots you need
 - [Bot permissions](https://gocaller.bot/permissions/)
+- [Private voice channels](https://gocaller.bot/private-channels/): four ways to let the bots into a private channel
 - [Troubleshooting](https://gocaller.bot/troubleshooting/): no sound, a silent squad channel, choppy or late audio, reading Discord's voice debug panel
 
 ## Guides

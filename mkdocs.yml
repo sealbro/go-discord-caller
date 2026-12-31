@@ -92,7 +92,9 @@ nav:
       - Caller modes: modes.md
       - Setup planner: setup-planner.md
       - Bot permissions: permissions.md
-      - Troubleshooting: troubleshooting.md
+      - Troubleshooting:
+          - Common problems: troubleshooting.md
+          - Private channels: private-channels.md
   - Guides:
       - Free Shot Caller Bot: free-shot-caller-bot.md
       - Throne and Liberty: guides/throne-and-liberty-shot-caller-bot.md

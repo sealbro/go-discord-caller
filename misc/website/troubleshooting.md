@@ -23,7 +23,7 @@ Start with the symptom you have. Most problems come from one setting, and the bo
 ## One squad channel is silent
 
 1. **The speaker bot was disconnected.** During a raid a speaker bot that leaves its channel, is moved or loses its voice connection is put back by itself, usually within a few seconds. If it stays out, check `/status`.
-2. **The speaker bot cannot join or speak in that channel.** It needs **View Channel**, **Connect** and **Speak** there. A channel permission override often takes them away. See [bot permissions](permissions.md).
+2. **The speaker bot cannot join or speak in that channel.** It needs **View Channel**, **Connect** and **Speak** there. A private channel takes them away until it lets the bot back in: see [private voice channels](private-channels.md).
 3. **The speaker is turned off.** In `/setup` → **Bind Speakers** each speaker has an on/off toggle and a channel.
 
 ## The audio is choppy, robotic or late

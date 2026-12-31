@@ -3,7 +3,7 @@
 import math
 import re
 
-PAGES = {"get-started.md", "modes.md", "setup-planner.md", "permissions.md", "troubleshooting.md"}
+PAGES = {"get-started.md", "modes.md", "setup-planner.md", "permissions.md", "private-channels.md", "troubleshooting.md"}
 WORDS_PER_MINUTE = 200
 
 

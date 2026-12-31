@@ -144,7 +144,6 @@ status.speakers_unbound_count:
 status.ally_code: "Ally-Code"
 status.raid: "Voice-Raid"
 status.raid_mode: "Modus"
-status.raid_started: "Gestartet"
 status.raid_inactive: "⚫ inaktiv"
 status.priority_mode: "Prioritätsmodus"
 status.priority_mode_on: "an: Caller sind nur zu hören, solange sie mit Priorität sprechen (Sprachaktivierung oder Push-to-Talk)"

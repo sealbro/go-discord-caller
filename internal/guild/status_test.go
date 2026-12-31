@@ -108,14 +108,21 @@ func TestRenderEnglishFallback(t *testing.T) {
 			want: []string{"**Voice Raid:** 🔴 guest relay → Host (`CODE`) (2 speakers joined)"},
 		},
 		{
-			name: "start time as a relative timestamp",
-			st:   withSession(&Session{Speakers: twoSpeakers, StartedAt: time.Unix(1798729200, 0)}, nil),
-			want: []string{"**Started:** <t:1798729200:R>"},
+			name:    "start time on the raid line",
+			st:      withSession(&Session{Speakers: twoSpeakers, StartedAt: time.Unix(1798729200, 0)}, nil),
+			want:    []string{"**Voice Raid:** 🔴 active (2 speakers joined) · <t:1798729200:R>\n"},
+			wantNot: []string{"Started"},
+		},
+		{
+			name: "guest start time on the raid line",
+			st:   withSession(&Session{Speakers: twoSpeakers, IsGuest: true, AllyCode: "CODE", StartedAt: time.Unix(1798729200, 0)}, nil),
+			want: []string{"**Voice Raid:** 🔴 guest relay → CODE (2 speakers joined) · <t:1798729200:R>\n"},
 		},
 		{
 			name:    "no start time recorded",
 			st:      withSession(&Session{Speakers: twoSpeakers}, nil),
-			wantNot: []string{"Started"},
+			want:    []string{"**Voice Raid:** 🔴 active (2 speakers joined)\n"},
+			wantNot: []string{"<t:"},
 		},
 	}
 

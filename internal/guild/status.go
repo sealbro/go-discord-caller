@@ -163,24 +163,25 @@ func (s Status) Render(loc Translator) string {
 
 	raidLabel := t("status.raid")
 	if s.Session != nil {
+		started := ""
+		if !s.Session.StartedAt.IsZero() {
+			started = fmt.Sprintf(" · <t:%d:R>", s.Session.StartedAt.Unix())
+		}
 		if s.Session.IsGuest {
 			host := s.Session.AllyCode
 			if s.HostGuildName != "" {
 				host = fmt.Sprintf("%s (`%s`)", EscapeMarkdown(s.HostGuildName), s.Session.AllyCode)
 			}
-			fmt.Fprintf(&sb, "\n**%s:** %s\n", raidLabel,
-				t("status.raid_guest", "Count", len(s.Session.Speakers), "Host", host))
+			fmt.Fprintf(&sb, "\n**%s:** %s%s\n", raidLabel,
+				t("status.raid_guest", "Count", len(s.Session.Speakers), "Host", host), started)
 		} else if len(s.GuestGuildNames) > 0 {
-			fmt.Fprintf(&sb, "\n**%s:** %s\n", raidLabel,
-				t("status.raid_active_with_guests", "Count", len(s.Session.Speakers), "Guests", strings.Join(escapeAll(s.GuestGuildNames), ", ")))
+			fmt.Fprintf(&sb, "\n**%s:** %s%s\n", raidLabel,
+				t("status.raid_active_with_guests", "Count", len(s.Session.Speakers), "Guests", strings.Join(escapeAll(s.GuestGuildNames), ", ")), started)
 		} else {
-			fmt.Fprintf(&sb, "\n**%s:** %s\n", raidLabel,
-				t("status.raid_active", "Count", len(s.Session.Speakers)))
+			fmt.Fprintf(&sb, "\n**%s:** %s%s\n", raidLabel,
+				t("status.raid_active", "Count", len(s.Session.Speakers)), started)
 		}
 		fmt.Fprintf(&sb, "**%s:** %s\n", t("status.raid_mode"), s.Session.Mode.Pretty(loc))
-		if !s.Session.StartedAt.IsZero() {
-			fmt.Fprintf(&sb, "**%s:** <t:%d:R>\n", t("status.raid_started"), s.Session.StartedAt.Unix())
-		}
 		if s.PriorityMode {
 			fmt.Fprintf(&sb, "\n**%s:** %s\n", t("status.priority_mode"), t("status.priority_mode_on"))
 			if s.CaptureRoleLacksPriority && s.CallerRoleID != nil {
@@ -243,8 +244,6 @@ func englishStatusFallback(key string, args ...any) string {
 		return "Voice Raid"
 	case "status.raid_mode":
 		return "Mode"
-	case "status.raid_started":
-		return "Started"
 	case "status.priority_mode":
 		return "Priority mode"
 	case "status.priority_mode_on":

@@ -49,6 +49,8 @@ type Session struct {
 	AllyCode string // relay code for this session (always set on host; set to joined code on guest)
 	IsGuest  bool   // true when this guild joined another guild's session
 	Mode     RaidMode
+	// StartedAt is when the raid went live in this guild.
+	StartedAt time.Time
 
 	// ChannelMixers maps voice channel ID → mixer for that channel.
 	// Used to pause/resume mixers when users join/leave channels.

@@ -141,6 +141,7 @@ status.speakers_unbound_count:
 status.ally_code: "Codice alleato"
 status.raid: "Raid vocale"
 status.raid_mode: "Modalità"
+status.raid_started: "Avviato"
 status.raid_inactive: "⚫ inattivo"
 status.priority_mode: "Modalità priorità"
 status.priority_mode_on: "attiva: i caller si sentono solo mentre parlano con priorità (Attività vocale o Premi per parlare)"

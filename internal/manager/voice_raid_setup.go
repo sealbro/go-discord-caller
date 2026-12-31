@@ -278,6 +278,7 @@ func (m *Service) commitSession(session *guild.Session) error {
 	if st.HasActiveSession() {
 		return ErrSessionExists
 	}
+	session.StartedAt = time.Now()
 	st.Session = session
 	if session.AutoRouter != nil {
 		m.setActiveRouter(session.GuildID, session.AutoRouter)

@@ -288,8 +288,8 @@ func TestQuietCounters_EveryConvertedCounter(t *testing.T) {
 		{"frame lost with region", "gdc.opus.source.frames.lost.total", func(m *Metrics) { m.Opus.For("708").WithRegion("weu").RecordSourceFramesLost() }},
 		{"frame missing", "gdc.opus.receive.frames.missing.total", func(m *Metrics) { m.Opus.For("708").RecordReceiveFramesMissing(1) }},
 		{"frame missing with region", "gdc.opus.receive.frames.missing.total", func(m *Metrics) { m.Opus.For("708").WithRegion("weu").RecordReceiveFramesMissing(1) }},
-		{"frame recovered", "gdc.opus.receive.frames.recovered.total", func(m *Metrics) { m.Opus.For("708").RecordReceiveFrameRecovered() }},
-		{"frame recovered with region", "gdc.opus.receive.frames.recovered.total", func(m *Metrics) { m.Opus.For("708").WithRegion("weu").RecordReceiveFrameRecovered() }},
+		{"frame recovered", "gdc.opus.receive.frames.recovered.total", func(m *Metrics) { m.Opus.For("708").RecordReceiveFrameRecovered(true) }},
+		{"frame recovered with region", "gdc.opus.receive.frames.recovered.total", func(m *Metrics) { m.Opus.For("708").WithRegion("weu").RecordReceiveFrameRecovered(false) }},
 	} {
 		name, record := tc.name, tc.record
 		t.Run(tc.label, func(t *testing.T) {

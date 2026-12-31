@@ -380,14 +380,15 @@ func (v *VoiceReceiver) dispatchFanout(state *fanoutDispatch, userID snowflake.I
 	v.feedTargets(sourceTargets, v.scratch[:n*v.channels], opusBytes, receivedAt)
 }
 
-// recoverMissing feeds the frames lost before next: every one but the last is
-// concealed, and the last is rebuilt from next's FEC data, which libopus
-// replaces with concealment when next carries none. dec must not have decoded
-// next yet.
+// recoverMissing feeds the frames lost before next: the last is rebuilt from
+// next's FEC data when it carries some, and every other one is concealed.
+// dec must not have decoded next yet.
 func (v *VoiceReceiver) recoverMissing(dec *hraban.Decoder, sourceTargets []*SourceBuffer, next []byte, missing int, receivedAt time.Time) {
+	nextCarriesFEC := carriesFEC(next)
 	for i := range missing {
+		fromFEC := i == missing-1 && nextCarriesFEC
 		var err error
-		if i == missing-1 {
+		if fromFEC {
 			err = dec.DecodeFEC(next, v.scratch)
 		} else {
 			err = dec.DecodePLC(v.scratch)
@@ -397,7 +398,7 @@ func (v *VoiceReceiver) recoverMissing(dec *hraban.Decoder, sourceTargets []*Sou
 			return
 		}
 		v.feedTargets(sourceTargets, v.scratch, nil, receivedAt)
-		v.metrics.RecordReceiveFrameRecovered()
+		v.metrics.RecordReceiveFrameRecovered(fromFEC)
 	}
 }
 

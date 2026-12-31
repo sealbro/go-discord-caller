@@ -3,6 +3,7 @@ package guild
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/disgoorg/snowflake/v2"
 )
@@ -52,9 +53,10 @@ func TestRenderEnglishFallback(t *testing.T) {
 	twoSpeakers := []Speaker{{ID: testSpeakA}, {ID: testSpeakB}}
 
 	tests := []struct {
-		name string
-		st   *Status
-		want []string
+		name    string
+		st      *Status
+		want    []string
+		wantNot []string
 	}{
 		{
 			name: "unconfigured",
@@ -105,6 +107,23 @@ func TestRenderEnglishFallback(t *testing.T) {
 			}),
 			want: []string{"**Voice Raid:** 🔴 guest relay → Host (`CODE`) (2 speakers joined)"},
 		},
+		{
+			name:    "start time on the raid line",
+			st:      withSession(&Session{Speakers: twoSpeakers, StartedAt: time.Unix(1798729200, 0)}, nil),
+			want:    []string{"**Voice Raid:** 🔴 active (2 speakers joined) · <t:1798729200:R>\n"},
+			wantNot: []string{"Started"},
+		},
+		{
+			name: "guest start time on the raid line",
+			st:   withSession(&Session{Speakers: twoSpeakers, IsGuest: true, AllyCode: "CODE", StartedAt: time.Unix(1798729200, 0)}, nil),
+			want: []string{"**Voice Raid:** 🔴 guest relay → CODE (2 speakers joined) · <t:1798729200:R>\n"},
+		},
+		{
+			name:    "no start time recorded",
+			st:      withSession(&Session{Speakers: twoSpeakers}, nil),
+			want:    []string{"**Voice Raid:** 🔴 active (2 speakers joined)\n"},
+			wantNot: []string{"<t:"},
+		},
 	}
 
 	for _, tt := range tests {
@@ -113,6 +132,11 @@ func TestRenderEnglishFallback(t *testing.T) {
 			for _, w := range tt.want {
 				if !strings.Contains(got, w) {
 					t.Errorf("Render missing %q in:\n%s", w, got)
+				}
+			}
+			for _, w := range tt.wantNot {
+				if strings.Contains(got, w) {
+					t.Errorf("Render shows %q in:\n%s", w, got)
 				}
 			}
 		})

@@ -58,6 +58,9 @@ raid.invalid_code: "❌ Das ist kein Relay-Code. Ein Code besteht aus 8 Buchstab
 raid.start_failed: "❌ Starten des Voice-Raids fehlgeschlagen"
 raid.stop_failed: "❌ Stoppen des Voice-Raids fehlgeschlagen"
 raid.joined: "🔴 **Relay-Sitzung beigetreten** `{{.Code}}` als {{.Mode}}. Speaker verbinden sich mit ihren Kanälen."
+raid.idle_stop:
+  one: "⏱ Endet von selbst nach {{.Count}} Minute, wenn niemand ruft oder zuhört."
+  other: "⏱ Endet von selbst nach {{.Count}} Minuten, wenn niemand ruft oder zuhört."
 raid.started: "🔴 **Voice-Raid gestartet.** Die Speaker haben ihre Kanäle betreten."
 raid.started_with_code: "🔴 **Voice-Raid gestartet.** Die Speaker haben ihre Kanäle betreten. Relay-Code: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Prioritätsmodus ist aktiv.** Caller sind nur zu hören, solange sie mit Priorität sprechen: Sprachaktivierung (Priorität) drücken oder Push-to-Talk (Priorität) halten."

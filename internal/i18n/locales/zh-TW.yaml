@@ -58,6 +58,8 @@ raid.invalid_code: "❌ 這不是中繼碼。中繼碼由 8 個字母和數字�
 raid.start_failed: "❌ 無法開始語音團戰"
 raid.stop_failed: "❌ 無法停止語音團戰"
 raid.joined: "🔴 **已加入中繼工作階段** `{{.Code}}`（{{.Mode}}）。播報機器人正在連線到綁定的頻道。"
+raid.idle_stop:
+  other: "⏱ 若 {{.Count}} 分鐘內無人指揮或收聽，將自動停止。"
 raid.started: "🔴 **語音團戰已開始。** 播報機器人已進入綁定的頻道。"
 raid.started_with_code: "🔴 **語音團戰已開始。** 播報機器人已進入綁定的頻道。中繼碼：`{{.Code}}`"
 raid.priority_mode_hint: "🎙 **優先模式已開啟。** 指揮只有以優先方式說話時才會被聽到：按下「語音活動（優先）」，或按住「按鍵通話（優先）」。"

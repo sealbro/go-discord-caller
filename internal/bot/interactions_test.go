@@ -737,6 +737,13 @@ func TestStartCommandFollowUps(t *testing.T) {
 		{name: "join locked out", opts: withCode, m: &fakeManager{joinFn: failJoin(manager.ErrJoinLockedOut)}, want: en.T("raid.join_locked_out"), started: true},
 		{name: "join code with no running raid", opts: withCode, m: &fakeManager{joinFn: failJoin(unknownCode)}, want: en.T("raid.join_no_session", "Code", "CODE2345"), started: true},
 		{name: "join other error", opts: withCode, m: &fakeManager{joinFn: failJoin(boom)}, want: en.T("raid.join_failed", "Code", "CODE2345"), started: true},
+		{name: "idle stop", m: &fakeManager{idleTimeout: 5 * time.Minute},
+			want: en.T("raid.started") + "\n\n" + en.T("raid.idle_stop", "Count", 5), started: true},
+		{name: "idle stop off", m: &fakeManager{idleTimeout: 0}, want: en.T("raid.started"), started: true},
+		{name: "idle stop in part minutes", m: &fakeManager{idleTimeout: 90 * time.Second},
+			want: en.T("raid.started") + "\n\n" + en.T("raid.idle_stop", "Count", 2), started: true},
+		{name: "join idle stop", opts: withCode, m: &fakeManager{idleTimeout: 5 * time.Minute},
+			want: en.T("raid.joined", "Code", "CODE2345", "Mode", guild.RaidModeAllyListener.Pretty(en)) + "\n\n" + en.T("raid.idle_stop", "Count", 5), started: true},
 		{name: "join stopped while starting", opts: withCode, m: &fakeManager{joinFn: failJoin(fmt.Errorf("join session: %w", context.Canceled))}, want: en.T("raid.stopped"), started: true},
 	}
 	for _, tt := range tests {

@@ -28,9 +28,11 @@ func TestBotPermissions(t *testing.T) {
 var ownerInviteDocs = []string{
 	"../../README.md",
 	"../../docs/PERMISSIONS.md",
-	"../../mkdocs.yml",
-	"../../misc/website/free-shot-caller-bot.md",
 }
+
+// websiteSources are the website's files. Its add buttons go through the
+// gocaller.bot/invite/ redirect, which holds the one copy of the invite URL.
+var websiteSources = []string{"../../mkdocs.yml", "../../misc/website", "../../misc/overrides"}
 
 // TestOwnerPermissions pins the owner bot's bitmask, which is botPermissions
 // plus DEAFEN_MEMBERS and the server-facing permissions.
@@ -100,6 +102,32 @@ func TestOwnerInviteURLsMatchPermissions(t *testing.T) {
 				t.Errorf("%s still carries a stale invite URL with %q", path, staleParam)
 			}
 		})
+	}
+}
+
+func TestWebsiteInvitesGoThroughTheRedirect(t *testing.T) {
+	for _, root := range websiteSources {
+		err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			switch filepath.Ext(path) {
+			case ".md", ".html", ".yml", ".txt", ".js":
+			default:
+				return nil
+			}
+			raw, err := os.ReadFile(filepath.Clean(path))
+			if err != nil {
+				return err
+			}
+			if strings.Contains(string(raw), "oauth2/authorize") {
+				t.Errorf("%s links straight to Discord's invite page; use a https://gocaller.bot/invite/<place>/ link", path)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatalf("walk %s: %v", root, err)
+		}
 	}
 }
 

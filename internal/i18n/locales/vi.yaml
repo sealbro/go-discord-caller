@@ -58,6 +58,8 @@ raid.invalid_code: "❌ Đây không phải mã relay. Mã gồm 8 chữ cái v�
 raid.start_failed: "❌ Không thể bắt đầu raid thoại"
 raid.stop_failed: "❌ Không thể dừng raid thoại"
 raid.joined: "🔴 **Đã tham gia phiên relay** `{{.Code}}` với vai trò {{.Mode}}. Các bot loa đang kết nối vào kênh đã liên kết."
+raid.idle_stop:
+  other: "⏱ Tự dừng sau {{.Count}} phút nếu không ai gọi hoặc nghe."
 raid.started: "🔴 **Đã bắt đầu raid thoại.** Các bot loa đã vào kênh đã liên kết."
 raid.started_with_code: "🔴 **Đã bắt đầu raid thoại.** Các bot loa đã vào kênh đã liên kết. Mã relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Chế độ ưu tiên đang bật.** Chỉ nghe được người chỉ huy khi họ nói ở chế độ ưu tiên: nhấn Phát hiện giọng nói (Ưu tiên), hoặc giữ Nhấn để nói (Ưu tiên)."

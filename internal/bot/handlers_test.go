@@ -9,6 +9,7 @@ import (
 	"sync"
 	"testing"
 	"testing/synctest"
+	"time"
 
 	"github.com/disgoorg/disgo/bot"
 	"github.com/disgoorg/disgo/cache"
@@ -51,6 +52,7 @@ type fakeManager struct {
 	toggleFn        func(snowflake.ID, bool) error
 
 	locale      string
+	idleTimeout time.Duration
 	bindings    []bindCall
 	toggleCalls []toggleCall
 	startModes  []guild.RaidMode
@@ -123,6 +125,8 @@ func (f *fakeManager) HasActiveSession(g snowflake.ID) bool {
 	}
 	return false
 }
+func (f *fakeManager) SessionIdleTimeout() time.Duration { return f.idleTimeout }
+
 func (f *fakeManager) SetupLocked(g snowflake.ID) bool {
 	return f.HasActiveSession(g) || (f.startingFn != nil && f.startingFn(g))
 }

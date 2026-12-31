@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **`/status` shows when the raid started**: the **Voice Raid** line of a manager's `/status` ends with how long ago it started, such as "3 minutes ago", in each viewer's own language and time zone.
+- **The start reply says when an idle raid stops**: `/start` and joining an allied raid end with "Stops by itself after 5 minutes with nobody calling or listening", using the configured `SESSION_IDLE_TIMEOUT`. Left out when the idle stop is off.
 - **Lost caller audio is counted**: `gdc_opus_receive_frames_missing_total` counts frames missing from a caller's stream before it reaches the bot, by `guild_id` and `region`, sent only while they occur.
 - **Mixer encoding can be made cheaper**: `MIXER_COMPLEXITY` (0 to 10, default 8) sets the Opus encoder complexity of mixed audio and `MIXER_FEC` (default `on`) its loss protection. `MIXER_COMPLEXITY=5` sounds about the same and takes about 45% less encoding CPU. Loss protection stays on at every complexity unless `MIXER_FEC=off`.
 

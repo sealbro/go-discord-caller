@@ -58,6 +58,8 @@ raid.invalid_code: "❌ Bu bir aktarım kodu değil. Kod, ana sunucudaki /status
 raid.start_failed: "❌ Sesli baskın başlatılamadı"
 raid.stop_failed: "❌ Sesli baskın durdurulamadı"
 raid.joined: "🔴 `{{.Code}}` **aktarma oturumuna katılındı** ({{.Mode}}). Speaker'lar bağlı kanallarına bağlanıyor."
+raid.idle_stop:
+  other: "⏱ {{.Count}} dakika boyunca kimse çağrı yapmaz veya dinlemezse kendiliğinden durur."
 raid.started: "🔴 **Sesli baskın başladı.** Speaker'lar bağlı kanallarına katıldı."
 raid.started_with_code: "🔴 **Sesli baskın başladı.** Speaker'lar bağlı kanallarına katıldı. Aktarma kodu: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Öncelik modu açık.** Callerlar yalnızca öncelikli konuşurken duyulur: Ses Etkinliği (Öncelik) tuşuna basın veya Bas-Konuş (Öncelik) tuşunu basılı tutun."

@@ -77,6 +77,16 @@ func (m *Service) joinSession(ctx context.Context, guestGuildID snowflake.ID, ca
 		}
 	}()
 
+	// Checked before the code, or a server with nothing bound is told the
+	// code is wrong first and learns about setup only on its next try.
+	hasDestination, err := m.guestHasDestination(guestGuildID)
+	if err != nil {
+		return guestMode, err
+	}
+	if !hasDestination {
+		return guestMode, ErrNoBoundSpeakers
+	}
+
 	allySession, err := m.sessions.Join(code, guestGuildID)
 	if err != nil {
 		return guestMode, err

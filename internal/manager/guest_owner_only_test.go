@@ -81,6 +81,19 @@ func TestNoBoundSpeakersStillRefused(t *testing.T) {
 			t.Errorf("%d bot(s) joined voice for a refused join", n)
 		}
 	})
+	t.Run("guest with nothing bound and no raid behind the code", func(t *testing.T) {
+		f := withCallerRole(newCallerRoleFixture(t))
+		f.st.UnbindChannel(roleTestGuestGuildID, roleTestSpeakerID)
+		f.st.UnbindChannel(roleTestGuestGuildID, testBotID)
+
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		_, err := f.m.JoinSession(ctx, roleTestGuestGuildID, cancel, guild.RaidModeAllyListener, roleTestHostCode)
+
+		if !errors.Is(err, ErrNoBoundSpeakers) {
+			t.Errorf("err = %v, want ErrNoBoundSpeakers before the code is looked up", err)
+		}
+	})
 	t.Run("host", func(t *testing.T) {
 		f := withCallerRole(newCallerRoleFixture(t))
 		f.st.UnbindChannel(testGuildID, roleTestSpeakerID)

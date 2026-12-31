@@ -111,6 +111,22 @@ func stopDeafThenLeave(deaf *deafController, leave func()) func() {
 	}
 }
 
+// guestHasDestination reports whether a guest has anywhere to play the host's
+// audio: an enabled, bound speaker, or the owner bot alone in its channel.
+func (m *Service) guestHasDestination(guildID snowflake.ID) (bool, error) {
+	if _, ok := m.liveBoundChannel(guildID, m.ownerBotID); ok {
+		return true, nil
+	}
+	speakers, err := m.speakersAfterSeeding(guildID)
+	if err != nil {
+		return false, err
+	}
+	return slices.ContainsFunc(speakers, func(sp guild.Speaker) bool {
+		_, bound := m.store.GetBoundChannel(guildID, sp.ID)
+		return sp.Enabled && bound
+	}), nil
+}
+
 // boundSpeakers returns the speakers eligible to join: enabled AND bound to a
 // voice channel in this guild. An empty result means the guild was never set up
 // (see ErrNoBoundSpeakers), not that a join failed.

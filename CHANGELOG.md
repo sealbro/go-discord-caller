@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Joining an allied raid asks for setup first**: on a server with no speaker bot or owner channel bound, `/start` with a code now says what to set up, even when the code has no raid running behind it. Before, it reported the code first and asked for setup only on the next try. ([#255](https://github.com/sealbro/go-discord-caller/pull/255))
+
 ## [0.24.0] - 2026-12-31
 
 ### Added

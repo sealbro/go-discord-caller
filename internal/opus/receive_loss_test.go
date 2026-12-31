@@ -77,11 +77,16 @@ func TestReceiverTracksMissingFramesPerUser(t *testing.T) {
 // with in-band FEC, so a lost packet can be rebuilt from the next one.
 func clientPackets(t *testing.T, pcm []int16) [][]byte {
 	t.Helper()
+	return encodePackets(t, pcm, true)
+}
+
+func encodePackets(t *testing.T, pcm []int16, fec bool) [][]byte {
+	t.Helper()
 	enc, err := hraban.NewEncoder(MixerSampleRate, Channels(), hraban.AppVoIP)
 	if err != nil {
 		t.Fatalf("new encoder: %v", err)
 	}
-	for _, set := range []error{enc.SetBitrate(64000), enc.SetInBandFEC(true), enc.SetPacketLossPerc(10)} {
+	for _, set := range []error{enc.SetBitrate(64000), enc.SetInBandFEC(fec), enc.SetPacketLossPerc(10)} {
 		if set != nil {
 			t.Fatalf("configure encoder: %v", set)
 		}
@@ -142,6 +147,27 @@ func TestReceiverRebuildsLostFrames(t *testing.T) {
 	}
 	if n := counterTotal(t, reader, recoveredFrames); n != int64(len(lost)) {
 		t.Errorf("recovered frames = %d, want %d", n, len(lost))
+	}
+	// The last frame of each run comes from the next packet's FEC data: 30,
+	// 60, 90 and 121. Frame 120 has no packet after it that carries it.
+	if n := counterWithAttr(t, reader, recoveredFrames, "method", "fec"); n != 4 {
+		t.Errorf("frames rebuilt from FEC = %d, want 4", n)
+	}
+	if n := counterWithAttr(t, reader, recoveredFrames, "method", "plc"); n != 1 {
+		t.Errorf("frames concealed = %d, want 1", n)
+	}
+}
+
+// A client that sends no FEC data leaves nothing to rebuild from, so every
+// filled frame is concealment, even the one before a received packet.
+func TestReceiverCountsFramesWithoutFECAsConcealed(t *testing.T) {
+	packets := encodePackets(t, loopSpeech(loadSpeech(t, "alex"), 60, 0), false)
+	_, reader := receiveWithLoss(t, packets, map[int]bool{20: true, 40: true, 41: true})
+	if n := counterWithAttr(t, reader, recoveredFrames, "method", "plc"); n != 3 {
+		t.Errorf("frames concealed = %d, want 3", n)
+	}
+	if n := counterWithAttr(t, reader, recoveredFrames, "method", "fec"); n != 0 {
+		t.Errorf("frames rebuilt from FEC = %d, want 0 from packets without FEC data", n)
 	}
 }
 

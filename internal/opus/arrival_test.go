@@ -6,6 +6,7 @@ import (
 
 	"github.com/disgoorg/disgo/voice"
 	"github.com/disgoorg/snowflake/v2"
+	"go.opentelemetry.io/otel/attribute"
 	sdkmetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 
@@ -171,7 +172,21 @@ func TestSourceDepthRecordsFramesAlreadyBuffered(t *testing.T) {
 
 // counterTotal reads the third of three collections: a quiet counter's first
 // two exports after a change still carry the previous value.
-func counterTotal(t *testing.T, reader *sdkmetric.ManualReader, name string) (n int64) {
+func counterTotal(t *testing.T, reader *sdkmetric.ManualReader, name string) int64 {
+	t.Helper()
+	return counterWhere(t, reader, name, func(attribute.Set) bool { return true })
+}
+
+// counterWithAttr sums the series of name whose key label is value.
+func counterWithAttr(t *testing.T, reader *sdkmetric.ManualReader, name, key, value string) int64 {
+	t.Helper()
+	return counterWhere(t, reader, name, func(set attribute.Set) bool {
+		v, ok := set.Value(attribute.Key(key))
+		return ok && v.AsString() == value
+	})
+}
+
+func counterWhere(t *testing.T, reader *sdkmetric.ManualReader, name string, match func(attribute.Set) bool) (n int64) {
 	t.Helper()
 	var rm metricdata.ResourceMetrics
 	for range 2 {
@@ -186,7 +201,9 @@ func counterTotal(t *testing.T, reader *sdkmetric.ManualReader, name string) (n 
 		for _, md := range sm.Metrics {
 			if sum, ok := md.Data.(metricdata.Sum[int64]); ok && md.Name == name {
 				for _, dp := range sum.DataPoints {
-					n += dp.Value
+					if match(dp.Attributes) {
+						n += dp.Value
+					}
 				}
 			}
 		}

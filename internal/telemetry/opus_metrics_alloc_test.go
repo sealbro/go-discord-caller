@@ -30,7 +30,7 @@ func TestHotPathRecordersDoNotAllocate(t *testing.T) {
 		"RecordSourceDepth":           func() { rec.RecordSourceDepth(1) },
 		"RecordSourceFramesLost":      func() { rec.RecordSourceFramesLost() },
 		"RecordReceiveFramesMissing":  func() { rec.RecordReceiveFramesMissing(1) },
-		"RecordReceiveFrameRecovered": func() { rec.RecordReceiveFrameRecovered() },
+		"RecordReceiveFrameRecovered": func() { rec.RecordReceiveFrameRecovered(true) },
 		"RecordEncodedBytes":          func() { rec.RecordEncodedBytes(320) },
 		"RecordDecryptDuration":       func() { metrics.Dave.RecordDecryptDuration("bot-1", time.Millisecond) },
 		"FrameDropper":                drop,

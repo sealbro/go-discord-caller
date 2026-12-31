@@ -92,7 +92,7 @@ func (o *OpusMetrics) init(meter metric.Meter, tail *quietTail) (err error) {
 		return
 	}
 	if o.framesRecovered, err = newQuietCounter(meter, tail, "gdc.opus.receive.frames.recovered.total",
-		"Missing frames the receiver rebuilt from the next packet's FEC data, or concealed when it carries none, before they reached a mixer. Sent only around a change, see METRICS_COUNTER_TAIL.",
+		"Missing frames the receiver filled before they reached a mixer. Labels: method (fec: rebuilt from the next packet's FEC data, plc: concealed). Sent only around a change, see METRICS_COUNTER_TAIL.",
 	); err != nil {
 		return
 	}
@@ -119,6 +119,11 @@ func (o *OpusMetrics) init(meter metric.Meter, tail *quietTail) (err error) {
 	return nil
 }
 
+var (
+	recoveredByFEC = attribute.String("method", "fec")
+	recoveredByPLC = attribute.String("method", "plc")
+)
+
 // OpusRecorder is a pre-baked recorder for a specific guild_id.
 // Obtain one via OpusMetrics.For and reuse it for the lifetime of a session.
 // All record calls are zero-alloc on the hot path.
@@ -135,7 +140,8 @@ type OpusRecorder struct {
 	encoded       *quietSeries
 	lost          *quietSeries
 	missing       *quietSeries
-	recovered     *quietSeries
+	recoveredFEC  *quietSeries
+	recoveredPLC  *quietSeries
 	drop          func() // optional drop counter; set via WithDrop
 }
 
@@ -150,7 +156,8 @@ func (o *OpusMetrics) For(guildID string) OpusRecorder {
 		encoded:   o.encodedBytes.of(guild),
 		lost:      o.sourceFramesLost.of(guild),
 		missing:   o.framesMissing.of(guild),
-		recovered: o.framesRecovered.of(guild),
+		recoveredFEC: o.framesRecovered.of(guild, recoveredByFEC),
+		recoveredPLC: o.framesRecovered.of(guild, recoveredByPLC),
 	}
 }
 
@@ -168,7 +175,8 @@ func (r OpusRecorder) WithRegion(region string) OpusRecorder {
 	}
 	r.lost = r.m.sourceFramesLost.of(network...)
 	r.missing = r.m.framesMissing.of(network...)
-	r.recovered = r.m.framesRecovered.of(network...)
+	r.recoveredFEC = r.m.framesRecovered.of(append(network, recoveredByFEC)...)
+	r.recoveredPLC = r.m.framesRecovered.of(append(network, recoveredByPLC)...)
 	return r
 }
 
@@ -283,11 +291,15 @@ func (r OpusRecorder) RecordReceiveFramesMissing(n int) {
 	r.missing.add(int64(n))
 }
 
-// RecordReceiveFrameRecovered counts one missing frame the receiver rebuilt
-// or concealed.
-func (r OpusRecorder) RecordReceiveFrameRecovered() {
+// RecordReceiveFrameRecovered counts one missing frame the receiver filled:
+// rebuilt from the next packet's FEC data when fromFEC, else concealed.
+func (r OpusRecorder) RecordReceiveFrameRecovered(fromFEC bool) {
 	if r.m == nil {
 		return
 	}
-	r.recovered.add(1)
+	if fromFEC {
+		r.recoveredFEC.add(1)
+		return
+	}
+	r.recoveredPLC.add(1)
 }

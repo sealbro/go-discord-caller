@@ -58,6 +58,11 @@ raid.invalid_code: "❌ To nie jest kod przekaźnika. Kod składa się z 8 liter
 raid.start_failed: "❌ Nie udało się rozpocząć voice raidu"
 raid.stop_failed: "❌ Nie udało się zatrzymać voice raidu"
 raid.joined: "🔴 **Dołączono do sesji relay** `{{.Code}}` jako {{.Mode}}. Speakerzy łączą się ze swoimi kanałami."
+raid.idle_stop:
+  one: "⏱ Zatrzyma się sama po {{.Count}} minucie, gdy nikt nie wydaje komend ani nie słucha."
+  few: "⏱ Zatrzyma się sama po {{.Count}} minutach, gdy nikt nie wydaje komend ani nie słucha."
+  many: "⏱ Zatrzyma się sama po {{.Count}} minutach, gdy nikt nie wydaje komend ani nie słucha."
+  other: "⏱ Zatrzyma się sama po {{.Count}} minuty, gdy nikt nie wydaje komend ani nie słucha."
 raid.started: "🔴 **Voice raid rozpoczęty.** Speakerzy dołączyli do swoich kanałów."
 raid.started_with_code: "🔴 **Voice raid rozpoczęty.** Speakerzy dołączyli do swoich kanałów. Kod relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **Tryb priorytetu jest włączony.** Callerzy są słyszalni tylko, gdy mówią z priorytetem: naciśnij Aktywność głosowa (priorytet) lub trzymaj Naciśnij i mów (priorytet)."

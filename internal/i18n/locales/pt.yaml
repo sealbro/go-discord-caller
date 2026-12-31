@@ -58,6 +58,9 @@ raid.invalid_code: "❌ Isso não é um código de retransmissão. Um código te
 raid.start_failed: "❌ Falha ao iniciar o voice raid"
 raid.stop_failed: "❌ Falha ao parar o voice raid"
 raid.joined: "🔴 **Entrou na sessão de relay** `{{.Code}}` como {{.Mode}}. Os speakers estão se conectando aos seus canais."
+raid.idle_stop:
+  one: "⏱ Para sozinho após {{.Count}} minuto sem ninguém chamando ou ouvindo."
+  other: "⏱ Para sozinho após {{.Count}} minutos sem ninguém chamando ou ouvindo."
 raid.started: "🔴 **Voice raid iniciado.** Os speakers entraram em seus canais."
 raid.started_with_code: "🔴 **Voice raid iniciado.** Os speakers entraram em seus canais. Código de relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **O modo prioridade está ativo.** Os callers só são ouvidos enquanto falam com prioridade: pressione Detecção de voz (prioridade) ou segure Pressionar para falar (prioridade)."

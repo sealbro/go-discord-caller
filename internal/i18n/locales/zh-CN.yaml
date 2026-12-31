@@ -58,6 +58,8 @@ raid.invalid_code: "❌ 这不是中继码。中继码由 8 位字母和数字�
 raid.start_failed: "❌ 无法开始语音团战"
 raid.stop_failed: "❌ 无法停止语音团战"
 raid.joined: "🔴 **已加入中继会话** `{{.Code}}`（{{.Mode}}）。播报机器人正在连接到绑定的频道。"
+raid.idle_stop:
+  other: "⏱ 若 {{.Count}} 分钟内无人指挥或收听，将自动停止。"
 raid.started: "🔴 **语音团战已开始。** 播报机器人已进入绑定的频道。"
 raid.started_with_code: "🔴 **语音团战已开始。** 播报机器人已进入绑定的频道。中继码：`{{.Code}}`"
 raid.priority_mode_hint: "🎙 **优先模式已开启。** 指挥只有以优先方式说话时才会被听到：按下“语音激活（优先）”，或按住“按键说话（优先）”。"

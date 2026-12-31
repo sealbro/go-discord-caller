@@ -58,6 +58,9 @@ raid.invalid_code: "❌ Eso no es un código de relé. Un código tiene 8 letras
 raid.start_failed: "❌ Error al iniciar el voice raid"
 raid.stop_failed: "❌ Error al detener el voice raid"
 raid.joined: "🔴 **Unido a la sesión de relay** `{{.Code}}` como {{.Mode}}. Los speakers se están conectando a sus canales."
+raid.idle_stop:
+  one: "⏱ Se detiene sola tras {{.Count}} minuto sin nadie llamando ni escuchando."
+  other: "⏱ Se detiene sola tras {{.Count}} minutos sin nadie llamando ni escuchando."
 raid.started: "🔴 **Voice raid iniciado.** Los speakers se han unido a sus canales."
 raid.started_with_code: "🔴 **Voice raid iniciado.** Los speakers se han unido a sus canales. Código de relay: `{{.Code}}`"
 raid.priority_mode_hint: "🎙 **El modo prioridad está activo.** Los callers se oyen solo mientras hablan con prioridad: pulsa Actividad de voz (prioridad) o mantén Pulsar para hablar (prioridad)."

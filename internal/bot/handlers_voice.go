@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"slices"
+	"time"
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/handler"
@@ -133,7 +134,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 				h.followUp(e, loc.T("raid.join_failed", "Code", code)+skipped)
 				return
 			}
-			h.followUpWithRaidButtons(e, guildID, loc, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+h.priorityLines(guildID, loc)+skipped)
+			h.followUpWithRaidButtons(e, guildID, loc, loc.T("raid.joined", "Code", code, "Mode", effectiveMode.Pretty(loc))+h.priorityLines(guildID, loc)+h.idleStopLine(loc)+skipped)
 		}()
 		return nil
 	}
@@ -213,6 +214,7 @@ func (h *CommandHandlers) startHostRaid(e interactionReply, cmdCtx context.Conte
 			msg += "\n\n" + warning
 		}
 		msg += h.priorityLines(guildID, loc)
+		msg += h.idleStopLine(loc)
 		msg += skipped
 		slog.InfoContext(cmdCtx, "voice raid started")
 		h.followUpWithRaidButtons(e, guildID, loc, msg)
@@ -220,6 +222,17 @@ func (h *CommandHandlers) startHostRaid(e interactionReply, cmdCtx context.Conte
 }
 
 var errMissingChannelPermissions = errors.New("missing channel permissions")
+
+// idleStopLine says when an idle raid will stop by itself, so the stop is never
+// a surprise. Part minutes round up: the watcher never stops earlier.
+func (h *CommandHandlers) idleStopLine(loc *i18n.Localizer) string {
+	timeout := h.manager.SessionIdleTimeout()
+	if timeout <= 0 {
+		return ""
+	}
+	minutes := int((timeout + time.Minute - 1) / time.Minute)
+	return "\n\n" + loc.T("raid.idle_stop", "Count", minutes)
+}
 
 func (h *CommandHandlers) logAccessRefusal(ctx context.Context, msg string, guildID snowflake.ID, denied []manager.ChannelAccessWarning) {
 	ownerID := h.manager.OwnerBotID()

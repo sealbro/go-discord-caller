@@ -136,6 +136,12 @@ func (m *Service) SetSessionIdleTimeout(d time.Duration) {
 	m.sessionIdleTimeout = d
 }
 
+// SessionIdleTimeout is how long a raid with nothing to relay runs before it
+// stops by itself; 0 means it never does.
+func (m *Service) SessionIdleTimeout() time.Duration {
+	return m.sessionIdleTimeout
+}
+
 // startSessionIdleWatcher launches a goroutine that stops the session once it
 // has had no caller speaking to a listener for m.sessionIdleTimeout. Safe to call for any session — it no-ops when the
 // timeout is disabled or the session has no bound channels to watch.

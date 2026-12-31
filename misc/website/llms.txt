@@ -2,21 +2,18 @@
 
 > Free, source-available Discord shot caller and voice relay bot written in Go. One caller's voice is relayed live to many squad voice channels across one or many Discord servers, with mix-minus conference mode, a priority-key mode for whisper-style calls, DAVE end-to-end encryption, premium voice quality in every caller mode, 15 languages, and no Administrator permission. Free to self-host (Elastic License 2.0); a free hosted bot has limited speakers.
 
-## Docs
+## Use the bot
 
 - [Home](https://gocaller.bot/): what it does, hosted or self-hosted
 - [Get started](https://gocaller.bot/get-started/): setup steps for the hosted or a self-hosted bot
 - [Caller modes](https://gocaller.bot/modes/): who hears whom in each mode, priority mode, allied servers
-- [Self-host](https://gocaller.bot/self-host/): run your own bots in Docker
 - [Setup planner](https://gocaller.bot/setup-planner/): pick a mode and count the speaker bots you need
-- [Free vs paid shot-caller bots](https://gocaller.bot/free-shot-caller-bot/)
-- [How it works](https://gocaller.bot/voice-flow/)
-- [Troubleshooting](https://gocaller.bot/troubleshooting/): no sound, a silent squad channel, choppy or late audio, reading Discord's voice debug panel
-- [Audio latency](https://gocaller.bot/latency/)
 - [Bot permissions](https://gocaller.bot/permissions/)
+- [Troubleshooting](https://gocaller.bot/troubleshooting/): no sound, a silent squad channel, choppy or late audio, reading Discord's voice debug panel
 
 ## Guides
 
+- [Free vs paid shot-caller bots](https://gocaller.bot/free-shot-caller-bot/)
 - [Can a Discord bot be in multiple voice channels?](https://gocaller.bot/guides/bot-in-multiple-voice-channels/)
 - [TeamSpeak and Mumble alternative](https://gocaller.bot/guides/teamspeak-alternative/)
 - [Throne and Liberty](https://gocaller.bot/guides/throne-and-liberty-shot-caller-bot/)
@@ -25,6 +22,14 @@
 - [World of Warcraft](https://gocaller.bot/guides/world-of-warcraft-shot-caller-bot/)
 - [Where Winds Meet](https://gocaller.bot/guides/where-winds-meet-shot-caller-bot/)
 - [Aion 2](https://gocaller.bot/guides/aion-2-shot-caller-bot/)
+
+## Self-host
+
+- [Self-host](https://gocaller.bot/self-host/): run your own bots in Docker
+- [Configuration](https://gocaller.bot/configuration/): every environment variable, with defaults
+- [How it works](https://gocaller.bot/voice-flow/)
+- [Audio latency](https://gocaller.bot/latency/)
+- [Metrics](https://gocaller.bot/metrics/)
 
 ## Source
 

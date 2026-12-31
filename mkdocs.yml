@@ -9,7 +9,7 @@ site_url: https://gocaller.bot/
 
 repo_name: sealbro/go-discord-caller
 repo_url: https://github.com/sealbro/go-discord-caller
-copyright: Copyright &copy; sealbro — Elastic License 2.0
+copyright: Copyright &copy; sealbro — Elastic License 2.0 · <a href="https://gocaller.bot/privacy/">Privacy Policy</a> · <a href="https://gocaller.bot/terms/">Terms of Service</a>
 
 # Public marketing site sources live in misc/website/; build output goes to misc/www/
 docs_dir: misc/website
@@ -43,6 +43,7 @@ theme:
     - navigation.tracking
     - navigation.sections
     - navigation.top
+    - navigation.footer
     - content.code.copy
     - search.suggest
     - search.highlight
@@ -53,6 +54,10 @@ extra_css:
 extra_javascript:
   - javascripts/planner.js
   - javascripts/video.js
+
+hooks:
+  - misc/overrides/hooks/repo_links.py
+  - misc/overrides/hooks/reading_time.py
 
 plugins:
   - search
@@ -82,14 +87,14 @@ markdown_extensions:
 
 nav:
   - Home: index.md
-  - Get started: get-started.md
-  - Caller modes: modes.md
-  - Self-host: self-host.md
-  - Setup planner: setup-planner.md
-  - Free Shot Caller Bot: free-shot-caller-bot.md
-  - How it works: voice-flow.md
-  - Troubleshooting: troubleshooting.md
+  - Use the bot:
+      - Get started: get-started.md
+      - Caller modes: modes.md
+      - Setup planner: setup-planner.md
+      - Bot permissions: permissions.md
+      - Troubleshooting: troubleshooting.md
   - Guides:
+      - Free Shot Caller Bot: free-shot-caller-bot.md
       - Throne and Liberty: guides/throne-and-liberty-shot-caller-bot.md
       - Albion Online: guides/albion-online-shot-caller-bot.md
       - Guild Wars 2: guides/guild-wars-2-shot-caller-bot.md
@@ -98,11 +103,16 @@ nav:
       - Aion 2: guides/aion-2-shot-caller-bot.md
       - TeamSpeak alternative: guides/teamspeak-alternative.md
       - Bot in multiple voice channels: guides/bot-in-multiple-voice-channels.md
-  - Audio latency: latency.md
-  - Metrics: metrics.md
-  - Bot permissions: permissions.md
-  - Privacy Policy: privacy.md
-  - Terms of Service: terms.md
+  - Self-host:
+      - Self-host: self-host.md
+      - Configuration: configuration.md
+      - How it works: voice-flow.md
+      - Audio latency: latency.md
+      - Metrics: metrics.md
+
+not_in_nav: |
+  /privacy.md
+  /terms.md
 
 extra:
   google_site_verification:

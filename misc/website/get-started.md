@@ -40,36 +40,7 @@ Not sure which mode or how many speakers you need? The [setup planner](setup-pla
 
 ## Caller modes { #caller-modes }
 
-The mode decides who hears whom: **One shot caller** (the default, a broadcast), **Squad callers** (everyone hears everyone) or **Lead and squads** (squads report to the lead). Pick the default in `/setup`, or another one in `/start` for a single raid. Each mode in 30 seconds:
-
-<div class="gdc-video-row" markdown="0">
-  <figure>
-    <div class="gdc-video-box gdc-video-box--short">
-      <a class="gdc-video" data-yt="i9ITqqCIzEo" href="https://youtube.com/shorts/i9ITqqCIzEo" aria-label="Play the One shot caller video">
-        <img src="../assets/video/mode-one.jpg" alt="One shot caller: every squad hears one call" loading="lazy" width="540" height="960"><span class="gdc-video__play" aria-hidden="true"></span>
-      </a>
-    </div>
-    <figcaption>One shot caller, every squad hears one call</figcaption>
-  </figure>
-  <figure>
-    <div class="gdc-video-box gdc-video-box--short">
-      <a class="gdc-video" data-yt="s0j2W7hNqxQ" href="https://youtube.com/shorts/s0j2W7hNqxQ" aria-label="Play the Squad callers video">
-        <img src="../assets/video/mode-squads.jpg" alt="Squad callers: plus priority mode" loading="lazy" width="540" height="960"><span class="gdc-video__play" aria-hidden="true"></span>
-      </a>
-    </div>
-    <figcaption>Squad callers, plus priority mode</figcaption>
-  </figure>
-  <figure>
-    <div class="gdc-video-box gdc-video-box--short">
-      <a class="gdc-video" data-yt="Lk98bTgDp6k" href="https://youtube.com/shorts/Lk98bTgDp6k" aria-label="Play the Lead and squads video">
-        <img src="../assets/video/mode-lead.jpg" alt="Lead and squads: no cross-talk" loading="lazy" width="540" height="960"><span class="gdc-video__play" aria-hidden="true"></span>
-      </a>
-    </div>
-    <figcaption>Lead and squads, no cross-talk</figcaption>
-  </figure>
-</div>
-
-More details, with diagrams, priority mode and allied servers: [Caller modes](modes.md).
+The mode decides who hears whom: **One shot caller** (the default, a broadcast), **Squad callers** (everyone hears everyone) or **Lead and squads** (squads report to the lead). Pick the default in `/setup`, or another one in `/start` for a single raid. Each mode, with a 30 second video: [Caller modes](modes.md).
 
 ## What setup looks like
 
@@ -90,64 +61,9 @@ More details, with diagrams, priority mode and allied servers: [Caller modes](mo
 ![The /start reply: voice raid started, 10 of 10 speakers joined their channels](assets/screenshots/02-raid-started.png){ width="560" loading=lazy }
 
 
-## How it works
-
-One **owner / caller bot** listens in a voice channel and captures audio from users with a configured role, then fans it out to a pool of **speaker bots**, each playing back in its own channel — in the same server or in allied servers via a relay code.
-
-![A raid in progress: the owner bot in the main channel and one speaker bot in each party channel](assets/screenshots/01-raid-voice-channels.png){ width="300" loading=lazy }
-
-```mermaid
----
-config:
-  look: classic
-  layout: dagre
----
-graph TB
-    subgraph Discord Guild
-        CR["🎙️ Capture Role - 'caller'"]
-        subgraph Owner Bot
-            OB["🤖 Owner / Caller Bot"]
-            OCH["🔊 Owner Voice Channel"]
-        end
-        subgraph Speaker Bots
-            SP1["📢 Speaker Bot 1"]
-            SP2["📢 Speaker Bot 2"]
-            SP3["📢 Speaker Bot N"]
-            SCH1["🔉 Speaker Channel 1"]
-            SCH2["🔉 Speaker Channel 2"]
-            SCH3["🔉 Speaker Channel N"]
-        end
-    end
-    CR -- "🗣️ user with role speaks" --> OCH
-    OB -- "👂 listens & captures audio" --> OCH
-    OB -- "📡 relays audio frames" --> SP1
-    OB -- "📡 relays audio frames" --> SP2
-    OB -- "📡 relays audio frames" --> SP3
-    SP1 -- "▶️ plays back" --> SCH1
-    SP2 -- "▶️ plays back" --> SCH2
-    SP3 -- "▶️ plays back" --> SCH3
-```
-
-See the [detailed voice flow](voice-flow.md) and [end-to-end latency breakdown](latency.md).
-
-
-## Built for gaming guilds
-
-Your shot caller speaks once and every squad hears the call instantly — no repeating yourself across channels. It's tactical voice communication and multi-squad coordination for **PvP battles, guild wars, sieges, node wars, and competitive raids**, with cross-server voice relay to unite allied guilds under a single command.
-
-## Works with your favorite games
-
-A game-agnostic Discord voice command system — it works for any guild on any title, including **Throne and Liberty, World of Warcraft, Guild Wars 2, Black Desert Online, Albion Online, New World, and EVE Online**.
-
-## Use cases
-
-- **Gaming guilds & alliances** — a shotcaller's voice reaches every squad channel across allied servers during raids, sieges, node wars, and PvP.
-- **Events & town halls** — broadcast one speaker to many listening rooms.
-- **Cross-community relays** — link two or more Discord servers under a single voice command with a shared relay code.
-
 ## Learn more
 
-- [How it works — voice flow diagrams](voice-flow.md)
+- [How it works: voice flow diagrams](voice-flow.md)
 - [Free shot-caller bot vs paid services](free-shot-caller-bot.md)
 - [Building a Discord Caller (Voice Relay) Bot in Go](https://dev.to/sealbro/building-a-discord-caller-voice-relay-bot-in-go-5b9h)
 - [Source code on GitHub](https://github.com/sealbro/go-discord-caller)

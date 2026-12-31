@@ -46,6 +46,12 @@ Most Discord shot-caller and shotcaller bots are paid, hosted services — a "sp
 - **Whisper-style calls** — priority mode keeps a caller's party talk in their own channel and relays only what they say with Discord's priority key.
 - **Privacy** — self-hosted with DAVE end-to-end encryption; your audio never sits on a third-party service.
 
+## Use cases
+
+- **Gaming guilds and alliances**: a shot caller's voice reaches every squad channel, across allied servers too, in raids, sieges, node wars and PvP. It works in any game, including Throne and Liberty, World of Warcraft, Guild Wars 2, Black Desert Online, Albion Online, New World and EVE Online.
+- **Events and town halls**: one speaker broadcast to many listening rooms.
+- **Cross-community relays**: two or more Discord servers linked under one voice command with a shared relay code.
+
 ## Is self-hosting hard?
 
 No. It's a single Docker container:

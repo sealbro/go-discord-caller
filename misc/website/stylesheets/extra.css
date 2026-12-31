@@ -302,3 +302,18 @@
 .fx-watch .gdc-video-row {
   justify-content: center;
 }
+
+.gdc-reading-time {
+  margin-top: -0.8em;
+  color: var(--md-default-fg-color--light);
+  font-size: 0.8rem;
+}
+
+/* Indent a nav section's pages under its title, so the groups read as groups. */
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary .md-nav__item--section > .md-nav > .md-nav__list {
+    margin-left: 0.6rem;
+    padding-left: 0.6rem;
+    border-left: 1px solid var(--md-default-fg-color--lightest);
+  }
+}

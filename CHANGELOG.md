@@ -7,14 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.0] - 2026-12-31
+
 ### Added
-- **`/status` shows when the raid started**: the **Voice Raid** line of a manager's `/status` ends with how long ago it started, such as "3 minutes ago", in each viewer's own language and time zone.
-- **The start reply says when an idle raid stops**: `/start` and joining an allied raid end with "Stops by itself after 5 minutes with nobody calling or listening", using the configured `SESSION_IDLE_TIMEOUT`. Left out when the idle stop is off.
-- **Lost caller audio is counted**: `gdc_opus_receive_frames_missing_total` counts frames missing from a caller's stream before it reaches the bot, by `guild_id` and `region`, sent only while they occur.
-- **Mixer encoding can be made cheaper**: `MIXER_COMPLEXITY` (0 to 10, default 8) sets the Opus encoder complexity of mixed audio and `MIXER_FEC` (default `on`) its loss protection. `MIXER_COMPLEXITY=5` sounds about the same and takes about 45% less encoding CPU. Loss protection stays on at every complexity unless `MIXER_FEC=off`.
+- **`/status` shows when the raid started**: the **Voice Raid** line of a manager's `/status` ends with how long ago it started, such as "3 minutes ago", in each viewer's own language and time zone. ([#254](https://github.com/sealbro/go-discord-caller/pull/254))
+- **The start reply says when an idle raid stops**: `/start` and joining an allied raid end with "Stops by itself after 5 minutes with nobody calling or listening", using the configured `SESSION_IDLE_TIMEOUT`. Left out when the idle stop is off. ([#254](https://github.com/sealbro/go-discord-caller/pull/254))
+- **Mixer encoding can be made cheaper**: `MIXER_COMPLEXITY` (0 to 10, default 8) sets the Opus encoder complexity of mixed audio and `MIXER_FEC` (default `on`) its loss protection. `MIXER_COMPLEXITY=5` sounds about the same and takes about 45% less encoding CPU. Loss protection stays on at every complexity unless `MIXER_FEC=off`. ([#253](https://github.com/sealbro/go-discord-caller/pull/253))
+- **Lost caller audio is counted**: `gdc_opus_receive_frames_missing_total` counts frames missing from a caller's stream before it reaches the bot, by `guild_id` and `region`, sent only while they occur. ([#252](https://github.com/sealbro/go-discord-caller/pull/252))
 
 ### Fixed
-- **A caller's audio no longer skips when a packet is lost on the way to the bot**: with several callers mixed, up to two lost frames in a row are rebuilt from the caller's next packet, so no words are cut. `gdc_opus_receive_frames_recovered_total` counts them.
+- **A caller's audio no longer skips when a packet is lost on the way to the bot**: with several callers mixed, up to two lost frames in a row are rebuilt from the caller's next packet, so no words are cut. `gdc_opus_receive_frames_recovered_total` counts them. ([#252](https://github.com/sealbro/go-discord-caller/pull/252))
 
 ## [0.23.0] - 2026-12-29
 

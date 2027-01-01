@@ -1,6 +1,8 @@
 package bot
 
 import (
+	"context"
+	"log/slog"
 	"time"
 
 	"github.com/disgoorg/disgo/discord"
@@ -52,10 +54,20 @@ func (h *CommandHandlers) withGuild(fn guildCommandHandler) func(discord.SlashCo
 	}
 }
 
+// logCommandRefused records why a command ended at a refusal, which the member
+// sees only as an ephemeral reply.
+func logCommandRefused(ctx context.Context, guildID snowflake.ID, command, reason string) {
+	slog.InfoContext(ctx, "command refused",
+		slog.String("guildID", guildID.String()),
+		slog.String("command", command),
+		slog.String("reason", reason))
+}
+
 // withManager wraps a handler to require Manage Server permission or the manager role.
 func (h *CommandHandlers) withManager(fn guildCommandHandler) func(discord.SlashCommandInteractionData, *handler.CommandEvent) error {
 	return h.withGuild(func(guildID snowflake.ID, loc *i18n.Localizer, data discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
 		if !h.isManagerAuthorized(guildID, e.Member()) {
+			logCommandRefused(e.Ctx, guildID, data.CommandName(), "need_manager")
 			return e.CreateMessage(ephemeral(loc.T("err.need_manager")))
 		}
 		return fn(guildID, loc, data, e)
@@ -66,6 +78,7 @@ func (h *CommandHandlers) withManager(fn guildCommandHandler) func(discord.Slash
 func (h *CommandHandlers) withAdmin(fn guildCommandHandler) func(discord.SlashCommandInteractionData, *handler.CommandEvent) error {
 	return h.withGuild(func(guildID snowflake.ID, loc *i18n.Localizer, data discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
 		if !h.isAdminAuthorized(e.Member()) {
+			logCommandRefused(e.Ctx, guildID, data.CommandName(), "need_admin")
 			return e.CreateMessage(ephemeral(loc.T("err.need_admin")))
 		}
 		return fn(guildID, loc, data, e)

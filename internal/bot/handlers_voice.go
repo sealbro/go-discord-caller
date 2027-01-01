@@ -45,6 +45,7 @@ func (h *CommandHandlers) handleSetup(guildID snowflake.ID, loc *i18n.Localizer,
 func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.Localizer, data discord.SlashCommandInteractionData, e *handler.CommandEvent) error {
 	status := h.manager.GetStatus(guildID)
 	if status.HasActiveSession() {
+		logCommandRefused(e.Ctx, guildID, data.CommandName(), "raid_active")
 		return e.CreateMessage(ephemeral(loc.T("raid.already_active")))
 	}
 
@@ -52,6 +53,7 @@ func (h *CommandHandlers) handleStartVoiceRaid(guildID snowflake.ID, loc *i18n.L
 	if raw, ok := data.OptString("code"); ok && raw != "" {
 		normalized, valid := ally.NormalizeCode(raw)
 		if !valid {
+			logCommandRefused(e.Ctx, guildID, data.CommandName(), "invalid_code")
 			return e.CreateMessage(ephemeral(loc.T("raid.invalid_code")))
 		}
 		code = normalized

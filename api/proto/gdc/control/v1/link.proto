@@ -1,0 +1,361 @@
+syntax = "proto3";
+
+package gdc.control.v1;
+
+option go_package = "github.com/sealbro/go-discord-caller/api/gen/gdc/control/v1;controlv1";
+
+// BotLink is the one connection between the bot and the control service. The
+// bot dials the service and keeps a single stream open: the service sends
+// requests and notices on it, the bot answers requests and sends events.
+service BotLinkService {
+  rpc Connect(stream ConnectRequest) returns (stream ConnectResponse);
+}
+
+// ConnectRequest is a message from the bot.
+message ConnectRequest {
+  oneof kind {
+    Hello hello = 1;
+    Response response = 2;
+    Event event = 3;
+  }
+}
+
+// ConnectResponse is a message from the control service.
+message ConnectResponse {
+  oneof kind {
+    Request request = 1;
+    Notice notice = 2;
+  }
+}
+
+// Hello is the bot's first message on a new stream.
+message Hello {
+  string bot_version = 1;
+  string owner_client_id = 2;
+  uint64 owner_permissions = 3;
+  uint64 speaker_permissions = 4;
+}
+
+message Request {
+  string id = 1;
+  // trace_context carries the W3C trace context of the service request that
+  // asked, so the bot's work shows in the same trace.
+  map<string, string> trace_context = 2;
+  oneof kind {
+    GuildIDsRequest guild_ids = 10;
+    GuildViewRequest guild_view = 11;
+    MemberRequest member = 12;
+    CheckChangeRequest check_change = 13;
+    StartRaidRequest start_raid = 14;
+    StopRaidRequest stop_raid = 15;
+    SelfMuteRequest self_mute = 16;
+    SetPriorityRequest set_priority = 17;
+    SwitchAllyRequest switch_ally = 18;
+  }
+}
+
+message Response {
+  string id = 1;
+  // refused is set when the bot will not do what was asked. It is shown to
+  // the user as it is, so it is written for them.
+  string refused = 2;
+  oneof kind {
+    GuildIDs guild_ids = 10;
+    GuildView guild_view = 11;
+    Member member = 12;
+    CheckChangeResult check_change = 13;
+    RaidStatus raid_status = 14;
+    SelfMuteResult self_mute = 15;
+  }
+}
+
+message GuildIDsRequest {}
+
+message GuildIDs {
+  repeated string guild_ids = 1;
+}
+
+message GuildViewRequest {
+  string guild_id = 1;
+}
+
+// GuildView is what the owner bot sees of a guild right now.
+message GuildView {
+  string guild_id = 1;
+  string name = 2;
+  string owner_bot_id = 3;
+  repeated Channel channels = 4;
+  repeated Role roles = 5;
+  repeated SpeakerBot speakers = 6;
+  repeated Problem problems = 7;
+  RaidStatus raid = 8;
+  // bot_top_role_position: roles at or above it cannot be bound.
+  int32 bot_top_role_position = 9;
+}
+
+message Channel {
+  enum Type {
+    TYPE_UNSPECIFIED = 0;
+    TYPE_VOICE = 1;
+    TYPE_STAGE = 2;
+    TYPE_TEXT = 3;
+    TYPE_CATEGORY = 4;
+  }
+  string id = 1;
+  string name = 2;
+  Type type = 3;
+  int32 position = 4;
+  string parent_id = 5;
+}
+
+message Role {
+  string id = 1;
+  string name = 2;
+  uint32 color = 3;
+  int32 position = 4;
+  bool managed = 5;
+  bool priority_speaker = 6;
+  int32 member_count = 7;
+}
+
+// SpeakerBot is one bot of the speaker pool as the guild sees it.
+message SpeakerBot {
+  string bot_id = 1;
+  string name = 2;
+  bool in_guild = 3;
+  bool online = 4;
+  string invite_url = 5;
+}
+
+// Problem is something that stops a bot from working in a channel, with the fix.
+message Problem {
+  string bot_id = 1;
+  string channel_id = 2;
+  string code = 3;
+  string message = 4;
+}
+
+message MemberRequest {
+  string guild_id = 1;
+  string user_id = 2;
+}
+
+// Member is what the bot knows of one user in a guild, for access checks.
+message Member {
+  bool in_guild = 1;
+  bool owner = 2;
+  bool administrator = 3;
+  repeated string role_ids = 4;
+  bool self_muted = 5;
+}
+
+message CheckChangeRequest {
+  string guild_id = 1;
+  oneof change {
+    RoleChange role = 10;
+    SpeakerChange speaker = 11;
+    SettingsChange settings = 12;
+  }
+}
+
+message RoleChange {
+  string role_type = 1;
+  string role_id = 2;
+}
+
+message SpeakerChange {
+  string bot_id = 1;
+  string channel_id = 2;
+  bool enabled = 3;
+}
+
+message SettingsChange {
+  string locale = 1;
+  string default_mode = 2;
+  bool priority_mode = 3;
+}
+
+message CheckChangeResult {}
+
+message StartRaidRequest {
+  string guild_id = 1;
+  string mode = 2;
+  string ally_code = 3;
+  string user_id = 4;
+}
+
+message StopRaidRequest {
+  string guild_id = 1;
+  string user_id = 2;
+}
+
+message SelfMuteRequest {
+  string guild_id = 1;
+  string user_id = 2;
+  bool muted = 3;
+}
+
+message SelfMuteResult {
+  bool muted = 1;
+}
+
+// SetPriorityRequest turns priority mode on or off for the running raid only.
+// The bot answers with the raid's status.
+message SetPriorityRequest {
+  string guild_id = 1;
+  bool on = 2;
+  string user_id = 3;
+}
+
+// SwitchAllyRequest restarts the running raid: joined to another server's raid
+// with ally_code, or back to a raid of the server's own with an empty code. The
+// bot cannot switch a running raid in place, so it stops the raid first; when
+// the new raid does not start, it starts the old one again. mode is the /start
+// choice for the new raid, empty for the one the running raid was started
+// with. The bot answers with the raid's status.
+message SwitchAllyRequest {
+  string guild_id = 1;
+  string ally_code = 2;
+  string mode = 3;
+  string user_id = 4;
+}
+
+message RaidStatus {
+  bool active = 1;
+  string raid_id = 2;
+  string mode = 3;
+  int64 started_at_unix = 4;
+  repeated RaidChannel channels = 5;
+  // ally_guild_ids are the other servers in the raid: the host when this
+  // server joined one, the servers that joined when it hosts.
+  repeated string ally_guild_ids = 6;
+  bool priority_mode = 7;
+  // muted_callers are the callers who muted themselves for this raid. They
+  // are for managers only.
+  repeated MutedCaller muted_callers = 10;
+  // joined_ally is set when this server joined another server's raid.
+  bool joined_ally = 11;
+  // ally_names are the names of the servers in ally_guild_ids, in any order.
+  // They are for managers only.
+  repeated string ally_names = 12;
+  // ally_callers count the callers of each other server in the raid, without
+  // naming them. They are for managers only.
+  repeated AllyCallers ally_callers = 13;
+  // priority_suggestion is set while the raid has enough callers for its bots
+  // that priority mode would help, and no manager switched it this raid.
+  PrioritySuggestion priority_suggestion = 14;
+  // caller_role_broad is set while most members of a relayed channel hold
+  // the caller role, so the raid relays nearly everyone there.
+  CallerRoleBreadth caller_role_broad = 15;
+}
+
+message MutedCaller {
+  string user_id = 1;
+  string name = 2;
+}
+
+message AllyCallers {
+  string guild_name = 1;
+  int32 active = 2;
+  int32 muted = 3;
+}
+
+message PrioritySuggestion {
+  // callers are the unmuted callers in the channels the raid relays.
+  int32 callers = 1;
+  // bots are the owner bot and the speakers in the raid.
+  int32 bots = 2;
+  // role_lacks_priority_id is the caller role when it lacks Priority Speaker,
+  // which priority mode needs. Empty otherwise.
+  string role_lacks_priority_id = 3;
+}
+
+message CallerRoleBreadth {
+  string channel_id = 1;
+  // holders hold the caller role, muted or not.
+  int32 holders = 2;
+  // members are everyone in the channel except bots.
+  int32 members = 3;
+}
+
+message RaidChannel {
+  string channel_id = 1;
+  string speaker_bot_id = 2;
+  int32 listeners = 3;
+  int32 callers = 4;
+  bool speaker_ok = 5;
+  string reason = 6;
+  // delay_ms is how long a caller's voice takes to reach this channel, at the
+  // 95th percentile over the last minute. Unset while the bot does not
+  // measure it.
+  optional int32 delay_ms = 7;
+  // lost_percent is the share of the callers' frames this channel missed over
+  // the last minute. Unset while the bot does not measure it.
+  optional float lost_percent = 8;
+}
+
+// Notice tells the bot something changed on the control service's side.
+message Notice {
+  oneof kind {
+    GuildChanged guild_changed = 1;
+    Entitlement entitlement = 2;
+  }
+}
+
+message GuildChanged {
+  string guild_id = 1;
+  string part = 2;
+  int64 version = 3;
+}
+
+// Entitlement is a guild's plan, set by a platform admin.
+message Entitlement {
+  string guild_id = 1;
+  string plan = 2;
+  repeated string flags = 3;
+  int64 suspended_until_unix = 4;
+}
+
+// Event tells the control service something changed on the bot's side.
+message Event {
+  // trace_context carries the trace of the bot work that caused the event.
+  map<string, string> trace_context = 20;
+  oneof kind {
+    GuildChanged guild_changed = 1;
+    RaidUpdate raid_update = 2;
+    RaidRecord raid_record = 3;
+    GuildMembership membership = 4;
+    Heartbeat heartbeat = 5;
+  }
+}
+
+// Heartbeat is sent every 30 s while the stream is up, so a bot with nothing
+// else to say still counts as alive. The status page calls a bot that sends
+// nothing for 2 minutes down. A bot that fills the fields is also judged by
+// them: down while its Discord gateway is disconnected or no speaker is
+// connected, degraded while some speakers are not.
+message Heartbeat {
+  optional bool gateway_connected = 1;
+  optional int32 speakers_connected = 2;
+  optional int32 speakers_total = 3;
+}
+
+message RaidUpdate {
+  string guild_id = 1;
+  RaidStatus status = 2;
+}
+
+// RaidRecord is sent when a raid ends: who took part, for members' history.
+message RaidRecord {
+  string guild_id = 1;
+  string raid_id = 2;
+  string mode = 3;
+  int64 started_at_unix = 4;
+  int64 ended_at_unix = 5;
+  repeated string participant_user_ids = 6;
+}
+
+message GuildMembership {
+  string guild_id = 1;
+  bool joined = 2;
+}

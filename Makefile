@@ -13,7 +13,12 @@ STRESS_FLAGS := --tags=stress -v -count=1 -timeout $(STRESS_TIMEOUT) ./integrati
 
 .PHONY: test test-unit test-integration coverage clean-cache \
 	test-stress test-stress-audio test-stress-star test-stress-mixminus test-stress-start-cancel \
-	test-quality test-quality-baseline install-visqol bench-opus sec release
+	test-quality test-quality-baseline install-visqol bench-opus sec release generate-api
+
+# generate-api regenerates the gRPC code of the store and control contracts.
+# release tags api/v<version> too when api/ changed since the last api tag.
+generate-api:
+	cd api && buf lint && buf generate && go mod tidy
 
 clean-cache:
 	go clean -testcache
@@ -34,13 +39,22 @@ release:
 	@if git rev-parse "$(RELEASE_VERSION)" >/dev/null 2>&1; then \
 		echo "Tag $(RELEASE_VERSION) already exists"; exit 1; \
 	fi
-	@read -p "Do you want to make this $(RELEASE_VERSION) release? [y/N] " ans; \
+	@tags="$(RELEASE_VERSION)"; \
+	last=$$(git tag --list 'api/v*' --sort=-v:refname | head -1); \
+	if [ -z "$$last" ] || ! git diff --quiet "$$last" HEAD -- api; then \
+		tags="$$tags api/v$(RELEASE_VERSION)"; \
+		if [ -z "$$last" ]; then why="has no tag yet"; else why="changed since $$last"; fi; \
+		echo "api/ $$why: also tagging api/v$(RELEASE_VERSION)"; \
+	else \
+		echo "api/ unchanged since $$last: no api tag"; \
+	fi; \
+	read -p "Do you want to make this $(RELEASE_VERSION) release? [y/N] " ans; \
 	case "$$ans" in \
 		[yY]) ;; \
 		*) echo "Aborted"; exit 1;; \
-	esac
-	git tag $(RELEASE_VERSION)
-	git push origin $(RELEASE_VERSION)
+	esac; \
+	for t in $$tags; do git tag "$$t" || exit 1; done; \
+	git push origin $$tags
 
 test-unit:
 	go test --race -covermode=atomic -coverprofile=unit.out \

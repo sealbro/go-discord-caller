@@ -1455,6 +1455,14 @@ func TestCommandsThatStartNoRaidLogWhy(t *testing.T) {
 			`level=INFO msg="setup wizard opened" guildID=` + testGuildID.String() + " command=start missing=speaker"},
 		{"start opens the wizard at a speaker with no channel", newWizardServer().withRole().withOwnerChannel().withSpeaker(wizardSpeaker1, 0).manager(), permAdminManage, "start", nil, false,
 			`level=INFO msg="setup wizard opened" guildID=` + testGuildID.String() + " command=start missing=speaker_channel"},
+		{"start refused without manager rights", &fakeManager{}, permNone, "start", nil, false,
+			`level=INFO msg="command refused" guildID=` + testGuildID.String() + " command=start reason=need_manager"},
+		{"setup refused without admin rights", &fakeManager{}, permManage, "setup", nil, false,
+			`level=INFO msg="command refused" guildID=` + testGuildID.String() + " command=setup reason=need_admin"},
+		{"start refused while a raid is active", &fakeManager{statusFn: activeStatus}, permManage, "start", nil, false,
+			`level=INFO msg="command refused" guildID=` + testGuildID.String() + " command=start reason=raid_active"},
+		{"start refused for an invalid relay code", &fakeManager{}, permManage, "start", []string{stringOption("code", "ABC")}, false,
+			`level=INFO msg="command refused" guildID=` + testGuildID.String() + " command=start reason=invalid_code"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

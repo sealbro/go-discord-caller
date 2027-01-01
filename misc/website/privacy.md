@@ -8,11 +8,11 @@ description: >-
 
 # Privacy Policy
 
-**Last updated: 1 December 2026**
+**Last updated: 1 January 2027**
 
-This policy covers the **hosted instance** of go-discord-caller — the bot
+This policy covers the **hosted instance** of go-discord-caller: the bot
 you invite from this site. If you run the software yourself, you are the
-operator and this policy does not apply to your instance; see
+operator and this policy does not apply to your instance. See
 [Self-hosting](#self-hosting) below.
 
 go-discord-caller is a voice relay. It carries live audio from one voice channel
@@ -26,15 +26,19 @@ to others. Understanding one thing makes the rest of this policy easy to read:
 ## What the bot relays
 
 While a session is running, audio from users holding the configured capture role
-is decrypted, mixed and played back into the bound channels — which may include
+is decrypted, mixed and played back into the bound channels. These may include
 channels **in other Discord servers**, if the server's administrators have joined
 a relay session using a relay code.
 
 If you are speaking in a channel a bot of this project has joined, assume you are
 being relayed to the other channels in that session. Server administrators choose
-those destinations; the bot has no way to inform every listener individually.
-Use `/status` to see the current session's configuration, and leave the channel
-if you do not wish to be relayed.
+those destinations. The bot has no way to inform every listener individually.
+Use `/status` to see whether a raid is running, and leave the channel if you do
+not wish to be relayed. The server's managers see its configuration there.
+
+In a relay session, the managers of each server see the names of the other
+servers in the session and how many of their callers are active or muted. They
+never see those servers' members.
 
 ## What is stored
 
@@ -47,13 +51,15 @@ The bot keeps a small configuration file per Discord server. It contains:
 - the server's relay code
 - the server's pinned language, if one was set
 - whether raids start in priority mode, if that default was turned on
+- the raid mode `/start` uses by default, if one was picked in `/setup`
 
 That is the complete list. **No human user IDs, no usernames, no message
 content, and no audio** are stored. The data describes the server's setup, not
 its people, and it exists so that settings survive a restart.
 
-It is kept for as long as the bot is in the server. Removing the bot, or asking
-for the entry to be deleted, removes it.
+It is kept for as long as the bot is in the server. The file is encrypted at
+rest (AES-256-GCM), and the key is kept apart from it. Removing the bot, or
+asking for the entry to be deleted, removes it.
 
 ## What leaves the host
 
@@ -61,21 +67,54 @@ for the entry to be deleted, removes it.
 through Discord's own systems under
 [Discord's Privacy Policy](https://discord.com/privacy).
 
-**Operational telemetry.** The hosted instance may export metrics, traces and
-logs to a monitoring backend so the operator can see that it is working. These
-carry server-level and bot-level identifiers only — guild ID and name, channel
-ID, voice region, the bot accounts' own IDs and names, which command was used,
-and counts of audio frames processed.
+**Monitoring.** The operator watches that the hosted bot is working: whether it
+is online, how many raids run, how well audio gets through, how much the server
+works. That monitoring data **never says anything about you**. It names only
+servers and the project's own bots (server ID and name, channel ID, voice region,
+which command was used, how much audio was relayed), never a member, a username or
+what anyone said.
 
-They deliberately carry **no identifier for any human user**. Where the software
-needs to know whether audio problems affect one speaker or everybody, it counts
-*how many* speakers fall into each category — all frames decrypted, some, or
-none — and exports only those counts, never who they were. A test in the source
-tree (`TestNoSenderIdentityIsExported`) exists to keep it that way.
+Where the bot needs to know whether an audio problem hits one speaker or
+everybody, it counts *how many* speakers are affected and keeps no record of who.
+An automated check in the [public source code](https://github.com/sealbro/go-discord-caller) keeps it that way.
 
-**Logs** record operational events: which server a session started in, which bot
-joined which channel, and errors. They name the project's own bot accounts, not
-members of your server.
+The bot's **logs** work the same way: which server a raid started in, which of the
+project's bots joined which channel, and errors. They name no member of your
+server.
+
+## This website
+
+The site at gocaller.bot sets no cookies and runs no analytics script.
+
+**Server log.** Each request is logged with the page and its query string, the
+referring site, the visitor's country, the browser's user-agent string and the
+response status. The log holds **no IP address**: the country comes from
+Cloudflare, not from a lookup of your address. It is kept for a few weeks so the
+operator can see which pages and links are used, and links posted elsewhere
+carry a `utm_source` tag that names where they were posted. The buttons that add
+the bot, here and on the bot lists that link to it, are logged the same way: they
+pass through gocaller.bot on the way to Discord, which receives nothing extra from
+it.
+
+**Site monitoring.** Each request also leaves a short monitoring record of how long
+the server took to answer: the page and its query string, the browser's
+user-agent string, the response status and the reference number Cloudflare gave
+the request. It holds no IP address either, and is kept for a few weeks.
+
+**Cloudflare** sits in front of the site and handles every request, so it sees
+your IP address under
+[Cloudflare's Privacy Policy](https://www.cloudflare.com/privacypolicy/).
+
+**GitHub.** The repository link in the header shows the star count, which your
+browser fetches from GitHub's API under
+[GitHub's Privacy Statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+**YouTube.** Videos on the site load from YouTube (youtube-nocookie.com) only when
+you press play. Until then the page loads nothing from YouTube. Once you press
+play, YouTube receives your IP address under
+[Google's Privacy Policy](https://policies.google.com/privacy).
+
+Nothing on the site links a visit to a Discord account or server.
 
 ## Discord data the bot reads but does not keep
 

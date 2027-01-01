@@ -7,12 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.24.1] - 2027-01-01
+
 ### Added
-- **Refused commands are logged**: a command that ends at a refusal only the member sees, such as missing rights, a raid already running or an invalid relay code on `/start`, now logs `command refused` with the command and the reason.
+- **Refused commands are logged**: a command that ends at a refusal only the member sees, such as missing rights, a raid already running or an invalid relay code on `/start`, now logs `command refused` with the command and the reason. ([#257](https://github.com/sealbro/go-discord-caller/pull/257))
 
 ### Changed
-- **Rebuilt caller audio is split by how it was filled**: `gdc_opus_receive_frames_recovered_total` now carries `method`, `fec` for a frame rebuilt from the caller's next packet and `plc` for one concealed, so the dashboard shows how much loss FEC actually repairs. A frame counts as `fec` only when that packet really carries FEC data. ([#256](https://github.com/sealbro/go-discord-caller/pull/256))
 - **Joining an allied raid asks for setup first**: on a server with no speaker bot or owner channel bound, `/start` with a code now says what to set up, even when the code has no raid running behind it. Before, it reported the code first and asked for setup only on the next try. ([#255](https://github.com/sealbro/go-discord-caller/pull/255))
+- **Rebuilt caller audio is split by how it was filled**: `gdc_opus_receive_frames_recovered_total` now carries `method`, `fec` for a frame rebuilt from the caller's next packet and `plc` for one concealed, so the dashboard shows how much loss FEC actually repairs. A frame counts as `fec` only when that packet really carries FEC data. ([#256](https://github.com/sealbro/go-discord-caller/pull/256))
 
 ## [0.24.0] - 2026-12-31
 

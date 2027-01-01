@@ -18,7 +18,7 @@ Start with the symptom you have. Most problems come from one setting, and the bo
 2. **The caller lacks the capture role.** Only members with the capture role chosen in `/setup` → **Bind Roles** are relayed. Check the role on the caller, not on yourself.
 3. **The caller is not in the command channel.** The owner bot listens only in its own voice channel. Join that channel to call.
 4. **The caller is a bot.** Bot accounts are never relayed.
-5. **The raid stopped by itself.** If no caller speaks to anyone for a while, the raid ends to free the speaker bots. Run `/start` again. When self-hosting, `SESSION_IDLE_TIMEOUT` sets the wait (10 minutes by default, `0` turns it off).
+5. **The raid stopped by itself.** If no caller speaks to anyone for a while, the raid ends to free the speaker bots. A caller who pressed **Mute me** in `/status` counts as not speaking. Run `/start` again. When self-hosting, `SESSION_IDLE_TIMEOUT` sets the wait (10 minutes by default, `0` turns it off).
 
 ## One squad channel is silent
 

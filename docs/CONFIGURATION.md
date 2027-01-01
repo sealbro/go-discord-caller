@@ -25,7 +25,7 @@ See [Discord app setup](../README.md#discord-app-setup) for creating the bots.
 
 | Variable | Default | Description |
 |---|---|---|
-| `SESSION_IDLE_TIMEOUT` | `10m` | How long a voice raid may stay [idle](VOICE_FLOW.md#when-a-raid-ends) before it stops. `0` disables it |
+| `SESSION_IDLE_TIMEOUT` | `10m` | How long a voice raid may stay [idle](VOICE_FLOW.md#when-a-raid-ends) before it stops: no caller speaking with someone to hear them. A caller muted in Discord or with **Mute me** in `/status` counts as silent, except while the raid is shared with an ally. `0` disables it |
 | `ABOUT_URL` | unset | The bot's own page, e.g. `https://gocaller.bot/`. The Guide buttons in `/setup`, the setup wizard and refusals, and the About button on the `/status` of a member without the capture role link to it. Unset hides them |
 
 ## Mixed audio

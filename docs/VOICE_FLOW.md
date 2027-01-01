@@ -698,6 +698,7 @@ A raid ends when a manager runs `/stop`, or by itself in these cases:
 |---------------------------------------------------------------------------------------------|---------------------------------------------------------------|
 | No member with the capture role in any session channel for `SESSION_IDLE_TIMEOUT` (10 min)  | Raid stops                                                    |
 | Members with the capture role are there, but every one of them is muted (self or server)    | Raid stops after the same timeout: a muted caller sends nothing |
+| Callers are there, but every one of them pressed **Mute me** in `/status`                   | Raid stops after the same timeout: their audio is not relayed, so nothing is heard. In a shared relay they keep it alive, as below |
 | Callers are there and unmuted, but nobody speaks                                            | Raid stops after the same timeout: Discord sends nothing while a member is quiet |
 | Callers are there, but nobody is in a speaker's channel to hear them                        | Raid stops after the same timeout                             |
 | Only members without the capture role, or only bots, are in the channels                    | Raid stops after the same timeout                             |
@@ -725,7 +726,7 @@ Audio pausing is not an end: a channel with no listeners, or one whose mixer get
 | Not shared with another server | a caller's audio arrived within the last poll interval (`spokeRecently`) **and** an unmuted caller in a watched channel has a human in a listener channel other than their own (`hasAudience`) |
 | Shared (hosting with guests attached, or a guest; `Service.sharesRelay`) | any caller is in a watched channel, muted or silent (`hasCaller`) |
 
-The first poll that is not busy records the time; a busy poll clears it; the session stops on the first not-busy poll at least `idleTimeout` after that, so 10 to 11 minutes with the default. A caller is a non-bot member holding the bound caller role (none bound means nobody counts), and muted means self-mute or server mute in the voice state. Muted members still count as humans for `hasAudience`: someone muted can still hear.
+The first poll that is not busy records the time; a busy poll clears it; the session stops on the first not-busy poll at least `idleTimeout` after that, so 10 to 11 minutes with the default. A caller is a non-bot member holding the bound caller role (none bound means nobody counts), and muted means self-mute or server mute in the voice state. A caller muted with **Mute me** is not muted in the voice state, but `AllowFilter.Admit` drops their frames, so they never move `lastHeard` and count as silent. Muted members still count as humans for `hasAudience`: someone muted can still hear.
 
 **Speech.** Discord sends no packets while a member is quiet, so presence alone cannot tell a talking raid from callers left sitting in voice. Every capturing receiver filters frames through the session's `AllowFilter.Admit`, which records when it last let a caller's frame through; the watcher reads that as `lastHeard`. A session that never hears a caller stops a timeout after its first poll.
 

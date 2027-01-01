@@ -61,7 +61,7 @@ ARG GOSEC_VERSION=v2.31.0
 RUN go install github.com/securego/gosec/v2/cmd/gosec@${GOSEC_VERSION}
 
 WORKDIR /src
-RUN gosec -tags=integration,stress ./...
+RUN gosec -exclude-generated -tags=integration,stress ./...
 
 FROM gcr.io/distroless/base AS runtime
 

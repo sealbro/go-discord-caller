@@ -1,7 +1,6 @@
 package store
 
 import (
-	"crypto/cipher"
 	"fmt"
 	"log/slog"
 	"os"
@@ -72,7 +71,7 @@ type YAMLStore struct {
 	saveMu    sync.Mutex
 	saved     uint64 // newest snapshot on disk; guarded by saveMu
 	writeFile func(path string, data []byte) error
-	aead      cipher.AEAD // nil: the file is plain YAML
+	sealer    *Sealer // nil: the file is plain YAML
 
 	dirtyCh chan struct{} // signals the flush goroutine
 	done    chan struct{} // closed by Close to stop the flush goroutine
@@ -104,7 +103,7 @@ func NewYAMLStore(path string, opts ...Option) (*YAMLStore, error) {
 		return nil, err
 	}
 	slog.Info("yaml store loaded", slog.String("path", path),
-		slog.Bool("encrypted", s.aead != nil),
+		slog.Bool("encrypted", s.sealer != nil),
 		slog.Int("channels", len(s.channels)),
 		slog.Int("roles", len(s.roles)),
 	)
@@ -184,7 +183,7 @@ func (s *YAMLStore) load() error {
 		if data, err = s.open(data); err != nil {
 			return err
 		}
-	} else if s.aead != nil && len(data) > 0 {
+	} else if s.sealer != nil && len(data) > 0 {
 		s.markDirty()
 	}
 

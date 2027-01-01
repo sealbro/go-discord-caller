@@ -25,7 +25,8 @@ message GuildConfig {
   bool priority_mode = 6;
   string caller_role_id = 7;
   string manager_role_id = 8;
-  repeated ChannelBinding bindings = 9;
+  bool linked = 9;
+  repeated ChannelBinding bindings = 10;
 }
 
 // ChannelBinding is a bot's channel in a guild. The owner bot's is the shot

@@ -32,7 +32,8 @@ type GuildConfig struct {
 	PriorityMode  bool              `protobuf:"varint,6,opt,name=priority_mode,json=priorityMode,proto3" json:"priority_mode,omitempty"`
 	CallerRoleId  string            `protobuf:"bytes,7,opt,name=caller_role_id,json=callerRoleId,proto3" json:"caller_role_id,omitempty"`
 	ManagerRoleId string            `protobuf:"bytes,8,opt,name=manager_role_id,json=managerRoleId,proto3" json:"manager_role_id,omitempty"`
-	Bindings      []*ChannelBinding `protobuf:"bytes,9,rep,name=bindings,proto3" json:"bindings,omitempty"`
+	Linked        bool              `protobuf:"varint,9,opt,name=linked,proto3" json:"linked,omitempty"`
+	Bindings      []*ChannelBinding `protobuf:"bytes,10,rep,name=bindings,proto3" json:"bindings,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -121,6 +122,13 @@ func (x *GuildConfig) GetManagerRoleId() string {
 		return x.ManagerRoleId
 	}
 	return ""
+}
+
+func (x *GuildConfig) GetLinked() bool {
+	if x != nil {
+		return x.Linked
+	}
+	return false
 }
 
 func (x *GuildConfig) GetBindings() []*ChannelBinding {
@@ -1103,7 +1111,7 @@ var File_gdc_store_v1_store_proto protoreflect.FileDescriptor
 
 const file_gdc_store_v1_store_proto_rawDesc = "" +
 	"\n" +
-	"\x18gdc/store/v1/store.proto\x12\fgdc.store.v1\"\xc7\x02\n" +
+	"\x18gdc/store/v1/store.proto\x12\fgdc.store.v1\"\xdf\x02\n" +
 	"\vGuildConfig\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x18\n" +
 	"\aversion\x18\x02 \x01(\x03R\aversion\x12\x1b\n" +
@@ -1112,8 +1120,10 @@ const file_gdc_store_v1_store_proto_rawDesc = "" +
 	"\fdefault_mode\x18\x05 \x01(\tR\vdefaultMode\x12#\n" +
 	"\rpriority_mode\x18\x06 \x01(\bR\fpriorityMode\x12$\n" +
 	"\x0ecaller_role_id\x18\a \x01(\tR\fcallerRoleId\x12&\n" +
-	"\x0fmanager_role_id\x18\b \x01(\tR\rmanagerRoleId\x128\n" +
-	"\bbindings\x18\t \x03(\v2\x1c.gdc.store.v1.ChannelBindingR\bbindings\"b\n" +
+	"\x0fmanager_role_id\x18\b \x01(\tR\rmanagerRoleId\x12\x16\n" +
+	"\x06linked\x18\t \x01(\bR\x06linked\x128\n" +
+	"\bbindings\x18\n" +
+	" \x03(\v2\x1c.gdc.store.v1.ChannelBindingR\bbindings\"b\n" +
 	"\x0eChannelBinding\x12\x15\n" +
 	"\x06bot_id\x18\x01 \x01(\tR\x05botId\x12\x1d\n" +
 	"\n" +

@@ -44,13 +44,11 @@ message Request {
   oneof kind {
     GuildIDsRequest guild_ids = 10;
     GuildViewRequest guild_view = 11;
-    MemberRequest member = 12;
-    CheckChangeRequest check_change = 13;
-    StartRaidRequest start_raid = 14;
-    StopRaidRequest stop_raid = 15;
-    SelfMuteRequest self_mute = 16;
-    SetPriorityRequest set_priority = 17;
-    SwitchAllyRequest switch_ally = 18;
+    CheckChangeRequest check_change = 12;
+    StartRaidRequest start_raid = 13;
+    StopRaidRequest stop_raid = 14;
+    SetPriorityRequest set_priority = 15;
+    SwitchAllyRequest switch_ally = 16;
   }
 }
 
@@ -62,10 +60,8 @@ message Response {
   oneof kind {
     GuildIDs guild_ids = 10;
     GuildView guild_view = 11;
-    Member member = 12;
-    CheckChangeResult check_change = 13;
-    RaidStatus raid_status = 14;
-    SelfMuteResult self_mute = 15;
+    CheckChangeResult check_change = 12;
+    RaidStatus raid_status = 13;
   }
 }
 
@@ -115,7 +111,6 @@ message Role {
   int32 position = 4;
   bool managed = 5;
   bool priority_speaker = 6;
-  int32 member_count = 7;
 }
 
 // SpeakerBot is one bot of the speaker pool as the guild sees it.
@@ -133,20 +128,6 @@ message Problem {
   string channel_id = 2;
   string code = 3;
   string message = 4;
-}
-
-message MemberRequest {
-  string guild_id = 1;
-  string user_id = 2;
-}
-
-// Member is what the bot knows of one user in a guild, for access checks.
-message Member {
-  bool in_guild = 1;
-  bool owner = 2;
-  bool administrator = 3;
-  repeated string role_ids = 4;
-  bool self_muted = 5;
 }
 
 message CheckChangeRequest {
@@ -181,22 +162,10 @@ message StartRaidRequest {
   string guild_id = 1;
   string mode = 2;
   string ally_code = 3;
-  string user_id = 4;
 }
 
 message StopRaidRequest {
   string guild_id = 1;
-  string user_id = 2;
-}
-
-message SelfMuteRequest {
-  string guild_id = 1;
-  string user_id = 2;
-  bool muted = 3;
-}
-
-message SelfMuteResult {
-  bool muted = 1;
 }
 
 // SetPriorityRequest turns priority mode on or off for the running raid only.
@@ -204,7 +173,6 @@ message SelfMuteResult {
 message SetPriorityRequest {
   string guild_id = 1;
   bool on = 2;
-  string user_id = 3;
 }
 
 // SwitchAllyRequest restarts the running raid: joined to another server's raid
@@ -217,7 +185,6 @@ message SwitchAllyRequest {
   string guild_id = 1;
   string ally_code = 2;
   string mode = 3;
-  string user_id = 4;
 }
 
 message RaidStatus {
@@ -232,21 +199,21 @@ message RaidStatus {
   bool priority_mode = 7;
   // muted_callers are the callers who muted themselves for this raid. They
   // are for managers only.
-  repeated MutedCaller muted_callers = 10;
+  repeated MutedCaller muted_callers = 8;
   // joined_ally is set when this server joined another server's raid.
-  bool joined_ally = 11;
+  bool joined_ally = 9;
   // ally_names are the names of the servers in ally_guild_ids, in any order.
   // They are for managers only.
-  repeated string ally_names = 12;
+  repeated string ally_names = 10;
   // ally_callers count the callers of each other server in the raid, without
   // naming them. They are for managers only.
-  repeated AllyCallers ally_callers = 13;
+  repeated AllyCallers ally_callers = 11;
   // priority_suggestion is set while the raid has enough callers for its bots
   // that priority mode would help, and no manager switched it this raid.
-  PrioritySuggestion priority_suggestion = 14;
+  PrioritySuggestion priority_suggestion = 12;
   // caller_role_broad is set while most members of a relayed channel hold
   // the caller role, so the raid relays nearly everyone there.
-  CallerRoleBreadth caller_role_broad = 15;
+  CallerRoleBreadth caller_role_broad = 13;
 }
 
 message MutedCaller {
@@ -285,20 +252,12 @@ message RaidChannel {
   int32 callers = 4;
   bool speaker_ok = 5;
   string reason = 6;
-  // delay_ms is how long a caller's voice takes to reach this channel, at the
-  // 95th percentile over the last minute. Unset while the bot does not
-  // measure it.
-  optional int32 delay_ms = 7;
-  // lost_percent is the share of the callers' frames this channel missed over
-  // the last minute. Unset while the bot does not measure it.
-  optional float lost_percent = 8;
 }
 
 // Notice tells the bot something changed on the control service's side.
 message Notice {
   oneof kind {
     GuildChanged guild_changed = 1;
-    Entitlement entitlement = 2;
   }
 }
 
@@ -306,14 +265,6 @@ message GuildChanged {
   string guild_id = 1;
   string part = 2;
   int64 version = 3;
-}
-
-// Entitlement is a guild's plan, set by a platform admin.
-message Entitlement {
-  string guild_id = 1;
-  string plan = 2;
-  repeated string flags = 3;
-  int64 suspended_until_unix = 4;
 }
 
 // Event tells the control service something changed on the bot's side.
@@ -345,14 +296,13 @@ message RaidUpdate {
   RaidStatus status = 2;
 }
 
-// RaidRecord is sent when a raid ends: who took part, for members' history.
+// RaidRecord is sent when a raid ends, for the server's raid history.
 message RaidRecord {
   string guild_id = 1;
   string raid_id = 2;
   string mode = 3;
   int64 started_at_unix = 4;
   int64 ended_at_unix = 5;
-  repeated string participant_user_ids = 6;
 }
 
 message GuildMembership {

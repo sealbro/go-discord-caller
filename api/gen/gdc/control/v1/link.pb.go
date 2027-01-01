@@ -337,11 +337,9 @@ type Request struct {
 	//
 	//	*Request_GuildIds
 	//	*Request_GuildView
-	//	*Request_Member
 	//	*Request_CheckChange
 	//	*Request_StartRaid
 	//	*Request_StopRaid
-	//	*Request_SelfMute
 	//	*Request_SetPriority
 	//	*Request_SwitchAlly
 	Kind          isRequest_Kind `protobuf_oneof:"kind"`
@@ -418,15 +416,6 @@ func (x *Request) GetGuildView() *GuildViewRequest {
 	return nil
 }
 
-func (x *Request) GetMember() *MemberRequest {
-	if x != nil {
-		if x, ok := x.Kind.(*Request_Member); ok {
-			return x.Member
-		}
-	}
-	return nil
-}
-
 func (x *Request) GetCheckChange() *CheckChangeRequest {
 	if x != nil {
 		if x, ok := x.Kind.(*Request_CheckChange); ok {
@@ -449,15 +438,6 @@ func (x *Request) GetStopRaid() *StopRaidRequest {
 	if x != nil {
 		if x, ok := x.Kind.(*Request_StopRaid); ok {
 			return x.StopRaid
-		}
-	}
-	return nil
-}
-
-func (x *Request) GetSelfMute() *SelfMuteRequest {
-	if x != nil {
-		if x, ok := x.Kind.(*Request_SelfMute); ok {
-			return x.SelfMute
 		}
 	}
 	return nil
@@ -493,47 +473,35 @@ type Request_GuildView struct {
 	GuildView *GuildViewRequest `protobuf:"bytes,11,opt,name=guild_view,json=guildView,proto3,oneof"`
 }
 
-type Request_Member struct {
-	Member *MemberRequest `protobuf:"bytes,12,opt,name=member,proto3,oneof"`
-}
-
 type Request_CheckChange struct {
-	CheckChange *CheckChangeRequest `protobuf:"bytes,13,opt,name=check_change,json=checkChange,proto3,oneof"`
+	CheckChange *CheckChangeRequest `protobuf:"bytes,12,opt,name=check_change,json=checkChange,proto3,oneof"`
 }
 
 type Request_StartRaid struct {
-	StartRaid *StartRaidRequest `protobuf:"bytes,14,opt,name=start_raid,json=startRaid,proto3,oneof"`
+	StartRaid *StartRaidRequest `protobuf:"bytes,13,opt,name=start_raid,json=startRaid,proto3,oneof"`
 }
 
 type Request_StopRaid struct {
-	StopRaid *StopRaidRequest `protobuf:"bytes,15,opt,name=stop_raid,json=stopRaid,proto3,oneof"`
-}
-
-type Request_SelfMute struct {
-	SelfMute *SelfMuteRequest `protobuf:"bytes,16,opt,name=self_mute,json=selfMute,proto3,oneof"`
+	StopRaid *StopRaidRequest `protobuf:"bytes,14,opt,name=stop_raid,json=stopRaid,proto3,oneof"`
 }
 
 type Request_SetPriority struct {
-	SetPriority *SetPriorityRequest `protobuf:"bytes,17,opt,name=set_priority,json=setPriority,proto3,oneof"`
+	SetPriority *SetPriorityRequest `protobuf:"bytes,15,opt,name=set_priority,json=setPriority,proto3,oneof"`
 }
 
 type Request_SwitchAlly struct {
-	SwitchAlly *SwitchAllyRequest `protobuf:"bytes,18,opt,name=switch_ally,json=switchAlly,proto3,oneof"`
+	SwitchAlly *SwitchAllyRequest `protobuf:"bytes,16,opt,name=switch_ally,json=switchAlly,proto3,oneof"`
 }
 
 func (*Request_GuildIds) isRequest_Kind() {}
 
 func (*Request_GuildView) isRequest_Kind() {}
 
-func (*Request_Member) isRequest_Kind() {}
-
 func (*Request_CheckChange) isRequest_Kind() {}
 
 func (*Request_StartRaid) isRequest_Kind() {}
 
 func (*Request_StopRaid) isRequest_Kind() {}
-
-func (*Request_SelfMute) isRequest_Kind() {}
 
 func (*Request_SetPriority) isRequest_Kind() {}
 
@@ -549,10 +517,8 @@ type Response struct {
 	//
 	//	*Response_GuildIds
 	//	*Response_GuildView
-	//	*Response_Member
 	//	*Response_CheckChange
 	//	*Response_RaidStatus
-	//	*Response_SelfMute
 	Kind          isResponse_Kind `protobuf_oneof:"kind"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -627,15 +593,6 @@ func (x *Response) GetGuildView() *GuildView {
 	return nil
 }
 
-func (x *Response) GetMember() *Member {
-	if x != nil {
-		if x, ok := x.Kind.(*Response_Member); ok {
-			return x.Member
-		}
-	}
-	return nil
-}
-
 func (x *Response) GetCheckChange() *CheckChangeResult {
 	if x != nil {
 		if x, ok := x.Kind.(*Response_CheckChange); ok {
@@ -654,15 +611,6 @@ func (x *Response) GetRaidStatus() *RaidStatus {
 	return nil
 }
 
-func (x *Response) GetSelfMute() *SelfMuteResult {
-	if x != nil {
-		if x, ok := x.Kind.(*Response_SelfMute); ok {
-			return x.SelfMute
-		}
-	}
-	return nil
-}
-
 type isResponse_Kind interface {
 	isResponse_Kind()
 }
@@ -675,33 +623,21 @@ type Response_GuildView struct {
 	GuildView *GuildView `protobuf:"bytes,11,opt,name=guild_view,json=guildView,proto3,oneof"`
 }
 
-type Response_Member struct {
-	Member *Member `protobuf:"bytes,12,opt,name=member,proto3,oneof"`
-}
-
 type Response_CheckChange struct {
-	CheckChange *CheckChangeResult `protobuf:"bytes,13,opt,name=check_change,json=checkChange,proto3,oneof"`
+	CheckChange *CheckChangeResult `protobuf:"bytes,12,opt,name=check_change,json=checkChange,proto3,oneof"`
 }
 
 type Response_RaidStatus struct {
-	RaidStatus *RaidStatus `protobuf:"bytes,14,opt,name=raid_status,json=raidStatus,proto3,oneof"`
-}
-
-type Response_SelfMute struct {
-	SelfMute *SelfMuteResult `protobuf:"bytes,15,opt,name=self_mute,json=selfMute,proto3,oneof"`
+	RaidStatus *RaidStatus `protobuf:"bytes,13,opt,name=raid_status,json=raidStatus,proto3,oneof"`
 }
 
 func (*Response_GuildIds) isResponse_Kind() {}
 
 func (*Response_GuildView) isResponse_Kind() {}
 
-func (*Response_Member) isResponse_Kind() {}
-
 func (*Response_CheckChange) isResponse_Kind() {}
 
 func (*Response_RaidStatus) isResponse_Kind() {}
-
-func (*Response_SelfMute) isResponse_Kind() {}
 
 type GuildIDsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1021,7 +957,6 @@ type Role struct {
 	Position        int32                  `protobuf:"varint,4,opt,name=position,proto3" json:"position,omitempty"`
 	Managed         bool                   `protobuf:"varint,5,opt,name=managed,proto3" json:"managed,omitempty"`
 	PrioritySpeaker bool                   `protobuf:"varint,6,opt,name=priority_speaker,json=prioritySpeaker,proto3" json:"priority_speaker,omitempty"`
-	MemberCount     int32                  `protobuf:"varint,7,opt,name=member_count,json=memberCount,proto3" json:"member_count,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1096,13 +1031,6 @@ func (x *Role) GetPrioritySpeaker() bool {
 		return x.PrioritySpeaker
 	}
 	return false
-}
-
-func (x *Role) GetMemberCount() int32 {
-	if x != nil {
-		return x.MemberCount
-	}
-	return 0
 }
 
 // SpeakerBot is one bot of the speaker pool as the guild sees it.
@@ -1251,135 +1179,6 @@ func (x *Problem) GetMessage() string {
 	return ""
 }
 
-type MemberRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *MemberRequest) Reset() {
-	*x = MemberRequest{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *MemberRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*MemberRequest) ProtoMessage() {}
-
-func (x *MemberRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use MemberRequest.ProtoReflect.Descriptor instead.
-func (*MemberRequest) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *MemberRequest) GetGuildId() string {
-	if x != nil {
-		return x.GuildId
-	}
-	return ""
-}
-
-func (x *MemberRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-// Member is what the bot knows of one user in a guild, for access checks.
-type Member struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	InGuild       bool                   `protobuf:"varint,1,opt,name=in_guild,json=inGuild,proto3" json:"in_guild,omitempty"`
-	Owner         bool                   `protobuf:"varint,2,opt,name=owner,proto3" json:"owner,omitempty"`
-	Administrator bool                   `protobuf:"varint,3,opt,name=administrator,proto3" json:"administrator,omitempty"`
-	RoleIds       []string               `protobuf:"bytes,4,rep,name=role_ids,json=roleIds,proto3" json:"role_ids,omitempty"`
-	SelfMuted     bool                   `protobuf:"varint,5,opt,name=self_muted,json=selfMuted,proto3" json:"self_muted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *Member) Reset() {
-	*x = Member{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[14]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Member) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Member) ProtoMessage() {}
-
-func (x *Member) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[14]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Member.ProtoReflect.Descriptor instead.
-func (*Member) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{14}
-}
-
-func (x *Member) GetInGuild() bool {
-	if x != nil {
-		return x.InGuild
-	}
-	return false
-}
-
-func (x *Member) GetOwner() bool {
-	if x != nil {
-		return x.Owner
-	}
-	return false
-}
-
-func (x *Member) GetAdministrator() bool {
-	if x != nil {
-		return x.Administrator
-	}
-	return false
-}
-
-func (x *Member) GetRoleIds() []string {
-	if x != nil {
-		return x.RoleIds
-	}
-	return nil
-}
-
-func (x *Member) GetSelfMuted() bool {
-	if x != nil {
-		return x.SelfMuted
-	}
-	return false
-}
-
 type CheckChangeRequest struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	GuildId string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
@@ -1395,7 +1194,7 @@ type CheckChangeRequest struct {
 
 func (x *CheckChangeRequest) Reset() {
 	*x = CheckChangeRequest{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[15]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1407,7 +1206,7 @@ func (x *CheckChangeRequest) String() string {
 func (*CheckChangeRequest) ProtoMessage() {}
 
 func (x *CheckChangeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[15]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1420,7 +1219,7 @@ func (x *CheckChangeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckChangeRequest.ProtoReflect.Descriptor instead.
 func (*CheckChangeRequest) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{15}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CheckChangeRequest) GetGuildId() string {
@@ -1496,7 +1295,7 @@ type RoleChange struct {
 
 func (x *RoleChange) Reset() {
 	*x = RoleChange{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[16]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1508,7 +1307,7 @@ func (x *RoleChange) String() string {
 func (*RoleChange) ProtoMessage() {}
 
 func (x *RoleChange) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[16]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1521,7 +1320,7 @@ func (x *RoleChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RoleChange.ProtoReflect.Descriptor instead.
 func (*RoleChange) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{16}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *RoleChange) GetRoleType() string {
@@ -1549,7 +1348,7 @@ type SpeakerChange struct {
 
 func (x *SpeakerChange) Reset() {
 	*x = SpeakerChange{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[17]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1561,7 +1360,7 @@ func (x *SpeakerChange) String() string {
 func (*SpeakerChange) ProtoMessage() {}
 
 func (x *SpeakerChange) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[17]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1574,7 +1373,7 @@ func (x *SpeakerChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SpeakerChange.ProtoReflect.Descriptor instead.
 func (*SpeakerChange) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{17}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *SpeakerChange) GetBotId() string {
@@ -1609,7 +1408,7 @@ type SettingsChange struct {
 
 func (x *SettingsChange) Reset() {
 	*x = SettingsChange{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[18]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1621,7 +1420,7 @@ func (x *SettingsChange) String() string {
 func (*SettingsChange) ProtoMessage() {}
 
 func (x *SettingsChange) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[18]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1634,7 +1433,7 @@ func (x *SettingsChange) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SettingsChange.ProtoReflect.Descriptor instead.
 func (*SettingsChange) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{18}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *SettingsChange) GetLocale() string {
@@ -1666,7 +1465,7 @@ type CheckChangeResult struct {
 
 func (x *CheckChangeResult) Reset() {
 	*x = CheckChangeResult{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[19]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1678,7 +1477,7 @@ func (x *CheckChangeResult) String() string {
 func (*CheckChangeResult) ProtoMessage() {}
 
 func (x *CheckChangeResult) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[19]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1691,7 +1490,7 @@ func (x *CheckChangeResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckChangeResult.ProtoReflect.Descriptor instead.
 func (*CheckChangeResult) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{19}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{17}
 }
 
 type StartRaidRequest struct {
@@ -1699,14 +1498,13 @@ type StartRaidRequest struct {
 	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
 	Mode          string                 `protobuf:"bytes,2,opt,name=mode,proto3" json:"mode,omitempty"`
 	AllyCode      string                 `protobuf:"bytes,3,opt,name=ally_code,json=allyCode,proto3" json:"ally_code,omitempty"`
-	UserId        string                 `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartRaidRequest) Reset() {
 	*x = StartRaidRequest{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[20]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1718,7 +1516,7 @@ func (x *StartRaidRequest) String() string {
 func (*StartRaidRequest) ProtoMessage() {}
 
 func (x *StartRaidRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[20]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1731,7 +1529,7 @@ func (x *StartRaidRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartRaidRequest.ProtoReflect.Descriptor instead.
 func (*StartRaidRequest) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{20}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *StartRaidRequest) GetGuildId() string {
@@ -1755,24 +1553,16 @@ func (x *StartRaidRequest) GetAllyCode() string {
 	return ""
 }
 
-func (x *StartRaidRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
 type StopRaidRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StopRaidRequest) Reset() {
 	*x = StopRaidRequest{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[21]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1784,7 +1574,7 @@ func (x *StopRaidRequest) String() string {
 func (*StopRaidRequest) ProtoMessage() {}
 
 func (x *StopRaidRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[21]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1797,7 +1587,7 @@ func (x *StopRaidRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopRaidRequest.ProtoReflect.Descriptor instead.
 func (*StopRaidRequest) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{21}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *StopRaidRequest) GetGuildId() string {
@@ -1807,131 +1597,19 @@ func (x *StopRaidRequest) GetGuildId() string {
 	return ""
 }
 
-func (x *StopRaidRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-type SelfMuteRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
-	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
-	Muted         bool                   `protobuf:"varint,3,opt,name=muted,proto3" json:"muted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SelfMuteRequest) Reset() {
-	*x = SelfMuteRequest{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[22]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SelfMuteRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SelfMuteRequest) ProtoMessage() {}
-
-func (x *SelfMuteRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[22]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SelfMuteRequest.ProtoReflect.Descriptor instead.
-func (*SelfMuteRequest) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{22}
-}
-
-func (x *SelfMuteRequest) GetGuildId() string {
-	if x != nil {
-		return x.GuildId
-	}
-	return ""
-}
-
-func (x *SelfMuteRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
-func (x *SelfMuteRequest) GetMuted() bool {
-	if x != nil {
-		return x.Muted
-	}
-	return false
-}
-
-type SelfMuteResult struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Muted         bool                   `protobuf:"varint,1,opt,name=muted,proto3" json:"muted,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *SelfMuteResult) Reset() {
-	*x = SelfMuteResult{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[23]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *SelfMuteResult) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*SelfMuteResult) ProtoMessage() {}
-
-func (x *SelfMuteResult) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[23]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use SelfMuteResult.ProtoReflect.Descriptor instead.
-func (*SelfMuteResult) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{23}
-}
-
-func (x *SelfMuteResult) GetMuted() bool {
-	if x != nil {
-		return x.Muted
-	}
-	return false
-}
-
 // SetPriorityRequest turns priority mode on or off for the running raid only.
 // The bot answers with the raid's status.
 type SetPriorityRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
 	On            bool                   `protobuf:"varint,2,opt,name=on,proto3" json:"on,omitempty"`
-	UserId        string                 `protobuf:"bytes,3,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SetPriorityRequest) Reset() {
 	*x = SetPriorityRequest{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[24]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1943,7 +1621,7 @@ func (x *SetPriorityRequest) String() string {
 func (*SetPriorityRequest) ProtoMessage() {}
 
 func (x *SetPriorityRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[24]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1956,7 +1634,7 @@ func (x *SetPriorityRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetPriorityRequest.ProtoReflect.Descriptor instead.
 func (*SetPriorityRequest) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{24}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *SetPriorityRequest) GetGuildId() string {
@@ -1973,13 +1651,6 @@ func (x *SetPriorityRequest) GetOn() bool {
 	return false
 }
 
-func (x *SetPriorityRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
 // SwitchAllyRequest restarts the running raid: joined to another server's raid
 // with ally_code, or back to a raid of the server's own with an empty code. The
 // bot cannot switch a running raid in place, so it stops the raid first; when
@@ -1991,14 +1662,13 @@ type SwitchAllyRequest struct {
 	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
 	AllyCode      string                 `protobuf:"bytes,2,opt,name=ally_code,json=allyCode,proto3" json:"ally_code,omitempty"`
 	Mode          string                 `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
-	UserId        string                 `protobuf:"bytes,4,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SwitchAllyRequest) Reset() {
 	*x = SwitchAllyRequest{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[25]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2010,7 +1680,7 @@ func (x *SwitchAllyRequest) String() string {
 func (*SwitchAllyRequest) ProtoMessage() {}
 
 func (x *SwitchAllyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[25]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2023,7 +1693,7 @@ func (x *SwitchAllyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SwitchAllyRequest.ProtoReflect.Descriptor instead.
 func (*SwitchAllyRequest) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{25}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SwitchAllyRequest) GetGuildId() string {
@@ -2047,13 +1717,6 @@ func (x *SwitchAllyRequest) GetMode() string {
 	return ""
 }
 
-func (x *SwitchAllyRequest) GetUserId() string {
-	if x != nil {
-		return x.UserId
-	}
-	return ""
-}
-
 type RaidStatus struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Active        bool                   `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
@@ -2067,28 +1730,28 @@ type RaidStatus struct {
 	PriorityMode bool     `protobuf:"varint,7,opt,name=priority_mode,json=priorityMode,proto3" json:"priority_mode,omitempty"`
 	// muted_callers are the callers who muted themselves for this raid. They
 	// are for managers only.
-	MutedCallers []*MutedCaller `protobuf:"bytes,10,rep,name=muted_callers,json=mutedCallers,proto3" json:"muted_callers,omitempty"`
+	MutedCallers []*MutedCaller `protobuf:"bytes,8,rep,name=muted_callers,json=mutedCallers,proto3" json:"muted_callers,omitempty"`
 	// joined_ally is set when this server joined another server's raid.
-	JoinedAlly bool `protobuf:"varint,11,opt,name=joined_ally,json=joinedAlly,proto3" json:"joined_ally,omitempty"`
+	JoinedAlly bool `protobuf:"varint,9,opt,name=joined_ally,json=joinedAlly,proto3" json:"joined_ally,omitempty"`
 	// ally_names are the names of the servers in ally_guild_ids, in any order.
 	// They are for managers only.
-	AllyNames []string `protobuf:"bytes,12,rep,name=ally_names,json=allyNames,proto3" json:"ally_names,omitempty"`
+	AllyNames []string `protobuf:"bytes,10,rep,name=ally_names,json=allyNames,proto3" json:"ally_names,omitempty"`
 	// ally_callers count the callers of each other server in the raid, without
 	// naming them. They are for managers only.
-	AllyCallers []*AllyCallers `protobuf:"bytes,13,rep,name=ally_callers,json=allyCallers,proto3" json:"ally_callers,omitempty"`
+	AllyCallers []*AllyCallers `protobuf:"bytes,11,rep,name=ally_callers,json=allyCallers,proto3" json:"ally_callers,omitempty"`
 	// priority_suggestion is set while the raid has enough callers for its bots
 	// that priority mode would help, and no manager switched it this raid.
-	PrioritySuggestion *PrioritySuggestion `protobuf:"bytes,14,opt,name=priority_suggestion,json=prioritySuggestion,proto3" json:"priority_suggestion,omitempty"`
+	PrioritySuggestion *PrioritySuggestion `protobuf:"bytes,12,opt,name=priority_suggestion,json=prioritySuggestion,proto3" json:"priority_suggestion,omitempty"`
 	// caller_role_broad is set while most members of a relayed channel hold
 	// the caller role, so the raid relays nearly everyone there.
-	CallerRoleBroad *CallerRoleBreadth `protobuf:"bytes,15,opt,name=caller_role_broad,json=callerRoleBroad,proto3" json:"caller_role_broad,omitempty"`
+	CallerRoleBroad *CallerRoleBreadth `protobuf:"bytes,13,opt,name=caller_role_broad,json=callerRoleBroad,proto3" json:"caller_role_broad,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RaidStatus) Reset() {
 	*x = RaidStatus{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[26]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2100,7 +1763,7 @@ func (x *RaidStatus) String() string {
 func (*RaidStatus) ProtoMessage() {}
 
 func (x *RaidStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[26]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2113,7 +1776,7 @@ func (x *RaidStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RaidStatus.ProtoReflect.Descriptor instead.
 func (*RaidStatus) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{26}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RaidStatus) GetActive() bool {
@@ -2217,7 +1880,7 @@ type MutedCaller struct {
 
 func (x *MutedCaller) Reset() {
 	*x = MutedCaller{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[27]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2229,7 +1892,7 @@ func (x *MutedCaller) String() string {
 func (*MutedCaller) ProtoMessage() {}
 
 func (x *MutedCaller) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[27]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2242,7 +1905,7 @@ func (x *MutedCaller) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MutedCaller.ProtoReflect.Descriptor instead.
 func (*MutedCaller) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{27}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *MutedCaller) GetUserId() string {
@@ -2270,7 +1933,7 @@ type AllyCallers struct {
 
 func (x *AllyCallers) Reset() {
 	*x = AllyCallers{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[28]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2282,7 +1945,7 @@ func (x *AllyCallers) String() string {
 func (*AllyCallers) ProtoMessage() {}
 
 func (x *AllyCallers) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[28]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2295,7 +1958,7 @@ func (x *AllyCallers) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AllyCallers.ProtoReflect.Descriptor instead.
 func (*AllyCallers) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{28}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *AllyCallers) GetGuildName() string {
@@ -2334,7 +1997,7 @@ type PrioritySuggestion struct {
 
 func (x *PrioritySuggestion) Reset() {
 	*x = PrioritySuggestion{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[29]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2346,7 +2009,7 @@ func (x *PrioritySuggestion) String() string {
 func (*PrioritySuggestion) ProtoMessage() {}
 
 func (x *PrioritySuggestion) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[29]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2359,7 +2022,7 @@ func (x *PrioritySuggestion) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrioritySuggestion.ProtoReflect.Descriptor instead.
 func (*PrioritySuggestion) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{29}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *PrioritySuggestion) GetCallers() int32 {
@@ -2396,7 +2059,7 @@ type CallerRoleBreadth struct {
 
 func (x *CallerRoleBreadth) Reset() {
 	*x = CallerRoleBreadth{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[30]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2408,7 +2071,7 @@ func (x *CallerRoleBreadth) String() string {
 func (*CallerRoleBreadth) ProtoMessage() {}
 
 func (x *CallerRoleBreadth) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[30]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2421,7 +2084,7 @@ func (x *CallerRoleBreadth) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CallerRoleBreadth.ProtoReflect.Descriptor instead.
 func (*CallerRoleBreadth) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{30}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *CallerRoleBreadth) GetChannelId() string {
@@ -2446,27 +2109,20 @@ func (x *CallerRoleBreadth) GetMembers() int32 {
 }
 
 type RaidChannel struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
-	ChannelId    string                 `protobuf:"bytes,1,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
-	SpeakerBotId string                 `protobuf:"bytes,2,opt,name=speaker_bot_id,json=speakerBotId,proto3" json:"speaker_bot_id,omitempty"`
-	Listeners    int32                  `protobuf:"varint,3,opt,name=listeners,proto3" json:"listeners,omitempty"`
-	Callers      int32                  `protobuf:"varint,4,opt,name=callers,proto3" json:"callers,omitempty"`
-	SpeakerOk    bool                   `protobuf:"varint,5,opt,name=speaker_ok,json=speakerOk,proto3" json:"speaker_ok,omitempty"`
-	Reason       string                 `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
-	// delay_ms is how long a caller's voice takes to reach this channel, at the
-	// 95th percentile over the last minute. Unset while the bot does not
-	// measure it.
-	DelayMs *int32 `protobuf:"varint,7,opt,name=delay_ms,json=delayMs,proto3,oneof" json:"delay_ms,omitempty"`
-	// lost_percent is the share of the callers' frames this channel missed over
-	// the last minute. Unset while the bot does not measure it.
-	LostPercent   *float32 `protobuf:"fixed32,8,opt,name=lost_percent,json=lostPercent,proto3,oneof" json:"lost_percent,omitempty"`
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChannelId     string                 `protobuf:"bytes,1,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
+	SpeakerBotId  string                 `protobuf:"bytes,2,opt,name=speaker_bot_id,json=speakerBotId,proto3" json:"speaker_bot_id,omitempty"`
+	Listeners     int32                  `protobuf:"varint,3,opt,name=listeners,proto3" json:"listeners,omitempty"`
+	Callers       int32                  `protobuf:"varint,4,opt,name=callers,proto3" json:"callers,omitempty"`
+	SpeakerOk     bool                   `protobuf:"varint,5,opt,name=speaker_ok,json=speakerOk,proto3" json:"speaker_ok,omitempty"`
+	Reason        string                 `protobuf:"bytes,6,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RaidChannel) Reset() {
 	*x = RaidChannel{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[31]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2478,7 +2134,7 @@ func (x *RaidChannel) String() string {
 func (*RaidChannel) ProtoMessage() {}
 
 func (x *RaidChannel) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[31]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2491,7 +2147,7 @@ func (x *RaidChannel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RaidChannel.ProtoReflect.Descriptor instead.
 func (*RaidChannel) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{31}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *RaidChannel) GetChannelId() string {
@@ -2536,27 +2192,12 @@ func (x *RaidChannel) GetReason() string {
 	return ""
 }
 
-func (x *RaidChannel) GetDelayMs() int32 {
-	if x != nil && x.DelayMs != nil {
-		return *x.DelayMs
-	}
-	return 0
-}
-
-func (x *RaidChannel) GetLostPercent() float32 {
-	if x != nil && x.LostPercent != nil {
-		return *x.LostPercent
-	}
-	return 0
-}
-
 // Notice tells the bot something changed on the control service's side.
 type Notice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Kind:
 	//
 	//	*Notice_GuildChanged
-	//	*Notice_Entitlement
 	Kind          isNotice_Kind `protobuf_oneof:"kind"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2564,7 +2205,7 @@ type Notice struct {
 
 func (x *Notice) Reset() {
 	*x = Notice{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[32]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2576,7 +2217,7 @@ func (x *Notice) String() string {
 func (*Notice) ProtoMessage() {}
 
 func (x *Notice) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[32]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2589,7 +2230,7 @@ func (x *Notice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Notice.ProtoReflect.Descriptor instead.
 func (*Notice) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{32}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *Notice) GetKind() isNotice_Kind {
@@ -2608,15 +2249,6 @@ func (x *Notice) GetGuildChanged() *GuildChanged {
 	return nil
 }
 
-func (x *Notice) GetEntitlement() *Entitlement {
-	if x != nil {
-		if x, ok := x.Kind.(*Notice_Entitlement); ok {
-			return x.Entitlement
-		}
-	}
-	return nil
-}
-
 type isNotice_Kind interface {
 	isNotice_Kind()
 }
@@ -2625,13 +2257,7 @@ type Notice_GuildChanged struct {
 	GuildChanged *GuildChanged `protobuf:"bytes,1,opt,name=guild_changed,json=guildChanged,proto3,oneof"`
 }
 
-type Notice_Entitlement struct {
-	Entitlement *Entitlement `protobuf:"bytes,2,opt,name=entitlement,proto3,oneof"`
-}
-
 func (*Notice_GuildChanged) isNotice_Kind() {}
-
-func (*Notice_Entitlement) isNotice_Kind() {}
 
 type GuildChanged struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -2644,7 +2270,7 @@ type GuildChanged struct {
 
 func (x *GuildChanged) Reset() {
 	*x = GuildChanged{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[33]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2656,7 +2282,7 @@ func (x *GuildChanged) String() string {
 func (*GuildChanged) ProtoMessage() {}
 
 func (x *GuildChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[33]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2669,7 +2295,7 @@ func (x *GuildChanged) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuildChanged.ProtoReflect.Descriptor instead.
 func (*GuildChanged) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{33}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *GuildChanged) GetGuildId() string {
@@ -2693,75 +2319,6 @@ func (x *GuildChanged) GetVersion() int64 {
 	return 0
 }
 
-// Entitlement is a guild's plan, set by a platform admin.
-type Entitlement struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	GuildId            string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
-	Plan               string                 `protobuf:"bytes,2,opt,name=plan,proto3" json:"plan,omitempty"`
-	Flags              []string               `protobuf:"bytes,3,rep,name=flags,proto3" json:"flags,omitempty"`
-	SuspendedUntilUnix int64                  `protobuf:"varint,4,opt,name=suspended_until_unix,json=suspendedUntilUnix,proto3" json:"suspended_until_unix,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
-}
-
-func (x *Entitlement) Reset() {
-	*x = Entitlement{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[34]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *Entitlement) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*Entitlement) ProtoMessage() {}
-
-func (x *Entitlement) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[34]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use Entitlement.ProtoReflect.Descriptor instead.
-func (*Entitlement) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{34}
-}
-
-func (x *Entitlement) GetGuildId() string {
-	if x != nil {
-		return x.GuildId
-	}
-	return ""
-}
-
-func (x *Entitlement) GetPlan() string {
-	if x != nil {
-		return x.Plan
-	}
-	return ""
-}
-
-func (x *Entitlement) GetFlags() []string {
-	if x != nil {
-		return x.Flags
-	}
-	return nil
-}
-
-func (x *Entitlement) GetSuspendedUntilUnix() int64 {
-	if x != nil {
-		return x.SuspendedUntilUnix
-	}
-	return 0
-}
-
 // Event tells the control service something changed on the bot's side.
 type Event struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2781,7 +2338,7 @@ type Event struct {
 
 func (x *Event) Reset() {
 	*x = Event{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[35]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2793,7 +2350,7 @@ func (x *Event) String() string {
 func (*Event) ProtoMessage() {}
 
 func (x *Event) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[35]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2806,7 +2363,7 @@ func (x *Event) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Event.ProtoReflect.Descriptor instead.
 func (*Event) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{35}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *Event) GetTraceContext() map[string]string {
@@ -2918,7 +2475,7 @@ type Heartbeat struct {
 
 func (x *Heartbeat) Reset() {
 	*x = Heartbeat{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[36]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2930,7 +2487,7 @@ func (x *Heartbeat) String() string {
 func (*Heartbeat) ProtoMessage() {}
 
 func (x *Heartbeat) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[36]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2943,7 +2500,7 @@ func (x *Heartbeat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Heartbeat.ProtoReflect.Descriptor instead.
 func (*Heartbeat) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{36}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *Heartbeat) GetGatewayConnected() bool {
@@ -2977,7 +2534,7 @@ type RaidUpdate struct {
 
 func (x *RaidUpdate) Reset() {
 	*x = RaidUpdate{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[37]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2989,7 +2546,7 @@ func (x *RaidUpdate) String() string {
 func (*RaidUpdate) ProtoMessage() {}
 
 func (x *RaidUpdate) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[37]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3002,7 +2559,7 @@ func (x *RaidUpdate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RaidUpdate.ProtoReflect.Descriptor instead.
 func (*RaidUpdate) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{37}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *RaidUpdate) GetGuildId() string {
@@ -3019,22 +2576,21 @@ func (x *RaidUpdate) GetStatus() *RaidStatus {
 	return nil
 }
 
-// RaidRecord is sent when a raid ends: who took part, for members' history.
+// RaidRecord is sent when a raid ends, for the server's raid history.
 type RaidRecord struct {
-	state              protoimpl.MessageState `protogen:"open.v1"`
-	GuildId            string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
-	RaidId             string                 `protobuf:"bytes,2,opt,name=raid_id,json=raidId,proto3" json:"raid_id,omitempty"`
-	Mode               string                 `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
-	StartedAtUnix      int64                  `protobuf:"varint,4,opt,name=started_at_unix,json=startedAtUnix,proto3" json:"started_at_unix,omitempty"`
-	EndedAtUnix        int64                  `protobuf:"varint,5,opt,name=ended_at_unix,json=endedAtUnix,proto3" json:"ended_at_unix,omitempty"`
-	ParticipantUserIds []string               `protobuf:"bytes,6,rep,name=participant_user_ids,json=participantUserIds,proto3" json:"participant_user_ids,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
+	RaidId        string                 `protobuf:"bytes,2,opt,name=raid_id,json=raidId,proto3" json:"raid_id,omitempty"`
+	Mode          string                 `protobuf:"bytes,3,opt,name=mode,proto3" json:"mode,omitempty"`
+	StartedAtUnix int64                  `protobuf:"varint,4,opt,name=started_at_unix,json=startedAtUnix,proto3" json:"started_at_unix,omitempty"`
+	EndedAtUnix   int64                  `protobuf:"varint,5,opt,name=ended_at_unix,json=endedAtUnix,proto3" json:"ended_at_unix,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RaidRecord) Reset() {
 	*x = RaidRecord{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[38]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3046,7 +2602,7 @@ func (x *RaidRecord) String() string {
 func (*RaidRecord) ProtoMessage() {}
 
 func (x *RaidRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[38]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3059,7 +2615,7 @@ func (x *RaidRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RaidRecord.ProtoReflect.Descriptor instead.
 func (*RaidRecord) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{38}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *RaidRecord) GetGuildId() string {
@@ -3097,13 +2653,6 @@ func (x *RaidRecord) GetEndedAtUnix() int64 {
 	return 0
 }
 
-func (x *RaidRecord) GetParticipantUserIds() []string {
-	if x != nil {
-		return x.ParticipantUserIds
-	}
-	return nil
-}
-
 type GuildMembership struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	GuildId       string                 `protobuf:"bytes,1,opt,name=guild_id,json=guildId,proto3" json:"guild_id,omitempty"`
@@ -3114,7 +2663,7 @@ type GuildMembership struct {
 
 func (x *GuildMembership) Reset() {
 	*x = GuildMembership{}
-	mi := &file_gdc_control_v1_link_proto_msgTypes[39]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3126,7 +2675,7 @@ func (x *GuildMembership) String() string {
 func (*GuildMembership) ProtoMessage() {}
 
 func (x *GuildMembership) ProtoReflect() protoreflect.Message {
-	mi := &file_gdc_control_v1_link_proto_msgTypes[39]
+	mi := &file_gdc_control_v1_link_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3139,7 +2688,7 @@ func (x *GuildMembership) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GuildMembership.ProtoReflect.Descriptor instead.
 func (*GuildMembership) Descriptor() ([]byte, []int) {
-	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{39}
+	return file_gdc_control_v1_link_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GuildMembership) GetGuildId() string {
@@ -3175,39 +2724,35 @@ const file_gdc_control_v1_link_proto_rawDesc = "" +
 	"botVersion\x12&\n" +
 	"\x0fowner_client_id\x18\x02 \x01(\tR\rownerClientId\x12+\n" +
 	"\x11owner_permissions\x18\x03 \x01(\x04R\x10ownerPermissions\x12/\n" +
-	"\x13speaker_permissions\x18\x04 \x01(\x04R\x12speakerPermissions\"\x89\x06\n" +
+	"\x13speaker_permissions\x18\x04 \x01(\x04R\x12speakerPermissions\"\x90\x05\n" +
 	"\aRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12N\n" +
 	"\rtrace_context\x18\x02 \x03(\v2).gdc.control.v1.Request.TraceContextEntryR\ftraceContext\x12>\n" +
 	"\tguild_ids\x18\n" +
 	" \x01(\v2\x1f.gdc.control.v1.GuildIDsRequestH\x00R\bguildIds\x12A\n" +
 	"\n" +
-	"guild_view\x18\v \x01(\v2 .gdc.control.v1.GuildViewRequestH\x00R\tguildView\x127\n" +
-	"\x06member\x18\f \x01(\v2\x1d.gdc.control.v1.MemberRequestH\x00R\x06member\x12G\n" +
-	"\fcheck_change\x18\r \x01(\v2\".gdc.control.v1.CheckChangeRequestH\x00R\vcheckChange\x12A\n" +
+	"guild_view\x18\v \x01(\v2 .gdc.control.v1.GuildViewRequestH\x00R\tguildView\x12G\n" +
+	"\fcheck_change\x18\f \x01(\v2\".gdc.control.v1.CheckChangeRequestH\x00R\vcheckChange\x12A\n" +
 	"\n" +
-	"start_raid\x18\x0e \x01(\v2 .gdc.control.v1.StartRaidRequestH\x00R\tstartRaid\x12>\n" +
-	"\tstop_raid\x18\x0f \x01(\v2\x1f.gdc.control.v1.StopRaidRequestH\x00R\bstopRaid\x12>\n" +
-	"\tself_mute\x18\x10 \x01(\v2\x1f.gdc.control.v1.SelfMuteRequestH\x00R\bselfMute\x12G\n" +
-	"\fset_priority\x18\x11 \x01(\v2\".gdc.control.v1.SetPriorityRequestH\x00R\vsetPriority\x12D\n" +
-	"\vswitch_ally\x18\x12 \x01(\v2!.gdc.control.v1.SwitchAllyRequestH\x00R\n" +
+	"start_raid\x18\r \x01(\v2 .gdc.control.v1.StartRaidRequestH\x00R\tstartRaid\x12>\n" +
+	"\tstop_raid\x18\x0e \x01(\v2\x1f.gdc.control.v1.StopRaidRequestH\x00R\bstopRaid\x12G\n" +
+	"\fset_priority\x18\x0f \x01(\v2\".gdc.control.v1.SetPriorityRequestH\x00R\vsetPriority\x12D\n" +
+	"\vswitch_ally\x18\x10 \x01(\v2!.gdc.control.v1.SwitchAllyRequestH\x00R\n" +
 	"switchAlly\x1a?\n" +
 	"\x11TraceContextEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x06\n" +
-	"\x04kind\"\xa9\x03\n" +
+	"\x04kind\"\xb8\x02\n" +
 	"\bResponse\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x18\n" +
 	"\arefused\x18\x02 \x01(\tR\arefused\x127\n" +
 	"\tguild_ids\x18\n" +
 	" \x01(\v2\x18.gdc.control.v1.GuildIDsH\x00R\bguildIds\x12:\n" +
 	"\n" +
-	"guild_view\x18\v \x01(\v2\x19.gdc.control.v1.GuildViewH\x00R\tguildView\x120\n" +
-	"\x06member\x18\f \x01(\v2\x16.gdc.control.v1.MemberH\x00R\x06member\x12F\n" +
-	"\fcheck_change\x18\r \x01(\v2!.gdc.control.v1.CheckChangeResultH\x00R\vcheckChange\x12=\n" +
-	"\vraid_status\x18\x0e \x01(\v2\x1a.gdc.control.v1.RaidStatusH\x00R\n" +
-	"raidStatus\x12=\n" +
-	"\tself_mute\x18\x0f \x01(\v2\x1e.gdc.control.v1.SelfMuteResultH\x00R\bselfMuteB\x06\n" +
+	"guild_view\x18\v \x01(\v2\x19.gdc.control.v1.GuildViewH\x00R\tguildView\x12F\n" +
+	"\fcheck_change\x18\f \x01(\v2!.gdc.control.v1.CheckChangeResultH\x00R\vcheckChange\x12=\n" +
+	"\vraid_status\x18\r \x01(\v2\x1a.gdc.control.v1.RaidStatusH\x00R\n" +
+	"raidStatusB\x06\n" +
 	"\x04kind\"\x11\n" +
 	"\x0fGuildIDsRequest\"'\n" +
 	"\bGuildIDs\x12\x1b\n" +
@@ -3238,15 +2783,14 @@ const file_gdc_control_v1_link_proto_rawDesc = "" +
 	"\n" +
 	"TYPE_STAGE\x10\x02\x12\r\n" +
 	"\tTYPE_TEXT\x10\x03\x12\x11\n" +
-	"\rTYPE_CATEGORY\x10\x04\"\xc4\x01\n" +
+	"\rTYPE_CATEGORY\x10\x04\"\xa1\x01\n" +
 	"\x04Role\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
 	"\x05color\x18\x03 \x01(\rR\x05color\x12\x1a\n" +
 	"\bposition\x18\x04 \x01(\x05R\bposition\x12\x18\n" +
 	"\amanaged\x18\x05 \x01(\bR\amanaged\x12)\n" +
-	"\x10priority_speaker\x18\x06 \x01(\bR\x0fprioritySpeaker\x12!\n" +
-	"\fmember_count\x18\a \x01(\x05R\vmemberCount\"\x89\x01\n" +
+	"\x10priority_speaker\x18\x06 \x01(\bR\x0fprioritySpeaker\"\x89\x01\n" +
 	"\n" +
 	"SpeakerBot\x12\x15\n" +
 	"\x06bot_id\x18\x01 \x01(\tR\x05botId\x12\x12\n" +
@@ -3260,17 +2804,7 @@ const file_gdc_control_v1_link_proto_rawDesc = "" +
 	"\n" +
 	"channel_id\x18\x02 \x01(\tR\tchannelId\x12\x12\n" +
 	"\x04code\x18\x03 \x01(\tR\x04code\x12\x18\n" +
-	"\amessage\x18\x04 \x01(\tR\amessage\"C\n" +
-	"\rMemberRequest\x12\x19\n" +
-	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"\x99\x01\n" +
-	"\x06Member\x12\x19\n" +
-	"\bin_guild\x18\x01 \x01(\bR\ainGuild\x12\x14\n" +
-	"\x05owner\x18\x02 \x01(\bR\x05owner\x12$\n" +
-	"\radministrator\x18\x03 \x01(\bR\radministrator\x12\x19\n" +
-	"\brole_ids\x18\x04 \x03(\tR\aroleIds\x12\x1d\n" +
-	"\n" +
-	"self_muted\x18\x05 \x01(\bR\tselfMuted\"\xe4\x01\n" +
+	"\amessage\x18\x04 \x01(\tR\amessage\"\xe4\x01\n" +
 	"\x12CheckChangeRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x120\n" +
 	"\x04role\x18\n" +
@@ -3291,30 +2825,20 @@ const file_gdc_control_v1_link_proto_rawDesc = "" +
 	"\x06locale\x18\x01 \x01(\tR\x06locale\x12!\n" +
 	"\fdefault_mode\x18\x02 \x01(\tR\vdefaultMode\x12#\n" +
 	"\rpriority_mode\x18\x03 \x01(\bR\fpriorityMode\"\x13\n" +
-	"\x11CheckChangeResult\"w\n" +
+	"\x11CheckChangeResult\"^\n" +
 	"\x10StartRaidRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x12\n" +
 	"\x04mode\x18\x02 \x01(\tR\x04mode\x12\x1b\n" +
-	"\tally_code\x18\x03 \x01(\tR\ballyCode\x12\x17\n" +
-	"\auser_id\x18\x04 \x01(\tR\x06userId\"E\n" +
+	"\tally_code\x18\x03 \x01(\tR\ballyCode\",\n" +
 	"\x0fStopRaidRequest\x12\x19\n" +
-	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\"[\n" +
-	"\x0fSelfMuteRequest\x12\x19\n" +
-	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x17\n" +
-	"\auser_id\x18\x02 \x01(\tR\x06userId\x12\x14\n" +
-	"\x05muted\x18\x03 \x01(\bR\x05muted\"&\n" +
-	"\x0eSelfMuteResult\x12\x14\n" +
-	"\x05muted\x18\x01 \x01(\bR\x05muted\"X\n" +
+	"\bguild_id\x18\x01 \x01(\tR\aguildId\"?\n" +
 	"\x12SetPriorityRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x0e\n" +
-	"\x02on\x18\x02 \x01(\bR\x02on\x12\x17\n" +
-	"\auser_id\x18\x03 \x01(\tR\x06userId\"x\n" +
+	"\x02on\x18\x02 \x01(\bR\x02on\"_\n" +
 	"\x11SwitchAllyRequest\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x1b\n" +
 	"\tally_code\x18\x02 \x01(\tR\ballyCode\x12\x12\n" +
-	"\x04mode\x18\x03 \x01(\tR\x04mode\x12\x17\n" +
-	"\auser_id\x18\x04 \x01(\tR\x06userId\"\xe3\x04\n" +
+	"\x04mode\x18\x03 \x01(\tR\x04mode\"\xe3\x04\n" +
 	"\n" +
 	"RaidStatus\x12\x16\n" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x12\x17\n" +
@@ -3324,15 +2848,15 @@ const file_gdc_control_v1_link_proto_rawDesc = "" +
 	"\bchannels\x18\x05 \x03(\v2\x1b.gdc.control.v1.RaidChannelR\bchannels\x12$\n" +
 	"\x0eally_guild_ids\x18\x06 \x03(\tR\fallyGuildIds\x12#\n" +
 	"\rpriority_mode\x18\a \x01(\bR\fpriorityMode\x12@\n" +
-	"\rmuted_callers\x18\n" +
-	" \x03(\v2\x1b.gdc.control.v1.MutedCallerR\fmutedCallers\x12\x1f\n" +
-	"\vjoined_ally\x18\v \x01(\bR\n" +
+	"\rmuted_callers\x18\b \x03(\v2\x1b.gdc.control.v1.MutedCallerR\fmutedCallers\x12\x1f\n" +
+	"\vjoined_ally\x18\t \x01(\bR\n" +
 	"joinedAlly\x12\x1d\n" +
 	"\n" +
-	"ally_names\x18\f \x03(\tR\tallyNames\x12>\n" +
-	"\fally_callers\x18\r \x03(\v2\x1b.gdc.control.v1.AllyCallersR\vallyCallers\x12S\n" +
-	"\x13priority_suggestion\x18\x0e \x01(\v2\".gdc.control.v1.PrioritySuggestionR\x12prioritySuggestion\x12M\n" +
-	"\x11caller_role_broad\x18\x0f \x01(\v2!.gdc.control.v1.CallerRoleBreadthR\x0fcallerRoleBroad\":\n" +
+	"ally_names\x18\n" +
+	" \x03(\tR\tallyNames\x12>\n" +
+	"\fally_callers\x18\v \x03(\v2\x1b.gdc.control.v1.AllyCallersR\vallyCallers\x12S\n" +
+	"\x13priority_suggestion\x18\f \x01(\v2\".gdc.control.v1.PrioritySuggestionR\x12prioritySuggestion\x12M\n" +
+	"\x11caller_role_broad\x18\r \x01(\v2!.gdc.control.v1.CallerRoleBreadthR\x0fcallerRoleBroad\":\n" +
 	"\vMutedCaller\x12\x17\n" +
 	"\auser_id\x18\x01 \x01(\tR\x06userId\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"Z\n" +
@@ -3349,7 +2873,7 @@ const file_gdc_control_v1_link_proto_rawDesc = "" +
 	"\n" +
 	"channel_id\x18\x01 \x01(\tR\tchannelId\x12\x18\n" +
 	"\aholders\x18\x02 \x01(\x05R\aholders\x12\x18\n" +
-	"\amembers\x18\x03 \x01(\x05R\amembers\"\xa7\x02\n" +
+	"\amembers\x18\x03 \x01(\x05R\amembers\"\xc1\x01\n" +
 	"\vRaidChannel\x12\x1d\n" +
 	"\n" +
 	"channel_id\x18\x01 \x01(\tR\tchannelId\x12$\n" +
@@ -3358,24 +2882,14 @@ const file_gdc_control_v1_link_proto_rawDesc = "" +
 	"\acallers\x18\x04 \x01(\x05R\acallers\x12\x1d\n" +
 	"\n" +
 	"speaker_ok\x18\x05 \x01(\bR\tspeakerOk\x12\x16\n" +
-	"\x06reason\x18\x06 \x01(\tR\x06reason\x12\x1e\n" +
-	"\bdelay_ms\x18\a \x01(\x05H\x00R\adelayMs\x88\x01\x01\x12&\n" +
-	"\flost_percent\x18\b \x01(\x02H\x01R\vlostPercent\x88\x01\x01B\v\n" +
-	"\t_delay_msB\x0f\n" +
-	"\r_lost_percent\"\x96\x01\n" +
+	"\x06reason\x18\x06 \x01(\tR\x06reason\"U\n" +
 	"\x06Notice\x12C\n" +
-	"\rguild_changed\x18\x01 \x01(\v2\x1c.gdc.control.v1.GuildChangedH\x00R\fguildChanged\x12?\n" +
-	"\ventitlement\x18\x02 \x01(\v2\x1b.gdc.control.v1.EntitlementH\x00R\ventitlementB\x06\n" +
+	"\rguild_changed\x18\x01 \x01(\v2\x1c.gdc.control.v1.GuildChangedH\x00R\fguildChangedB\x06\n" +
 	"\x04kind\"W\n" +
 	"\fGuildChanged\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x12\n" +
 	"\x04part\x18\x02 \x01(\tR\x04part\x12\x18\n" +
-	"\aversion\x18\x03 \x01(\x03R\aversion\"\x84\x01\n" +
-	"\vEntitlement\x12\x19\n" +
-	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x12\n" +
-	"\x04plan\x18\x02 \x01(\tR\x04plan\x12\x14\n" +
-	"\x05flags\x18\x03 \x03(\tR\x05flags\x120\n" +
-	"\x14suspended_until_unix\x18\x04 \x01(\x03R\x12suspendedUntilUnix\"\xdf\x03\n" +
+	"\aversion\x18\x03 \x01(\x03R\aversion\"\xdf\x03\n" +
 	"\x05Event\x12L\n" +
 	"\rtrace_context\x18\x14 \x03(\v2'.gdc.control.v1.Event.TraceContextEntryR\ftraceContext\x12C\n" +
 	"\rguild_changed\x18\x01 \x01(\v2\x1c.gdc.control.v1.GuildChangedH\x00R\fguildChanged\x12=\n" +
@@ -3401,15 +2915,14 @@ const file_gdc_control_v1_link_proto_rawDesc = "" +
 	"\n" +
 	"RaidUpdate\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x122\n" +
-	"\x06status\x18\x02 \x01(\v2\x1a.gdc.control.v1.RaidStatusR\x06status\"\xd2\x01\n" +
+	"\x06status\x18\x02 \x01(\v2\x1a.gdc.control.v1.RaidStatusR\x06status\"\xa0\x01\n" +
 	"\n" +
 	"RaidRecord\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x17\n" +
 	"\araid_id\x18\x02 \x01(\tR\x06raidId\x12\x12\n" +
 	"\x04mode\x18\x03 \x01(\tR\x04mode\x12&\n" +
 	"\x0fstarted_at_unix\x18\x04 \x01(\x03R\rstartedAtUnix\x12\"\n" +
-	"\rended_at_unix\x18\x05 \x01(\x03R\vendedAtUnix\x120\n" +
-	"\x14participant_user_ids\x18\x06 \x03(\tR\x12participantUserIds\"D\n" +
+	"\rended_at_unix\x18\x05 \x01(\x03R\vendedAtUnix\"D\n" +
 	"\x0fGuildMembership\x12\x19\n" +
 	"\bguild_id\x18\x01 \x01(\tR\aguildId\x12\x16\n" +
 	"\x06joined\x18\x02 \x01(\bR\x06joined2`\n" +
@@ -3429,7 +2942,7 @@ func file_gdc_control_v1_link_proto_rawDescGZIP() []byte {
 }
 
 var file_gdc_control_v1_link_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_gdc_control_v1_link_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
+var file_gdc_control_v1_link_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_gdc_control_v1_link_proto_goTypes = []any{
 	(Channel_Type)(0),          // 0: gdc.control.v1.Channel.Type
 	(*ConnectRequest)(nil),     // 1: gdc.control.v1.ConnectRequest
@@ -3445,88 +2958,78 @@ var file_gdc_control_v1_link_proto_goTypes = []any{
 	(*Role)(nil),               // 11: gdc.control.v1.Role
 	(*SpeakerBot)(nil),         // 12: gdc.control.v1.SpeakerBot
 	(*Problem)(nil),            // 13: gdc.control.v1.Problem
-	(*MemberRequest)(nil),      // 14: gdc.control.v1.MemberRequest
-	(*Member)(nil),             // 15: gdc.control.v1.Member
-	(*CheckChangeRequest)(nil), // 16: gdc.control.v1.CheckChangeRequest
-	(*RoleChange)(nil),         // 17: gdc.control.v1.RoleChange
-	(*SpeakerChange)(nil),      // 18: gdc.control.v1.SpeakerChange
-	(*SettingsChange)(nil),     // 19: gdc.control.v1.SettingsChange
-	(*CheckChangeResult)(nil),  // 20: gdc.control.v1.CheckChangeResult
-	(*StartRaidRequest)(nil),   // 21: gdc.control.v1.StartRaidRequest
-	(*StopRaidRequest)(nil),    // 22: gdc.control.v1.StopRaidRequest
-	(*SelfMuteRequest)(nil),    // 23: gdc.control.v1.SelfMuteRequest
-	(*SelfMuteResult)(nil),     // 24: gdc.control.v1.SelfMuteResult
-	(*SetPriorityRequest)(nil), // 25: gdc.control.v1.SetPriorityRequest
-	(*SwitchAllyRequest)(nil),  // 26: gdc.control.v1.SwitchAllyRequest
-	(*RaidStatus)(nil),         // 27: gdc.control.v1.RaidStatus
-	(*MutedCaller)(nil),        // 28: gdc.control.v1.MutedCaller
-	(*AllyCallers)(nil),        // 29: gdc.control.v1.AllyCallers
-	(*PrioritySuggestion)(nil), // 30: gdc.control.v1.PrioritySuggestion
-	(*CallerRoleBreadth)(nil),  // 31: gdc.control.v1.CallerRoleBreadth
-	(*RaidChannel)(nil),        // 32: gdc.control.v1.RaidChannel
-	(*Notice)(nil),             // 33: gdc.control.v1.Notice
-	(*GuildChanged)(nil),       // 34: gdc.control.v1.GuildChanged
-	(*Entitlement)(nil),        // 35: gdc.control.v1.Entitlement
-	(*Event)(nil),              // 36: gdc.control.v1.Event
-	(*Heartbeat)(nil),          // 37: gdc.control.v1.Heartbeat
-	(*RaidUpdate)(nil),         // 38: gdc.control.v1.RaidUpdate
-	(*RaidRecord)(nil),         // 39: gdc.control.v1.RaidRecord
-	(*GuildMembership)(nil),    // 40: gdc.control.v1.GuildMembership
-	nil,                        // 41: gdc.control.v1.Request.TraceContextEntry
-	nil,                        // 42: gdc.control.v1.Event.TraceContextEntry
+	(*CheckChangeRequest)(nil), // 14: gdc.control.v1.CheckChangeRequest
+	(*RoleChange)(nil),         // 15: gdc.control.v1.RoleChange
+	(*SpeakerChange)(nil),      // 16: gdc.control.v1.SpeakerChange
+	(*SettingsChange)(nil),     // 17: gdc.control.v1.SettingsChange
+	(*CheckChangeResult)(nil),  // 18: gdc.control.v1.CheckChangeResult
+	(*StartRaidRequest)(nil),   // 19: gdc.control.v1.StartRaidRequest
+	(*StopRaidRequest)(nil),    // 20: gdc.control.v1.StopRaidRequest
+	(*SetPriorityRequest)(nil), // 21: gdc.control.v1.SetPriorityRequest
+	(*SwitchAllyRequest)(nil),  // 22: gdc.control.v1.SwitchAllyRequest
+	(*RaidStatus)(nil),         // 23: gdc.control.v1.RaidStatus
+	(*MutedCaller)(nil),        // 24: gdc.control.v1.MutedCaller
+	(*AllyCallers)(nil),        // 25: gdc.control.v1.AllyCallers
+	(*PrioritySuggestion)(nil), // 26: gdc.control.v1.PrioritySuggestion
+	(*CallerRoleBreadth)(nil),  // 27: gdc.control.v1.CallerRoleBreadth
+	(*RaidChannel)(nil),        // 28: gdc.control.v1.RaidChannel
+	(*Notice)(nil),             // 29: gdc.control.v1.Notice
+	(*GuildChanged)(nil),       // 30: gdc.control.v1.GuildChanged
+	(*Event)(nil),              // 31: gdc.control.v1.Event
+	(*Heartbeat)(nil),          // 32: gdc.control.v1.Heartbeat
+	(*RaidUpdate)(nil),         // 33: gdc.control.v1.RaidUpdate
+	(*RaidRecord)(nil),         // 34: gdc.control.v1.RaidRecord
+	(*GuildMembership)(nil),    // 35: gdc.control.v1.GuildMembership
+	nil,                        // 36: gdc.control.v1.Request.TraceContextEntry
+	nil,                        // 37: gdc.control.v1.Event.TraceContextEntry
 }
 var file_gdc_control_v1_link_proto_depIdxs = []int32{
 	3,  // 0: gdc.control.v1.ConnectRequest.hello:type_name -> gdc.control.v1.Hello
 	5,  // 1: gdc.control.v1.ConnectRequest.response:type_name -> gdc.control.v1.Response
-	36, // 2: gdc.control.v1.ConnectRequest.event:type_name -> gdc.control.v1.Event
+	31, // 2: gdc.control.v1.ConnectRequest.event:type_name -> gdc.control.v1.Event
 	4,  // 3: gdc.control.v1.ConnectResponse.request:type_name -> gdc.control.v1.Request
-	33, // 4: gdc.control.v1.ConnectResponse.notice:type_name -> gdc.control.v1.Notice
-	41, // 5: gdc.control.v1.Request.trace_context:type_name -> gdc.control.v1.Request.TraceContextEntry
+	29, // 4: gdc.control.v1.ConnectResponse.notice:type_name -> gdc.control.v1.Notice
+	36, // 5: gdc.control.v1.Request.trace_context:type_name -> gdc.control.v1.Request.TraceContextEntry
 	6,  // 6: gdc.control.v1.Request.guild_ids:type_name -> gdc.control.v1.GuildIDsRequest
 	8,  // 7: gdc.control.v1.Request.guild_view:type_name -> gdc.control.v1.GuildViewRequest
-	14, // 8: gdc.control.v1.Request.member:type_name -> gdc.control.v1.MemberRequest
-	16, // 9: gdc.control.v1.Request.check_change:type_name -> gdc.control.v1.CheckChangeRequest
-	21, // 10: gdc.control.v1.Request.start_raid:type_name -> gdc.control.v1.StartRaidRequest
-	22, // 11: gdc.control.v1.Request.stop_raid:type_name -> gdc.control.v1.StopRaidRequest
-	23, // 12: gdc.control.v1.Request.self_mute:type_name -> gdc.control.v1.SelfMuteRequest
-	25, // 13: gdc.control.v1.Request.set_priority:type_name -> gdc.control.v1.SetPriorityRequest
-	26, // 14: gdc.control.v1.Request.switch_ally:type_name -> gdc.control.v1.SwitchAllyRequest
-	7,  // 15: gdc.control.v1.Response.guild_ids:type_name -> gdc.control.v1.GuildIDs
-	9,  // 16: gdc.control.v1.Response.guild_view:type_name -> gdc.control.v1.GuildView
-	15, // 17: gdc.control.v1.Response.member:type_name -> gdc.control.v1.Member
-	20, // 18: gdc.control.v1.Response.check_change:type_name -> gdc.control.v1.CheckChangeResult
-	27, // 19: gdc.control.v1.Response.raid_status:type_name -> gdc.control.v1.RaidStatus
-	24, // 20: gdc.control.v1.Response.self_mute:type_name -> gdc.control.v1.SelfMuteResult
-	10, // 21: gdc.control.v1.GuildView.channels:type_name -> gdc.control.v1.Channel
-	11, // 22: gdc.control.v1.GuildView.roles:type_name -> gdc.control.v1.Role
-	12, // 23: gdc.control.v1.GuildView.speakers:type_name -> gdc.control.v1.SpeakerBot
-	13, // 24: gdc.control.v1.GuildView.problems:type_name -> gdc.control.v1.Problem
-	27, // 25: gdc.control.v1.GuildView.raid:type_name -> gdc.control.v1.RaidStatus
-	0,  // 26: gdc.control.v1.Channel.type:type_name -> gdc.control.v1.Channel.Type
-	17, // 27: gdc.control.v1.CheckChangeRequest.role:type_name -> gdc.control.v1.RoleChange
-	18, // 28: gdc.control.v1.CheckChangeRequest.speaker:type_name -> gdc.control.v1.SpeakerChange
-	19, // 29: gdc.control.v1.CheckChangeRequest.settings:type_name -> gdc.control.v1.SettingsChange
-	32, // 30: gdc.control.v1.RaidStatus.channels:type_name -> gdc.control.v1.RaidChannel
-	28, // 31: gdc.control.v1.RaidStatus.muted_callers:type_name -> gdc.control.v1.MutedCaller
-	29, // 32: gdc.control.v1.RaidStatus.ally_callers:type_name -> gdc.control.v1.AllyCallers
-	30, // 33: gdc.control.v1.RaidStatus.priority_suggestion:type_name -> gdc.control.v1.PrioritySuggestion
-	31, // 34: gdc.control.v1.RaidStatus.caller_role_broad:type_name -> gdc.control.v1.CallerRoleBreadth
-	34, // 35: gdc.control.v1.Notice.guild_changed:type_name -> gdc.control.v1.GuildChanged
-	35, // 36: gdc.control.v1.Notice.entitlement:type_name -> gdc.control.v1.Entitlement
-	42, // 37: gdc.control.v1.Event.trace_context:type_name -> gdc.control.v1.Event.TraceContextEntry
-	34, // 38: gdc.control.v1.Event.guild_changed:type_name -> gdc.control.v1.GuildChanged
-	38, // 39: gdc.control.v1.Event.raid_update:type_name -> gdc.control.v1.RaidUpdate
-	39, // 40: gdc.control.v1.Event.raid_record:type_name -> gdc.control.v1.RaidRecord
-	40, // 41: gdc.control.v1.Event.membership:type_name -> gdc.control.v1.GuildMembership
-	37, // 42: gdc.control.v1.Event.heartbeat:type_name -> gdc.control.v1.Heartbeat
-	27, // 43: gdc.control.v1.RaidUpdate.status:type_name -> gdc.control.v1.RaidStatus
-	1,  // 44: gdc.control.v1.BotLinkService.Connect:input_type -> gdc.control.v1.ConnectRequest
-	2,  // 45: gdc.control.v1.BotLinkService.Connect:output_type -> gdc.control.v1.ConnectResponse
-	45, // [45:46] is the sub-list for method output_type
-	44, // [44:45] is the sub-list for method input_type
-	44, // [44:44] is the sub-list for extension type_name
-	44, // [44:44] is the sub-list for extension extendee
-	0,  // [0:44] is the sub-list for field type_name
+	14, // 8: gdc.control.v1.Request.check_change:type_name -> gdc.control.v1.CheckChangeRequest
+	19, // 9: gdc.control.v1.Request.start_raid:type_name -> gdc.control.v1.StartRaidRequest
+	20, // 10: gdc.control.v1.Request.stop_raid:type_name -> gdc.control.v1.StopRaidRequest
+	21, // 11: gdc.control.v1.Request.set_priority:type_name -> gdc.control.v1.SetPriorityRequest
+	22, // 12: gdc.control.v1.Request.switch_ally:type_name -> gdc.control.v1.SwitchAllyRequest
+	7,  // 13: gdc.control.v1.Response.guild_ids:type_name -> gdc.control.v1.GuildIDs
+	9,  // 14: gdc.control.v1.Response.guild_view:type_name -> gdc.control.v1.GuildView
+	18, // 15: gdc.control.v1.Response.check_change:type_name -> gdc.control.v1.CheckChangeResult
+	23, // 16: gdc.control.v1.Response.raid_status:type_name -> gdc.control.v1.RaidStatus
+	10, // 17: gdc.control.v1.GuildView.channels:type_name -> gdc.control.v1.Channel
+	11, // 18: gdc.control.v1.GuildView.roles:type_name -> gdc.control.v1.Role
+	12, // 19: gdc.control.v1.GuildView.speakers:type_name -> gdc.control.v1.SpeakerBot
+	13, // 20: gdc.control.v1.GuildView.problems:type_name -> gdc.control.v1.Problem
+	23, // 21: gdc.control.v1.GuildView.raid:type_name -> gdc.control.v1.RaidStatus
+	0,  // 22: gdc.control.v1.Channel.type:type_name -> gdc.control.v1.Channel.Type
+	15, // 23: gdc.control.v1.CheckChangeRequest.role:type_name -> gdc.control.v1.RoleChange
+	16, // 24: gdc.control.v1.CheckChangeRequest.speaker:type_name -> gdc.control.v1.SpeakerChange
+	17, // 25: gdc.control.v1.CheckChangeRequest.settings:type_name -> gdc.control.v1.SettingsChange
+	28, // 26: gdc.control.v1.RaidStatus.channels:type_name -> gdc.control.v1.RaidChannel
+	24, // 27: gdc.control.v1.RaidStatus.muted_callers:type_name -> gdc.control.v1.MutedCaller
+	25, // 28: gdc.control.v1.RaidStatus.ally_callers:type_name -> gdc.control.v1.AllyCallers
+	26, // 29: gdc.control.v1.RaidStatus.priority_suggestion:type_name -> gdc.control.v1.PrioritySuggestion
+	27, // 30: gdc.control.v1.RaidStatus.caller_role_broad:type_name -> gdc.control.v1.CallerRoleBreadth
+	30, // 31: gdc.control.v1.Notice.guild_changed:type_name -> gdc.control.v1.GuildChanged
+	37, // 32: gdc.control.v1.Event.trace_context:type_name -> gdc.control.v1.Event.TraceContextEntry
+	30, // 33: gdc.control.v1.Event.guild_changed:type_name -> gdc.control.v1.GuildChanged
+	33, // 34: gdc.control.v1.Event.raid_update:type_name -> gdc.control.v1.RaidUpdate
+	34, // 35: gdc.control.v1.Event.raid_record:type_name -> gdc.control.v1.RaidRecord
+	35, // 36: gdc.control.v1.Event.membership:type_name -> gdc.control.v1.GuildMembership
+	32, // 37: gdc.control.v1.Event.heartbeat:type_name -> gdc.control.v1.Heartbeat
+	23, // 38: gdc.control.v1.RaidUpdate.status:type_name -> gdc.control.v1.RaidStatus
+	1,  // 39: gdc.control.v1.BotLinkService.Connect:input_type -> gdc.control.v1.ConnectRequest
+	2,  // 40: gdc.control.v1.BotLinkService.Connect:output_type -> gdc.control.v1.ConnectResponse
+	40, // [40:41] is the sub-list for method output_type
+	39, // [39:40] is the sub-list for method input_type
+	39, // [39:39] is the sub-list for extension type_name
+	39, // [39:39] is the sub-list for extension extendee
+	0,  // [0:39] is the sub-list for field type_name
 }
 
 func init() { file_gdc_control_v1_link_proto_init() }
@@ -3546,47 +3049,41 @@ func file_gdc_control_v1_link_proto_init() {
 	file_gdc_control_v1_link_proto_msgTypes[3].OneofWrappers = []any{
 		(*Request_GuildIds)(nil),
 		(*Request_GuildView)(nil),
-		(*Request_Member)(nil),
 		(*Request_CheckChange)(nil),
 		(*Request_StartRaid)(nil),
 		(*Request_StopRaid)(nil),
-		(*Request_SelfMute)(nil),
 		(*Request_SetPriority)(nil),
 		(*Request_SwitchAlly)(nil),
 	}
 	file_gdc_control_v1_link_proto_msgTypes[4].OneofWrappers = []any{
 		(*Response_GuildIds)(nil),
 		(*Response_GuildView)(nil),
-		(*Response_Member)(nil),
 		(*Response_CheckChange)(nil),
 		(*Response_RaidStatus)(nil),
-		(*Response_SelfMute)(nil),
 	}
-	file_gdc_control_v1_link_proto_msgTypes[15].OneofWrappers = []any{
+	file_gdc_control_v1_link_proto_msgTypes[13].OneofWrappers = []any{
 		(*CheckChangeRequest_Role)(nil),
 		(*CheckChangeRequest_Speaker)(nil),
 		(*CheckChangeRequest_Settings)(nil),
 	}
-	file_gdc_control_v1_link_proto_msgTypes[31].OneofWrappers = []any{}
-	file_gdc_control_v1_link_proto_msgTypes[32].OneofWrappers = []any{
+	file_gdc_control_v1_link_proto_msgTypes[28].OneofWrappers = []any{
 		(*Notice_GuildChanged)(nil),
-		(*Notice_Entitlement)(nil),
 	}
-	file_gdc_control_v1_link_proto_msgTypes[35].OneofWrappers = []any{
+	file_gdc_control_v1_link_proto_msgTypes[30].OneofWrappers = []any{
 		(*Event_GuildChanged)(nil),
 		(*Event_RaidUpdate)(nil),
 		(*Event_RaidRecord)(nil),
 		(*Event_Membership)(nil),
 		(*Event_Heartbeat)(nil),
 	}
-	file_gdc_control_v1_link_proto_msgTypes[36].OneofWrappers = []any{}
+	file_gdc_control_v1_link_proto_msgTypes[31].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_gdc_control_v1_link_proto_rawDesc), len(file_gdc_control_v1_link_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   42,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

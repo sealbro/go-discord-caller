@@ -13,7 +13,11 @@ STRESS_FLAGS := --tags=stress -v -count=1 -timeout $(STRESS_TIMEOUT) ./integrati
 
 .PHONY: test test-unit test-integration coverage clean-cache \
 	test-stress test-stress-audio test-stress-star test-stress-mixminus test-stress-start-cancel \
-	test-quality test-quality-baseline install-visqol bench-opus sec release
+	test-quality test-quality-baseline install-visqol bench-opus sec release generate-api
+
+# generate-api regenerates the gRPC code of the store and control contracts.
+generate-api:
+	cd api && buf lint && buf generate && go mod tidy
 
 clean-cache:
 	go clean -testcache

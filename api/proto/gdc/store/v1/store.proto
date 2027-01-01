@@ -1,0 +1,114 @@
+syntax = "proto3";
+
+package gdc.store.v1;
+
+option go_package = "github.com/sealbro/go-discord-caller/api/gen/gdc/store/v1;storev1";
+
+// BotStoreService is the bot's store: the bot keeps a copy of every guild's
+// settings in memory, loads it from here and writes every change through here.
+// The bot reloads a guild when the Connect stream says it changed.
+service BotStoreService {
+  rpc ListGuilds(ListGuildsRequest) returns (ListGuildsResponse);
+  // GetGuild returns the guild, creating it with a fresh ally code if missing.
+  rpc GetGuild(GetGuildRequest) returns (GetGuildResponse);
+  rpc UpdateGuild(UpdateGuildRequest) returns (UpdateGuildResponse);
+  rpc DeleteGuild(DeleteGuildRequest) returns (DeleteGuildResponse);
+}
+
+message GuildConfig {
+  string guild_id = 1;
+  int64 version = 2;
+  string ally_code = 3;
+  string locale = 4;
+  // The /start choice used when /start names none: one, many, one_many, or empty.
+  string default_mode = 5;
+  bool priority_mode = 6;
+  string caller_role_id = 7;
+  string manager_role_id = 8;
+  repeated ChannelBinding bindings = 9;
+}
+
+// ChannelBinding is a bot's channel in a guild. The owner bot's is the shot
+// caller's channel. A speaker can be disabled with no channel bound.
+message ChannelBinding {
+  string bot_id = 1;
+  string channel_id = 2;
+  bool disabled = 3;
+}
+
+message ListGuildsRequest {}
+
+message ListGuildsResponse {
+  repeated GuildConfig guilds = 1;
+}
+
+message GetGuildRequest {
+  string guild_id = 1;
+}
+
+message GetGuildResponse {
+  GuildConfig guild = 1;
+}
+
+message UpdateGuildRequest {
+  string guild_id = 1;
+  oneof change {
+    BindChannel bind_channel = 10;
+    UnbindChannel unbind_channel = 11;
+    BindRole bind_role = 12;
+    UnbindRole unbind_role = 13;
+    ResetAllyCode reset_ally_code = 14;
+    SetLocale set_locale = 15;
+    SetSpeakerEnabled set_speaker_enabled = 16;
+    SetPriorityDefault set_priority_default = 17;
+    SetDefaultMode set_default_mode = 18;
+  }
+}
+
+message UpdateGuildResponse {
+  GuildConfig guild = 1;
+}
+
+message BindChannel {
+  string bot_id = 1;
+  string channel_id = 2;
+}
+
+message UnbindChannel {
+  string bot_id = 1;
+}
+
+message BindRole {
+  string role_type = 1;
+  string role_id = 2;
+}
+
+message UnbindRole {
+  string role_type = 1;
+}
+
+message ResetAllyCode {}
+
+message SetLocale {
+  // Empty unpins the locale.
+  string locale = 1;
+}
+
+message SetSpeakerEnabled {
+  string bot_id = 1;
+  bool enabled = 2;
+}
+
+message SetPriorityDefault {
+  bool on = 1;
+}
+
+message SetDefaultMode {
+  string mode = 1;
+}
+
+message DeleteGuildRequest {
+  string guild_id = 1;
+}
+
+message DeleteGuildResponse {}
